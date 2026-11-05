@@ -541,6 +541,19 @@
 .sheet-item:hover { border-color: rgba(76, 175, 125, 0.45); }
 .sheet-ico { color: var(--accent); display: flex; }
 
+/* 读书 · AI 推荐结果 */
+.rec-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(216, 224, 220, 0.07);
+}
+.rec-row:last-of-type { border-bottom: 0; }
+.rec-main { flex: 1; min-width: 0; }
+.rec-title { font-size: 13px; font-weight: 600; }
+.rec-row > .btn { flex: 0 0 auto; margin-top: 2px; }
+
 /* 运动月历：格子右下角的当天分钟数 */
 .cal-min {
   position: absolute;

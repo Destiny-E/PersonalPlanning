@@ -155,7 +155,11 @@ PP.utils = (function () {
         } else node.setAttribute(k, v);
       });
     }
-    (children || []).forEach(function (c) {
+    // children 允许三种：数组、单个节点、一段文字（写错成字符串时兜住，别整块渲染炸掉）
+    var list = Array.isArray(children) ? children
+      : (children === null || children === undefined || children === false) ? []
+      : [children];
+    list.forEach(function (c) {
       if (c === null || c === undefined || c === false) return;
       node.appendChild(typeof c === 'string' || typeof c === 'number'
         ? document.createTextNode(String(c))

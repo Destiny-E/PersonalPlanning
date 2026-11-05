@@ -100,9 +100,21 @@ PP.agent = (function () {
 
   function coach(range) {
     var snap = ST.snapshot(range || 7);
+    var s = S.get();
+    // 把"已经有的东西"告诉模型，免得它建议一个你已经建过的习惯
+    var existing = {
+      habits: s.habits.map(function (h) { return h.name; }),
+      openTasks: s.tasks.filter(function (t) { return !t.done; }).slice(-12).map(function (t) { return t.title; })
+    };
     return AI.chatJSON([
       { role: 'system', content: COACH_SYSTEM },
-      { role: 'user', content: '这是近 ' + snap.range + ' 天的数据：\n' + JSON.stringify(snap) }
+      {
+        role: 'user',
+        content: '这是近 ' + snap.range + ' 天的数据：\n' + JSON.stringify(snap) +
+          '\n\n用户已经有的习惯：' + JSON.stringify(existing.habits) +
+          '\n还没做完的任务：' + JSON.stringify(existing.openTasks) +
+          '\n（建议不要重复已有的习惯或任务）'
+      }
     ], { temperature: 0.4 }).then(function (data) {
       var insights = (data.insights || []).slice(0, 4).map(function (it) {
         return {
@@ -279,13 +291,14 @@ PP.agent = (function () {
     }
   }
 
-  // 真正写库。返回写了几条
+  // 真正写库。返回写了几条（重复的会跳过）
   function apply(actions) {
     var n = 0;
     S.update(function (st) {
       actions.forEach(function (a) {
         switch (a.type) {
           case 'add_task':
+            if (st.tasks.some(function (t) { return t.title === a.title && t.due === a.due; })) break;
             st.tasks.push({
               id: U.uid('t'), title: a.title, category: a.category, priority: a.priority,
               due: a.due, estimate: a.estimate, done: false,
@@ -294,6 +307,7 @@ PP.agent = (function () {
             n++;
             break;
           case 'add_habit':
+            if (st.habits.some(function (h) { return h.name === a.name; })) break;
             st.habits.push({
               id: U.uid('h'), name: a.name, emoji: a.emoji, freq: 'daily',
               records: {}, createdAt: U.nowISO(), isDemo: false, fromAI: true

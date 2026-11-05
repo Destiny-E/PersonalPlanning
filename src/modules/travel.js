@@ -379,8 +379,10 @@ PP.modules.travel = (function () {
         var parts = Object.keys(draft.budget.breakdown).map(function (k) {
           return k + ' ¥' + draft.budget.breakdown[k];
         });
-        body.appendChild(U.el('div', { class: 'hint', style: 'margin-top:10px' },
-          '预算粗估：¥' + draft.budget.total + (parts.length ? '（' + parts.join(' / ') + '）' : '')));
+        body.appendChild(U.el('div', {
+          class: 'hint', style: 'margin-top:10px',
+          text: '预算粗估：¥' + draft.budget.total + (parts.length ? '（' + parts.join(' / ') + '）' : '')
+        }));
       }
 
       var packPicked = draft.packing.map(function (p) { return { on: true, text: p }; });

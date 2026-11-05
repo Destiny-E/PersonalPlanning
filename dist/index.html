@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<!-- 由 build.py 于 2026-11-05 15:52:56 生成：单文件版本，源码见 src/ -->
+<!-- 由 build.py 于 2026-11-05 16:07:43 生成：单文件版本，源码见 src/ -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
@@ -916,6 +916,19 @@ button, input, select, textarea {
 .sheet-item:hover { border-color: rgba(76, 175, 125, 0.45); }
 .sheet-ico { color: var(--accent); display: flex; }
 
+/* 读书 · AI 推荐结果 */
+.rec-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(216, 224, 220, 0.07);
+}
+.rec-row:last-of-type { border-bottom: 0; }
+.rec-main { flex: 1; min-width: 0; }
+.rec-title { font-size: 13px; font-weight: 600; }
+.rec-row > .btn { flex: 0 0 auto; margin-top: 2px; }
+
 /* 运动月历：格子右下角的当天分钟数 */
 .cal-min {
   position: absolute;
@@ -1367,7 +1380,11 @@ PP.utils = (function () {
         } else node.setAttribute(k, v);
       });
     }
-    (children || []).forEach(function (c) {
+    // children 允许三种：数组、单个节点、一段文字（写错成字符串时兜住，别整块渲染炸掉）
+    var list = Array.isArray(children) ? children
+      : (children === null || children === undefined || children === false) ? []
+      : [children];
+    list.forEach(function (c) {
       if (c === null || c === undefined || c === false) return;
       node.appendChild(typeof c === 'string' || typeof c === 'number'
         ? document.createTextNode(String(c))
@@ -2979,9 +2996,21 @@ PP.agent = (function () {
 
   function coach(range) {
     var snap = ST.snapshot(range || 7);
+    var s = S.get();
+    // 把"已经有的东西"告诉模型，免得它建议一个你已经建过的习惯
+    var existing = {
+      habits: s.habits.map(function (h) { return h.name; }),
+      openTasks: s.tasks.filter(function (t) { return !t.done; }).slice(-12).map(function (t) { return t.title; })
+    };
     return AI.chatJSON([
       { role: 'system', content: COACH_SYSTEM },
-      { role: 'user', content: '这是近 ' + snap.range + ' 天的数据：\n' + JSON.stringify(snap) }
+      {
+        role: 'user',
+        content: '这是近 ' + snap.range + ' 天的数据：\n' + JSON.stringify(snap) +
+          '\n\n用户已经有的习惯：' + JSON.stringify(existing.habits) +
+          '\n还没做完的任务：' + JSON.stringify(existing.openTasks) +
+          '\n（建议不要重复已有的习惯或任务）'
+      }
     ], { temperature: 0.4 }).then(function (data) {
       var insights = (data.insights || []).slice(0, 4).map(function (it) {
         return {
@@ -3158,13 +3187,14 @@ PP.agent = (function () {
     }
   }
 
-  // 真正写库。返回写了几条
+  // 真正写库。返回写了几条（重复的会跳过）
   function apply(actions) {
     var n = 0;
     S.update(function (st) {
       actions.forEach(function (a) {
         switch (a.type) {
           case 'add_task':
+            if (st.tasks.some(function (t) { return t.title === a.title && t.due === a.due; })) break;
             st.tasks.push({
               id: U.uid('t'), title: a.title, category: a.category, priority: a.priority,
               due: a.due, estimate: a.estimate, done: false,
@@ -3173,6 +3203,7 @@ PP.agent = (function () {
             n++;
             break;
           case 'add_habit':
+            if (st.habits.some(function (h) { return h.name === a.name; })) break;
             st.habits.push({
               id: U.uid('h'), name: a.name, emoji: a.emoji, freq: 'daily',
               records: {}, createdAt: U.nowISO(), isDemo: false, fromAI: true
@@ -5607,8 +5638,10 @@ PP.modules.travel = (function () {
         var parts = Object.keys(draft.budget.breakdown).map(function (k) {
           return k + ' ¥' + draft.budget.breakdown[k];
         });
-        body.appendChild(U.el('div', { class: 'hint', style: 'margin-top:10px' },
-          '预算粗估：¥' + draft.budget.total + (parts.length ? '（' + parts.join(' / ') + '）' : '')));
+        body.appendChild(U.el('div', {
+          class: 'hint', style: 'margin-top:10px',
+          text: '预算粗估：¥' + draft.budget.total + (parts.length ? '（' + parts.join(' / ') + '）' : '')
+        }));
       }
 
       var packPicked = draft.packing.map(function (p) { return { on: true, text: p }; });
@@ -6845,7 +6878,7 @@ PP.modules.settings = (function () {
     card.appendChild(U.el('div', { class: 'card-head' }, [U.el('h2', { text: '关于' })]));
     card.appendChild(U.el('p', {
       style: 'font-size:13px;color:var(--muted);line-height:1.8',
-      text: '个人规划 Agent · W2 版本。九个模块全部可用（计划、记账、运动、心情、读书、旅行、备忘、灵感、习惯）。下一步 W3 接入 AI：输入即安排、数据教练、读书推荐、旅行行程。'
+      text: '个人规划 Agent · W3 版本。九个模块全部可用，AI 接入四个落点：输入即安排、数据教练、读书推荐、旅行行程。所有 AI 操作默认先出提案卡片，你点确认才写入。'
     }));
     card.appendChild(U.el('p', {
       style: 'font-size:12px;color:var(--muted);margin-top:10px',
