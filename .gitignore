@@ -18,3 +18,7 @@ desktop.ini
 # 日志与临时文件
 *.log
 *.tmp
+
+# 分发包（python make_release.py 生成，可随时重建）
+release/
+deploy/
