@@ -28,6 +28,7 @@ PP.modules.sport = (function () {
 
   var root = null;
   var unsub = null;
+  var month = U.monthKey(U.todayISO()); // 月历显示哪个月
 
   function mount(container) {
     root = U.el('div', { class: 'page-inner' });
@@ -64,42 +65,16 @@ PP.modules.sport = (function () {
       UI.stat('累计', Math.round(totalMin / 60) + ' 小时')
     ]));
 
-    root.appendChild(recordCard(days, s));
+    root.appendChild(formCard());
+    root.appendChild(monthCard(s));
     root.appendChild(recentCard(s));
   }
 
-  /* ---------------------------- 本周热力图 ---------------------------- */
+  /* ---------------------------- 打卡表单 ---------------------------- */
 
-  function recordCard(days, s) {
+  function formCard() {
     var card = U.el('div', { class: 'card', style: 'margin-top:16px' });
-    card.appendChild(U.el('div', { class: 'card-head' }, [
-      U.el('h2', { text: '本周运动' }),
-      U.el('span', { class: 'hint', text: U.fmtShort(days[0]) + ' — ' + U.fmtShort(days[6]) })
-    ]));
-
-    // 每天一格：有记录就按总分钟数深浅上色
-    var grid = U.el('div', { class: 'week-grid' });
-    var maxMin = 1;
-    days.forEach(function (day) {
-      var m = sumOf(s.sports, day);
-      if (m > maxMin) maxMin = m;
-    });
-
-    days.forEach(function (day) {
-      var m = sumOf(s.sports, day);
-      var ratio = m / maxMin;
-      var bg = m === 0 ? 'rgba(216,224,220,.04)'
-        : 'rgba(76,175,125,' + (0.12 + ratio * 0.5).toFixed(2) + ')';
-      grid.appendChild(U.el('div', {
-        class: 'week-cell' + (day === U.todayISO() ? ' today' : ''),
-        style: 'background:' + bg
-      }, [
-        U.el('div', { class: 'week-cell-day', text: U.weekdayCN(day).replace('周', '') }),
-        U.el('div', { class: 'week-cell-val', text: m ? m + "'" : '—' }),
-        U.el('div', { class: 'week-cell-date', text: U.fmtShort(day) })
-      ]));
-    });
-    card.appendChild(grid);
+    card.appendChild(U.el('div', { class: 'card-head' }, [U.el('h2', { text: '记一笔' })]));
 
     // 记录表单
     var sportSel = U.el('select', { class: 'select', style: 'width:130px' });
@@ -155,9 +130,70 @@ PP.modules.sport = (function () {
     return card;
   }
 
-  function sumOf(list, day) {
-    return list.filter(function (r) { return r.date === day; })
-      .reduce(function (sum, r) { return sum + (Number(r.minutes) || 0); }, 0);
+  /* ---------------------------- 月历热力图 ---------------------------- */
+
+  function monthCard(s) {
+    var card = U.el('div', { class: 'card', style: 'margin-top:16px' });
+    var today = U.todayISO();
+    var mKey = month;
+    var n = U.daysInMonth(mKey);
+
+    // 这个月每天的分钟数
+    var perDay = {};
+    var monthMin = 0;
+    var monthDays = 0;
+    s.sports.forEach(function (r) {
+      if (!r.date || r.date.slice(0, 7) !== mKey) return;
+      perDay[r.date] = (perDay[r.date] || 0) + (Number(r.minutes) || 0);
+    });
+    Object.keys(perDay).forEach(function (k) { monthMin += perDay[k]; monthDays++; });
+
+    var maxMin = 1;
+    Object.keys(perDay).forEach(function (k) { if (perDay[k] > maxMin) maxMin = perDay[k]; });
+
+    card.appendChild(U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: '运动月历' }),
+      U.el('div', { class: 'spacer' }),
+      U.el('span', { class: 'hint', text: '本月 ' + monthDays + ' 天 · ' + monthMin + ' 分钟' }),
+      U.el('div', { class: 'month-nav' }, [
+        U.el('button', {
+          class: 'btn btn-icon', 'aria-label': '上个月', text: '‹',
+          onclick: function () { month = U.shiftMonth(month, -1); render(); }
+        }),
+        U.el('span', { class: 'hint', style: 'min-width:84px;text-align:center', text: U.fmtMonth(mKey) }),
+        U.el('button', {
+          class: 'btn btn-icon', 'aria-label': '下个月', text: '›',
+          onclick: function () { month = U.shiftMonth(month, 1); render(); }
+        })
+      ])
+    ]));
+
+    var cal = U.el('div', { class: 'cal' });
+    ['一', '二', '三', '四', '五', '六', '日'].forEach(function (w) {
+      cal.appendChild(U.el('div', { class: 'cal-head', text: w }));
+    });
+
+    var lead = (U.parseDate(mKey + '-01').getDay() + 6) % 7;
+    for (var b = 0; b < lead; b++) cal.appendChild(U.el('div', { class: 'cal-blank' }));
+
+    for (var d = 1; d <= n; d++) {
+      var iso = mKey + '-' + String(d).padStart(2, '0');
+      var m = perDay[iso] || 0;
+      // 有记录就按分钟数给底色，越多越深
+      var bg = m === 0 ? 'transparent'
+        : 'rgba(76,175,125,' + (0.1 + (m / maxMin) * 0.42).toFixed(2) + ')';
+      cal.appendChild(U.el('div', {
+        class: 'cal-cell' + (iso === today ? ' today' : '') + (m ? ' has' : ''),
+        style: 'background:' + bg,
+        title: m ? (m + ' 分钟') : '没有运动'
+      }, [
+        U.el('span', { class: 'cal-num', text: String(d) }),
+        m ? U.el('div', { class: 'cal-min', text: m + "'" }) : null
+      ].filter(Boolean)));
+    }
+    card.appendChild(cal);
+
+    return card;
   }
 
   /* ---------------------------- 最近记录 ---------------------------- */

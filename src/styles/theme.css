@@ -102,6 +102,18 @@ button, input, select, textarea {
 }
 .btn-icon:hover { color: var(--text); background: rgba(216, 224, 220, 0.08); }
 
+/* 卡片头里的翻页箭头（‹ ›）：给个可见的边界，不然像装饰文字 */
+.card-head .btn-icon {
+  border-color: var(--line);
+  background: rgba(216, 224, 220, 0.04);
+  font-size: 15px;
+  line-height: 1;
+}
+.card-head .btn-icon:hover {
+  border-color: rgba(76, 175, 125, 0.5);
+  color: var(--accent);
+}
+
 /* ------------------------------ 表单 ------------------------------ */
 .field {
   display: flex;

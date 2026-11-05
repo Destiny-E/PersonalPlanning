@@ -86,6 +86,13 @@ PP.utils = (function () {
     return new Date(Number(p[0]), Number(p[1]), 0).getDate();
   }
 
+  // 月份键前后移动：shiftMonth('2026-11', -1) → '2026-10'
+  function shiftMonth(key, delta) {
+    var p = String(key).split('-');
+    var d = new Date(Number(p[0]), Number(p[1]) - 1 + delta, 1);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  }
+
   /* ---------------------------- 数字与文本 ---------------------------- */
 
   // 金额：1234.5 → 1,234.50
@@ -216,6 +223,7 @@ PP.utils = (function () {
     monthKey: monthKey,
     fmtMonth: fmtMonth,
     daysInMonth: daysInMonth,
+    shiftMonth: shiftMonth,
     money: money,
     duration: duration,
     clamp: clamp,

@@ -459,6 +459,27 @@
 .cal-cell.on { background: var(--accent-soft); border-color: rgba(76, 175, 125, 0.55); }
 .cal-num { font-variant-numeric: tabular-nums; color: #B7C4BD; }
 .cal-cell.on .cal-num { color: var(--text); }
+/* 卡片头里的左右切换（‹ 习惯 ›、‹ 年月 ›） */
+.habit-nav,
+.month-nav { display: flex; align-items: center; gap: 2px; }
+.habit-nav h2 { margin: 0 4px; white-space: nowrap; }
+.habit-nav .btn-icon,
+.month-nav .btn-icon { width: 26px; height: 26px; }
+@media (max-width: 720px) {
+  .card-head { flex-wrap: wrap; row-gap: 6px; }
+  .card-head > .habit-nav { order: 1; }
+  .card-head > .hint { order: 3; }
+  .card-head > .month-nav { order: 2; margin-left: auto; }
+}
+/* 运动月历：格子右下角的当天分钟数 */
+.cal-min {
+  position: absolute;
+  right: 6px;
+  bottom: 4px;
+  font-size: 10px;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
 .cal-dot {
   position: absolute;
   right: 6px;

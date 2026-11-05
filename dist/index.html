@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<!-- 由 build.py 于 2026-11-05 15:25:37 生成：单文件版本，源码见 src/ -->
+<!-- 由 build.py 于 2026-11-05 15:36:52 生成：单文件版本，源码见 src/ -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
@@ -113,6 +113,18 @@ button, input, select, textarea {
   border-color: transparent; color: var(--muted);
 }
 .btn-icon:hover { color: var(--text); background: rgba(216, 224, 220, 0.08); }
+
+/* 卡片头里的翻页箭头（‹ ›）：给个可见的边界，不然像装饰文字 */
+.card-head .btn-icon {
+  border-color: var(--line);
+  background: rgba(216, 224, 220, 0.04);
+  font-size: 15px;
+  line-height: 1;
+}
+.card-head .btn-icon:hover {
+  border-color: rgba(76, 175, 125, 0.5);
+  color: var(--accent);
+}
 
 /* ------------------------------ 表单 ------------------------------ */
 .field {
@@ -822,6 +834,27 @@ button, input, select, textarea {
 .cal-cell.on { background: var(--accent-soft); border-color: rgba(76, 175, 125, 0.55); }
 .cal-num { font-variant-numeric: tabular-nums; color: #B7C4BD; }
 .cal-cell.on .cal-num { color: var(--text); }
+/* 卡片头里的左右切换（‹ 习惯 ›、‹ 年月 ›） */
+.habit-nav,
+.month-nav { display: flex; align-items: center; gap: 2px; }
+.habit-nav h2 { margin: 0 4px; white-space: nowrap; }
+.habit-nav .btn-icon,
+.month-nav .btn-icon { width: 26px; height: 26px; }
+@media (max-width: 720px) {
+  .card-head { flex-wrap: wrap; row-gap: 6px; }
+  .card-head > .habit-nav { order: 1; }
+  .card-head > .hint { order: 3; }
+  .card-head > .month-nav { order: 2; margin-left: auto; }
+}
+/* 运动月历：格子右下角的当天分钟数 */
+.cal-min {
+  position: absolute;
+  right: 6px;
+  bottom: 4px;
+  font-size: 10px;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
 .cal-dot {
   position: absolute;
   right: 6px;
@@ -1018,6 +1051,13 @@ PP.utils = (function () {
     return new Date(Number(p[0]), Number(p[1]), 0).getDate();
   }
 
+  // 月份键前后移动：shiftMonth('2026-11', -1) → '2026-10'
+  function shiftMonth(key, delta) {
+    var p = String(key).split('-');
+    var d = new Date(Number(p[0]), Number(p[1]) - 1 + delta, 1);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  }
+
   /* ---------------------------- 数字与文本 ---------------------------- */
 
   // 金额：1234.5 → 1,234.50
@@ -1148,6 +1188,7 @@ PP.utils = (function () {
     monthKey: monthKey,
     fmtMonth: fmtMonth,
     daysInMonth: daysInMonth,
+    shiftMonth: shiftMonth,
     money: money,
     duration: duration,
     clamp: clamp,
@@ -2961,6 +3002,7 @@ PP.modules.sport = (function () {
 
   var root = null;
   var unsub = null;
+  var month = U.monthKey(U.todayISO()); // 月历显示哪个月
 
   function mount(container) {
     root = U.el('div', { class: 'page-inner' });
@@ -2997,42 +3039,16 @@ PP.modules.sport = (function () {
       UI.stat('累计', Math.round(totalMin / 60) + ' 小时')
     ]));
 
-    root.appendChild(recordCard(days, s));
+    root.appendChild(formCard());
+    root.appendChild(monthCard(s));
     root.appendChild(recentCard(s));
   }
 
-  /* ---------------------------- 本周热力图 ---------------------------- */
+  /* ---------------------------- 打卡表单 ---------------------------- */
 
-  function recordCard(days, s) {
+  function formCard() {
     var card = U.el('div', { class: 'card', style: 'margin-top:16px' });
-    card.appendChild(U.el('div', { class: 'card-head' }, [
-      U.el('h2', { text: '本周运动' }),
-      U.el('span', { class: 'hint', text: U.fmtShort(days[0]) + ' — ' + U.fmtShort(days[6]) })
-    ]));
-
-    // 每天一格：有记录就按总分钟数深浅上色
-    var grid = U.el('div', { class: 'week-grid' });
-    var maxMin = 1;
-    days.forEach(function (day) {
-      var m = sumOf(s.sports, day);
-      if (m > maxMin) maxMin = m;
-    });
-
-    days.forEach(function (day) {
-      var m = sumOf(s.sports, day);
-      var ratio = m / maxMin;
-      var bg = m === 0 ? 'rgba(216,224,220,.04)'
-        : 'rgba(76,175,125,' + (0.12 + ratio * 0.5).toFixed(2) + ')';
-      grid.appendChild(U.el('div', {
-        class: 'week-cell' + (day === U.todayISO() ? ' today' : ''),
-        style: 'background:' + bg
-      }, [
-        U.el('div', { class: 'week-cell-day', text: U.weekdayCN(day).replace('周', '') }),
-        U.el('div', { class: 'week-cell-val', text: m ? m + "'" : '—' }),
-        U.el('div', { class: 'week-cell-date', text: U.fmtShort(day) })
-      ]));
-    });
-    card.appendChild(grid);
+    card.appendChild(U.el('div', { class: 'card-head' }, [U.el('h2', { text: '记一笔' })]));
 
     // 记录表单
     var sportSel = U.el('select', { class: 'select', style: 'width:130px' });
@@ -3088,9 +3104,70 @@ PP.modules.sport = (function () {
     return card;
   }
 
-  function sumOf(list, day) {
-    return list.filter(function (r) { return r.date === day; })
-      .reduce(function (sum, r) { return sum + (Number(r.minutes) || 0); }, 0);
+  /* ---------------------------- 月历热力图 ---------------------------- */
+
+  function monthCard(s) {
+    var card = U.el('div', { class: 'card', style: 'margin-top:16px' });
+    var today = U.todayISO();
+    var mKey = month;
+    var n = U.daysInMonth(mKey);
+
+    // 这个月每天的分钟数
+    var perDay = {};
+    var monthMin = 0;
+    var monthDays = 0;
+    s.sports.forEach(function (r) {
+      if (!r.date || r.date.slice(0, 7) !== mKey) return;
+      perDay[r.date] = (perDay[r.date] || 0) + (Number(r.minutes) || 0);
+    });
+    Object.keys(perDay).forEach(function (k) { monthMin += perDay[k]; monthDays++; });
+
+    var maxMin = 1;
+    Object.keys(perDay).forEach(function (k) { if (perDay[k] > maxMin) maxMin = perDay[k]; });
+
+    card.appendChild(U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: '运动月历' }),
+      U.el('div', { class: 'spacer' }),
+      U.el('span', { class: 'hint', text: '本月 ' + monthDays + ' 天 · ' + monthMin + ' 分钟' }),
+      U.el('div', { class: 'month-nav' }, [
+        U.el('button', {
+          class: 'btn btn-icon', 'aria-label': '上个月', text: '‹',
+          onclick: function () { month = U.shiftMonth(month, -1); render(); }
+        }),
+        U.el('span', { class: 'hint', style: 'min-width:84px;text-align:center', text: U.fmtMonth(mKey) }),
+        U.el('button', {
+          class: 'btn btn-icon', 'aria-label': '下个月', text: '›',
+          onclick: function () { month = U.shiftMonth(month, 1); render(); }
+        })
+      ])
+    ]));
+
+    var cal = U.el('div', { class: 'cal' });
+    ['一', '二', '三', '四', '五', '六', '日'].forEach(function (w) {
+      cal.appendChild(U.el('div', { class: 'cal-head', text: w }));
+    });
+
+    var lead = (U.parseDate(mKey + '-01').getDay() + 6) % 7;
+    for (var b = 0; b < lead; b++) cal.appendChild(U.el('div', { class: 'cal-blank' }));
+
+    for (var d = 1; d <= n; d++) {
+      var iso = mKey + '-' + String(d).padStart(2, '0');
+      var m = perDay[iso] || 0;
+      // 有记录就按分钟数给底色，越多越深
+      var bg = m === 0 ? 'transparent'
+        : 'rgba(76,175,125,' + (0.1 + (m / maxMin) * 0.42).toFixed(2) + ')';
+      cal.appendChild(U.el('div', {
+        class: 'cal-cell' + (iso === today ? ' today' : '') + (m ? ' has' : ''),
+        style: 'background:' + bg,
+        title: m ? (m + ' 分钟') : '没有运动'
+      }, [
+        U.el('span', { class: 'cal-num', text: String(d) }),
+        m ? U.el('div', { class: 'cal-min', text: m + "'" }) : null
+      ].filter(Boolean)));
+    }
+    card.appendChild(cal);
+
+    return card;
   }
 
   /* ---------------------------- 最近记录 ---------------------------- */
@@ -4628,6 +4705,8 @@ PP.modules.habits = (function () {
 
   var root = null;
   var unsub = null;
+  var habitIdx = 0;                            // 月视图当前看第几个习惯
+  var habitMonth = U.monthKey(U.todayISO());   // 月视图显示哪个月
 
   function mount(container) {
     root = U.el('div', { class: 'page-inner' });
@@ -4677,10 +4756,8 @@ PP.modules.habits = (function () {
     });
     root.appendChild(todayCard);
 
-    // 每习惯一个月热力图
-    s.habits.forEach(function (h) {
-      root.appendChild(heatmapCard(h));
-    });
+    // 一张月视图，左右可以换习惯、换月份
+    root.appendChild(heatmapCard(s));
   }
 
   function addCard() {
@@ -4751,25 +4828,61 @@ PP.modules.habits = (function () {
     ]);
   }
 
-  /* ---------------------------- 热力图 ---------------------------- */
+  /* ---------------------------- 月视图 ---------------------------- */
 
-  function heatmapCard(h) {
-    var card = U.el('div', { class: 'card', style: 'margin-top:16px' });
+  // 一张月历：左边 ‹ 习惯 › 换习惯，右边 ‹ 年月 › 换月份
+  function heatmapCard(s) {
+    if (!s.habits.length) return U.el('div');
+    if (habitIdx >= s.habits.length) habitIdx = 0;
+    if (habitIdx < 0) habitIdx = s.habits.length - 1;
+
+    var h = s.habits[habitIdx];
     var today = U.todayISO();
-    var mKey = U.monthKey(today);
+    var mKey = habitMonth;
     var n = U.daysInMonth(mKey);
+    var rec = h.records || {};
 
+    // 只统计"已经过去的日子"，未来还没到，不该算进完成率
     var doneCount = 0;
+    var passed = 0;
     for (var i = 1; i <= n; i++) {
-      var iso = mKey + '-' + String(i).padStart(2, '0');
-      if (h.records && h.records[iso]) doneCount++;
+      var iso0 = mKey + '-' + String(i).padStart(2, '0');
+      if (iso0 > today) continue;
+      passed++;
+      if (rec[iso0]) doneCount++;
     }
 
-    card.appendChild(U.el('div', { class: 'card-head' }, [
+    var card = U.el('div', { class: 'card', style: 'margin-top:16px' });
+
+    var head = U.el('div', { class: 'card-head' });
+    head.appendChild(U.el('div', { class: 'habit-nav' }, [
+      U.el('button', {
+        class: 'btn btn-icon', 'aria-label': '上一个习惯', text: '‹',
+        onclick: function () { habitIdx = (habitIdx - 1 + s.habits.length) % s.habits.length; render(); }
+      }),
       U.el('h2', { text: h.emoji + ' ' + h.name }),
-      U.el('div', { class: 'spacer' }),
-      U.el('span', { class: 'hint', text: '本月 ' + doneCount + ' / ' + n + ' 天 · 连续 ' + streak(h, today) + ' 天' })
+      U.el('button', {
+        class: 'btn btn-icon', 'aria-label': '下一个习惯', text: '›',
+        onclick: function () { habitIdx = (habitIdx + 1) % s.habits.length; render(); }
+      })
     ]));
+    head.appendChild(U.el('div', { class: 'spacer' }));
+    head.appendChild(U.el('span', {
+      class: 'hint',
+      text: '本月 ' + doneCount + ' / ' + passed + ' 天 · 连续 ' + streak(h, today) + ' 天'
+    }));
+    head.appendChild(U.el('div', { class: 'month-nav' }, [
+      U.el('button', {
+        class: 'btn btn-icon', 'aria-label': '上个月', text: '‹',
+        onclick: function () { habitMonth = U.shiftMonth(habitMonth, -1); render(); }
+      }),
+      U.el('span', { class: 'hint', style: 'min-width:84px;text-align:center', text: U.fmtMonth(mKey) }),
+      U.el('button', {
+        class: 'btn btn-icon', 'aria-label': '下个月', text: '›',
+        onclick: function () { habitMonth = U.shiftMonth(habitMonth, 1); render(); }
+      })
+    ]));
+    card.appendChild(head);
 
     var cal = U.el('div', { class: 'cal' });
     ['一', '二', '三', '四', '五', '六', '日'].forEach(function (w) {
@@ -4780,17 +4893,35 @@ PP.modules.habits = (function () {
     for (var b = 0; b < lead; b++) cal.appendChild(U.el('div', { class: 'cal-blank' }));
 
     for (var d = 1; d <= n; d++) {
-      var iso2 = mKey + '-' + String(d).padStart(2, '0');
-      var on = !!(h.records && h.records[iso2]);
-      cal.appendChild(U.el('div', {
-        class: 'cal-cell' + (on ? ' on' : '') + (iso2 === today ? ' today' : '') + (iso2 > today ? ' future' : ''),
-        title: iso2 + (on ? ' 已打卡' : ' 未打卡')
-      }, [
-        U.el('span', { class: 'cal-num', text: String(d) })
-      ]));
+      (function (d) {
+        var iso = mKey + '-' + String(d).padStart(2, '0');
+        var on = !!rec[iso];
+        var future = iso > today;
+        cal.appendChild(U.el('div', {
+          class: 'cal-cell' + (on ? ' on' : '') + (iso === today ? ' today' : '') + (future ? ' future' : ''),
+          title: iso + (on ? ' 已打卡' : ' 未打卡') + (future ? '' : ' · 点一下切换'),
+          style: future ? '' : 'cursor:pointer',
+          onclick: function () {
+            if (future) return;
+            S.update(function (st2) {
+              var x = st2.habits.filter(function (y) { return y.id === h.id; })[0];
+              if (!x) return;
+              x.records = x.records || {};
+              if (x.records[iso]) delete x.records[iso];
+              else x.records[iso] = true;
+            });
+          }
+        }, [
+          U.el('span', { class: 'cal-num', text: String(d) })
+        ]));
+      })(d);
     }
 
     card.appendChild(cal);
+    card.appendChild(U.el('div', {
+      class: 'hint', style: 'margin-top:8px',
+      text: '点某一天可以直接补打卡 / 取消，右上角可切换月份'
+    }));
     return card;
   }
 
