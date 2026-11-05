@@ -109,7 +109,7 @@ def build() -> int:
 
     # ---------- 5. 写文件 ----------
     DIST.mkdir(exist_ok=True)
-    OUT.write_text(html, encoding="utf-8")
+    OUT.write_text(html, encoding="utf-8", newline="\n")
 
     total = len(html.encode("utf-8"))
     print("打包完成：")
