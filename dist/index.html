@@ -1,0 +1,2874 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<!-- 由 build.py 于 2026-11-05 13:15:10 生成：单文件版本，源码见 src/ -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>个人规划 · 墨野</title>
+
+<!-- 样式：变量与基础 → 布局 → 组件 -->
+<style>
+/* ==== styles/theme.css ==== */
+/* ==========================================================================
+   theme.css —— 设计变量、基础重置、排版、按钮与表单控件
+   风格：墨野·深林（深色 + 苔绿 + 暖琥珀），圆角 8px，描边 20% 透明度
+   ========================================================================== */
+
+:root {
+  /* 主色板（与设计文档 §7.1 一致） */
+  --bg: #101815;
+  --panel: #1A2420;
+  --panel-2: #202D28;
+  --accent: #4CAF7D;
+  --accent-soft: rgba(76, 175, 125, 0.16);
+  --gold: #E0A458;
+  --gold-soft: rgba(224, 164, 88, 0.16);
+  --text: #D8E0DC;
+  --muted: #7A8A83;
+  --line: rgba(216, 224, 220, 0.2);
+  --danger: #D96C6C;
+
+  --radius: 8px;
+  --radius-lg: 12px;
+  --gap: 16px;
+  --side-w: 208px;
+
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 { margin: 0; font-weight: 600; }
+h1 { font-size: 20px; }
+h2 { font-size: 16px; }
+h3 { font-size: 14px; }
+p { margin: 0; }
+
+a { color: var(--accent); text-decoration: none; }
+
+ul, ol { margin: 0; padding: 0; list-style: none; }
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* 键盘可达性：只给键盘焦点描边 */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ------------------------------ 按钮 ------------------------------ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.btn:hover { background: rgba(216, 224, 220, 0.06); }
+.btn:active { transform: translateY(1px); }
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0B120F;
+  font-weight: 600;
+}
+.btn-primary:hover { background: #57BE8A; }
+
+.btn-ghost { border-color: transparent; color: var(--muted); }
+.btn-ghost:hover { color: var(--text); }
+
+.btn-danger { color: var(--danger); border-color: rgba(217, 108, 108, 0.4); }
+.btn-danger:hover { background: rgba(217, 108, 108, 0.12); }
+
+.btn-sm { height: 28px; padding: 0 10px; font-size: 13px; }
+.btn-icon {
+  width: 28px; height: 28px; padding: 0;
+  border-color: transparent; color: var(--muted);
+}
+.btn-icon:hover { color: var(--text); background: rgba(216, 224, 220, 0.08); }
+
+/* ------------------------------ 表单 ------------------------------ */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.field > label {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.input, .select, .textarea {
+  height: 34px;
+  padding: 0 10px;
+  background: rgba(16, 24, 21, 0.7);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--text);
+  min-width: 0;
+}
+.textarea {
+  height: auto;
+  padding: 8px 10px;
+  resize: vertical;
+  min-height: 72px;
+  line-height: 1.6;
+}
+.input::placeholder, .textarea::placeholder { color: #5D6B65; }
+.input:focus, .select:focus, .textarea:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.select {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+                    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 15px) 15px, calc(100% - 10px) 15px;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 26px;
+}
+
+/* 分段切换（收入/支出、今日/本周…） */
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  background: rgba(16, 24, 21, 0.7);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.segmented button {
+  height: 28px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.segmented button[aria-selected="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* 滚动条（桌面） */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb {
+  background: rgba(216, 224, 220, 0.14);
+  border-radius: 6px;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(216, 224, 220, 0.24); background-clip: padding-box; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* 尊重系统的"减少动效"设置 */
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
+
+</style>
+<style>
+/* ==== styles/layout.css ==== */
+/* ==========================================================================
+   layout.css —— 整体骨架：桌面左侧栏 / 移动底部 Tab / 页面容器
+   ========================================================================== */
+
+.app {
+  display: grid;
+  grid-template-columns: var(--side-w) 1fr;
+  height: 100vh;
+  height: 100dvh;
+}
+
+/* ------------------------------ 左侧栏 ------------------------------ */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 12px;
+  background: #131D19;
+  border-right: 1px solid var(--line);
+  overflow-y: auto;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px 18px;
+}
+.brand-mark {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: linear-gradient(150deg, var(--accent), #2E7D57);
+  display: grid;
+  place-items: center;
+  color: #0B120F;
+  font-weight: 700;
+  font-size: 13px;
+}
+.brand-name { font-weight: 600; letter-spacing: 0.4px; }
+.brand-sub { font-size: 11px; color: var(--muted); }
+
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 38px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  text-align: left;
+}
+.nav-item:hover { background: rgba(216, 224, 220, 0.05); color: var(--text); }
+.nav-item.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.nav-item svg { width: 17px; height: 17px; flex: none; }
+.nav-item .soon {
+  margin-left: auto;
+  font-size: 10px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0 4px;
+}
+
+.sidebar-foot {
+  margin-top: auto;
+  padding: 10px 8px 0;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.7;
+  border-top: 1px solid var(--line);
+}
+
+/* ------------------------------ 主区域 ------------------------------ */
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 24px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.topbar-title { display: flex; flex-direction: column; gap: 2px; }
+.topbar-title .sub { font-size: 12px; color: var(--muted); }
+.topbar-actions { margin-left: auto; display: flex; gap: 8px; }
+
+.page {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 24px 48px;
+}
+.page-inner { max-width: 1080px; margin: 0 auto; }
+
+/* ------------------------------ 移动端 ------------------------------ */
+.mobile-nav { display: none; }
+
+@media (max-width: 860px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .page { padding: 16px 14px 84px; }
+  .topbar { padding: 14px 16px 10px; }
+
+  .mobile-nav {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 20;
+    background: rgba(19, 29, 25, 0.96);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--line);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .mobile-nav button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    height: 56px;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 10px;
+    cursor: pointer;
+  }
+  .mobile-nav button.active { color: var(--accent); }
+  .mobile-nav svg { width: 20px; height: 20px; }
+  /* 手机上不显示"W2"角标，避免底栏文字挤成两行 */
+  .mobile-nav .soon { display: none; }
+}
+
+/* ------------------------------ 打印（导出 PDF 用） ------------------------------ */
+@media print {
+  .sidebar, .mobile-nav, .topbar-actions { display: none !important; }
+  .app { grid-template-columns: 1fr; height: auto; }
+  .page { overflow: visible; padding: 0; }
+  body { background: #fff; color: #111; }
+}
+
+</style>
+<style>
+/* ==== styles/components.css ==== */
+/* ==========================================================================
+   components.css —— 通用组件：卡片、统计块、任务行、进度条、弹窗、提示条、图表
+   ========================================================================== */
+
+/* ------------------------------ 卡片 ------------------------------ */
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+}
+.card + .card { margin-top: var(--gap); }
+
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.card-head h2 { font-size: 14px; letter-spacing: 0.2px; }
+.card-head .hint { color: var(--muted); font-size: 12px; }
+.card-head .spacer { margin-left: auto; }
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--gap);
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+}
+@media (max-width: 860px) {
+  .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ------------------------------ 统计块 ------------------------------ */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.stat {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+}
+.stat .k { font-size: 11px; color: var(--muted); }
+.stat .v { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stat .v.accent { color: var(--accent); }
+.stat .v.gold { color: var(--gold); }
+
+/* ------------------------------ 进度条 ------------------------------ */
+.progress {
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(216, 224, 220, 0.1);
+  overflow: hidden;
+}
+.progress > i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--accent), #6FD3A2);
+  border-radius: inherit;
+  transition: width 0.3s ease;
+}
+.progress-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.progress-line .pct { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 84px; text-align: right; }
+
+/* ------------------------------ 任务行 ------------------------------ */
+.task-list { display: flex; flex-direction: column; gap: 8px; }
+
+.task {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  transition: border-color 0.15s ease;
+}
+.task:hover { border-color: rgba(216, 224, 220, 0.3); }
+.task.done { opacity: 0.55; }
+.task.done .task-title { text-decoration: line-through; }
+
+.task-check {
+  width: 18px; height: 18px;
+  margin-top: 2px;
+  border: 1.5px solid var(--line);
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: transparent;
+}
+.task-check[aria-checked="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0B120F;
+}
+.task-check svg { width: 12px; height: 12px; }
+
+.task-body { flex: 1; min-width: 0; }
+.task-title { word-break: break-word; }
+.task-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 99px;
+  background: rgba(216, 224, 220, 0.08);
+  color: var(--muted);
+  font-size: 11px;
+}
+.chip.gold { background: var(--gold-soft); color: var(--gold); }
+.chip.accent { background: var(--accent-soft); color: var(--accent); }
+.chip.danger { background: rgba(217, 108, 108, 0.14); color: var(--danger); }
+
+.task-actions { display: flex; gap: 2px; opacity: 0; transition: opacity 0.15s; }
+.task:hover .task-actions, .task:focus-within .task-actions { opacity: 1; }
+@media (hover: none) { .task-actions { opacity: 1; } }
+
+/* ------------------------------ 录入行 ------------------------------ */
+/* 桌面一行放完：标题 + 分类 + 优先级 + 日期 + 时长 + 按钮 */
+.form-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 2.2fr) 110px 118px 150px 90px auto;
+  gap: 8px;
+  align-items: center;
+}
+.form-row .grow { min-width: 0; }
+.form-row-goal { grid-template-columns: minmax(180px, 1fr) 160px auto; }
+@media (max-width: 720px) {
+  .form-row { grid-template-columns: 1fr 1fr; }
+  .form-row .grow { grid-column: 1 / -1; }
+  .form-row .btn { grid-column: 1 / -1; height: 38px; }
+}
+
+/* ------------------------------ 空状态 ------------------------------ */
+.empty {
+  padding: 28px 12px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+.empty strong { display: block; color: var(--text); font-weight: 500; margin-bottom: 4px; }
+
+/* ------------------------------ 列表行（记账） ------------------------------ */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(216, 224, 220, 0.07);
+}
+.row:last-child { border-bottom: 0; }
+.row-main { flex: 1; min-width: 0; }
+.row-title { display: flex; align-items: center; gap: 8px; }
+.row-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.amount { font-variant-numeric: tabular-nums; font-weight: 600; }
+.amount.expense { color: var(--gold); }
+.amount.income { color: var(--accent); }
+
+.cat-dot {
+  width: 8px; height: 8px; border-radius: 99px; flex: none;
+}
+
+/* ------------------------------ 弹窗 ------------------------------ */
+.modal-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(8, 12, 10, 0.66);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  animation: fade-in 0.16s ease;
+}
+.modal {
+  width: min(440px, 100%);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  padding: 18px;
+  animation: pop-in 0.18s ease;
+}
+.modal h3 { font-size: 15px; margin-bottom: 6px; }
+.modal .modal-text { color: var(--muted); font-size: 13px; }
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}
+.modal .field + .field { margin-top: 12px; }
+
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ------------------------------ 提示条 ------------------------------ */
+.toast-wrap {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  pointer-events: none;
+}
+.toast {
+  padding: 8px 16px;
+  border-radius: 99px;
+  background: #23322B;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  font-size: 13px;
+  animation: toast-in 0.2s ease;
+}
+.toast.accent { border-color: rgba(76, 175, 125, 0.5); color: #9BE7BF; }
+.toast.gold { border-color: rgba(224, 164, 88, 0.5); color: #F0C48E; }
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ------------------------------ 图表 ------------------------------ */
+.chart { display: block; width: 100%; height: auto; }
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.legend i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; margin-right: 5px; }
+
+/* ------------------------------ 金币奖励动画 ------------------------------ */
+.coin-burst {
+  position: fixed;
+  left: 50%;
+  top: 30%;
+  z-index: 90;
+  pointer-events: none;
+  font-size: 30px;
+  animation: coin-up 1.1s ease forwards;
+}
+@keyframes coin-up {
+  0% { opacity: 0; transform: translate(-50%, 0) scale(0.6); }
+  25% { opacity: 1; transform: translate(-50%, -18px) scale(1.1); }
+  100% { opacity: 0; transform: translate(-50%, -90px) scale(0.9); }
+}
+
+/* ------------------------------ 目标进度条（可拖动） ------------------------------ */
+.goal-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(216, 224, 220, 0.1);
+  outline: none;
+  cursor: pointer;
+}
+.goal-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px; height: 14px;
+  border-radius: 99px;
+  background: var(--accent);
+  border: 2px solid var(--panel);
+  cursor: pointer;
+}
+.goal-range::-moz-range-thumb {
+  width: 12px; height: 12px;
+  border-radius: 99px;
+  background: var(--accent);
+  border: 2px solid var(--panel);
+  cursor: pointer;
+}
+
+.milestone {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  font-size: 13px;
+}
+.milestone.done { color: var(--muted); text-decoration: line-through; }
+
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- 桌面左侧栏，内容由 app.js 生成 -->
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <main class="main">
+    <header class="topbar" id="topbar"></header>
+    <!-- 各模块渲染到这里；切换分页时整块替换 -->
+    <div class="page" id="page"></div>
+  </main>
+</div>
+
+<!-- 移动端底部 Tab -->
+<nav class="mobile-nav" id="mobile-nav"></nav>
+
+<!-- ==========================================================================
+     脚本顺序很重要：先工具，再数据，再界面，最后各模块与入口。
+     使用普通 <script>（不是 type="module"），这样双击 file:// 打开也能跑。
+     ========================================================================== -->
+<script>
+/* ==== core/utils.js ==== */
+/* ==========================================================================
+   utils.js —— 通用工具：日期、格式化、DOM 构建、防抖、图标
+   说明：整个项目不使用任何框架，所有页面都用这里的 el() 手动拼 DOM，
+        因为 el() 只接受 textContent 文本，天然能防住 XSS。
+   ========================================================================== */
+
+window.PP = window.PP || {};
+
+PP.utils = (function () {
+  /* ---------------------------- ID 与时间 ---------------------------- */
+
+  // 生成一个够用的唯一 ID：时间戳 + 随机串
+  function uid(prefix) {
+    return (prefix || 'id') + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  // 本地时区的"今天"，格式 YYYY-MM-DD（不能用 toISOString，那是 UTC，会差一天）
+  function todayISO(d) {
+    var t = d || new Date();
+    var y = t.getFullYear();
+    var m = String(t.getMonth() + 1).padStart(2, '0');
+    var day = String(t.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+
+  // 完整时间戳，用于 createdAt / updatedAt
+  function nowISO() {
+    return new Date().toISOString();
+  }
+
+  // 把 YYYY-MM-DD 解析成本地时间（直接 new Date('2026-11-05') 会被当成 UTC）
+  function parseDate(iso) {
+    if (!iso) return new Date();
+    var p = String(iso).slice(0, 10).split('-');
+    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  }
+
+  var WEEK_CN = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+  // 11月5日 周三
+  function fmtDate(iso) {
+    if (!iso) return '';
+    var d = parseDate(iso);
+    return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + WEEK_CN[d.getDay()];
+  }
+
+  // 11-05
+  function fmtShort(iso) {
+    if (!iso) return '';
+    return String(iso).slice(5, 10).replace('-', '-');
+  }
+
+  function weekdayCN(iso) {
+    return WEEK_CN[parseDate(iso).getDay()];
+  }
+
+  // 加减天数，返回 YYYY-MM-DD
+  function addDays(iso, n) {
+    var d = parseDate(iso);
+    d.setDate(d.getDate() + n);
+    return todayISO(d);
+  }
+
+  // 本周一
+  function startOfWeek(iso) {
+    var d = parseDate(iso || todayISO());
+    var dow = (d.getDay() + 6) % 7; // 周一=0
+    d.setDate(d.getDate() - dow);
+    return todayISO(d);
+  }
+
+  // 月份键：2026-11
+  function monthKey(iso) {
+    return String(iso || todayISO()).slice(0, 7);
+  }
+
+  // 2026-11 → 2026年11月
+  function fmtMonth(key) {
+    var p = String(key).split('-');
+    return p[0] + '年' + Number(p[1]) + '月';
+  }
+
+  // 当月天数
+  function daysInMonth(key) {
+    var p = String(key).split('-');
+    return new Date(Number(p[0]), Number(p[1]), 0).getDate();
+  }
+
+  /* ---------------------------- 数字与文本 ---------------------------- */
+
+  // 金额：1234.5 → 1,234.50
+  function money(n) {
+    var v = Number(n) || 0;
+    return v.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  // 23 → 0:23；90 → 1:30
+  function duration(min) {
+    var m = Math.max(0, Math.round(Number(min) || 0));
+    return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
+  }
+
+  function clamp(v, min, max) {
+    return Math.min(max, Math.max(min, v));
+  }
+
+  // 截断过长的用户输入（设计文档 §6.4 有字数上限）
+  function limit(str, max) {
+    var s = String(str || '').trim();
+    return s.length > max ? s.slice(0, max) : s;
+  }
+
+  /* ---------------------------- 函数工具 ---------------------------- */
+
+  function debounce(fn, ms) {
+    var timer = null;
+    return function () {
+      var args = arguments;
+      var self = this;
+      clearTimeout(timer);
+      timer = setTimeout(function () { fn.apply(self, args); }, ms);
+    };
+  }
+
+  function deepClone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  /* ---------------------------- DOM 构建 ---------------------------- */
+
+  /**
+   * 创建一个元素。
+   * el('div', { class: 'card', text: '你好' }, [childNode, '文本'])
+   * 支持的属性：class / text / html（仅限内置图标）/ dataset / on* 事件 / 其他走 setAttribute
+   */
+  function el(tag, props, children) {
+    var node = document.createElement(tag);
+    if (props) {
+      Object.keys(props).forEach(function (k) {
+        var v = props[k];
+        if (v === null || v === undefined || v === false) return;
+        if (k === 'class') node.className = v;
+        else if (k === 'text') node.textContent = v;
+        else if (k === 'html') node.innerHTML = v;
+        else if (k === 'dataset') Object.assign(node.dataset, v);
+        else if (k.slice(0, 2) === 'on' && typeof v === 'function') {
+          node.addEventListener(k.slice(2).toLowerCase(), v);
+        } else node.setAttribute(k, v);
+      });
+    }
+    (children || []).forEach(function (c) {
+      if (c === null || c === undefined || c === false) return;
+      node.appendChild(typeof c === 'string' || typeof c === 'number'
+        ? document.createTextNode(String(c))
+        : c);
+    });
+    return node;
+  }
+
+  function clear(node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+    return node;
+  }
+
+  function qs(sel, root) {
+    return (root || document).querySelector(sel);
+  }
+
+  /* ---------------------------- 图标（内联 SVG 线性图标） ---------------------------- */
+  // 全部 stroke-width 1.5、无填充，符合设计文档 §7.2 的图标规范
+  var ICONS = {
+    plan:    '<path d="M4 5h16M4 12h10M4 19h7"/><circle cx="18" cy="12" r="2.2"/><path d="M18 14.2V19"/>',
+    ledger:  '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/>',
+    sport:   '<path d="M4 14l4-4 3 3 5-6 4 4"/><path d="M4 19h16"/>',
+    mood:    '<circle cx="12" cy="12" r="8.5"/><path d="M9 10h.01M15 10h.01M8.8 15c1 1.2 2 1.8 3.2 1.8s2.2-.6 3.2-1.8"/>',
+    books:   '<path d="M5 4h9a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M17 7h2v13h-2"/>',
+    travel:  '<path d="M3 12l7 2 2 7 3-4 5 2-4-8 3-6-9 5z"/>',
+    memo:    '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/>',
+    idea:    '<path d="M9.5 18h5M10 21h4"/><path d="M12 3a6 6 0 00-3.5 10.9V16h7v-2.1A6 6 0 0012 3z"/>',
+    habit:   '<path d="M4 12l4 4 8-9"/><path d="M20 12a8 8 0 11-3.2-6.4"/>',
+    plus:    '<path d="M12 5v14M5 12h14"/>',
+    trash:   '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+    check:   '<path d="M5 12.5l4.5 4.5L19 7"/>',
+    settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'
+  };
+
+  function icon(name, size) {
+    var s = size || 18;
+    return '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none" ' +
+      'stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
+      (ICONS[name] || '') + '</svg>';
+  }
+
+  /* ---------------------------- 排序 ---------------------------- */
+
+  // 任务排序：未完成在前 → 优先级高在前 → 截止日期早在前 → 创建时间早在前
+  function sortTasks(list) {
+    return list.slice().sort(function (a, b) {
+      if (a.done !== b.done) return a.done ? 1 : -1;
+      if (a.priority !== b.priority) return a.priority - b.priority;
+      if ((a.due || '9999') !== (b.due || '9999')) return (a.due || '9999') < (b.due || '9999') ? -1 : 1;
+      return String(a.createdAt) < String(b.createdAt) ? -1 : 1;
+    });
+  }
+
+  return {
+    uid: uid,
+    todayISO: todayISO,
+    nowISO: nowISO,
+    parseDate: parseDate,
+    fmtDate: fmtDate,
+    fmtShort: fmtShort,
+    weekdayCN: weekdayCN,
+    addDays: addDays,
+    startOfWeek: startOfWeek,
+    monthKey: monthKey,
+    fmtMonth: fmtMonth,
+    daysInMonth: daysInMonth,
+    money: money,
+    duration: duration,
+    clamp: clamp,
+    limit: limit,
+    debounce: debounce,
+    deepClone: deepClone,
+    el: el,
+    clear: clear,
+    qs: qs,
+    icon: icon,
+    sortTasks: sortTasks,
+    WEEK_CN: WEEK_CN
+  };
+})();
+
+</script>
+<script>
+/* ==== core/state.js ==== */
+﻿/* ==========================================================================
+   state.js —— 初始数据与示例数据
+   说明：首次打开时会生成一份"示例数据"，用来让界面不空；所有示例都带 isDemo:true，
+        用户可以在设置里一键清掉示例，不影响自己的真实记录。
+   ========================================================================== */
+
+window.PP = window.PP || {};
+
+PP.state = (function () {
+  var U = PP.utils;
+
+  // 记账 12 分类（设计文档 §5.2：原稿只列了 9 个，这里补足）
+  var CATEGORIES = ['餐饮', '交通', '购物', '娱乐', '住房', '教育', '医疗', '通讯', '人情', '工资', '理财', '其他'];
+  // 任务分类
+  var TASK_CATEGORIES = ['学习', '工作', '生活', '健康', '社交', '其他'];
+
+  // 每个分类一个固定颜色，饼图与列表圆点共用，保证颜色一致
+  var CATEGORY_COLORS = {
+    '餐饮': '#4CAF7D', '交通': '#5B9BD5', '购物': '#E0A458', '娱乐': '#C77DFF',
+    '住房': '#7A8A83', '教育': '#4DD0C1', '医疗': '#D96C6C', '通讯': '#8FA6C9',
+    '人情': '#E08A9B', '工资': '#6FD3A2', '理财': '#B8C46A', '其他': '#96A39C'
+  };
+
+  function emptyState() {
+    return {
+      meta: {
+        version: 1,
+        createdAt: U.nowISO(),
+        updatedAt: U.nowISO()
+      },
+      settings: {
+        theme: 'ink-forest',
+        simpleMode: true,
+        fontSize: 'compact',
+        ai: {
+          provider: 'deepseek',
+          baseURL: 'https://api.deepseek.com/v1',
+          model: 'deepseek-chat',
+          rememberKey: false,
+          autoWriteNew: false,
+          useProxy: false
+        }
+      },
+      // 业务数据
+      tasks: [],
+      goals: [],
+      ledger: [],
+      sports: [],
+      moods: [],
+      books: [],
+      travel: [],
+      memos: [],
+      ideas: [],
+      habits: [],
+      aiHistory: [],
+      // 界面记忆
+      ui: { activeTab: 'plan', demoLoaded: false }
+    };
+  }
+
+  // ---------------------------- 示例数据 ----------------------------
+  function demoData() {
+    var today = U.todayISO();
+    var d = function (offset) { return U.addDays(today, offset); };
+    // 示例账目要落在"本月"里：月初打开时，往前推几天会跨到上个月，这里夹一下
+    var monthStart = U.monthKey(today) + '-01';
+    var dm = function (offset) {
+      var x = d(offset);
+      return x < monthStart ? monthStart : x;
+    };
+    var mk = function (offset, title, cat, prio, done, estimate) {
+      return {
+        id: U.uid('t'),
+        title: title,
+        scope: 'today',
+        category: cat,
+        priority: prio,
+        due: d(offset),
+        estimate: estimate || 30,
+        done: !!done,
+        createdAt: U.nowISO(),
+        doneAt: done ? U.nowISO() : null,
+        source: 'manual',
+        isDemo: true
+      };
+    };
+
+    return {
+      tasks: [
+        mk(0, '复习线性代数第三章', '学习', 1, false, 60),
+        mk(0, '把个人规划 Agent 的界面骨架搭起来', '学习', 1, true, 90),
+        mk(0, '跑步 30 分钟', '健康', 2, false, 30),
+        mk(0, '整理这周的课堂笔记', '学习', 3, false, 20),
+        {
+          id: U.uid('t'), title: '读完《深度学习入门》第 2 章', scope: 'week',
+          category: '学习', priority: 2, due: d(2), estimate: 45,
+          done: false, createdAt: U.nowISO(), doneAt: null, source: 'manual', isDemo: true
+        },
+        {
+          id: U.uid('t'), title: '给家里打个电话', scope: 'week',
+          category: '社交', priority: 3, due: d(4), estimate: 15,
+          done: false, createdAt: U.nowISO(), doneAt: null, source: 'manual', isDemo: true
+        }
+      ],
+      goals: [
+        {
+          id: U.uid('g'), title: '本学期绩点进前 20%', progress: 40, due: '2027-01-15', isDemo: true,
+          milestones: [
+            { id: U.uid('m'), title: '期中考试不低于 85', done: true },
+            { id: U.uid('m'), title: '每周复盘一次错题', done: false },
+            { id: U.uid('m'), title: '期末前两周开始集中复习', done: false }
+          ]
+        },
+        {
+          id: U.uid('g'), title: '跑完一次 10 公里', progress: 15, due: '2027-03-01', isDemo: true,
+          milestones: [
+            { id: U.uid('m'), title: '连续两周每周跑 3 次', done: false },
+            { id: U.uid('m'), title: '单次跑到 5 公里', done: true }
+          ]
+        }
+      ],
+      ledger: [
+        { id: U.uid('l'), type: 'expense', category: '餐饮', amount: 18.5, note: '午饭', date: today, createdAt: U.nowISO(), isDemo: true },
+        { id: U.uid('l'), type: 'expense', category: '交通', amount: 4, note: '地铁', date: today, createdAt: U.nowISO(), isDemo: true },
+        { id: U.uid('l'), type: 'expense', category: '餐饮', amount: 12, note: '早餐+咖啡', date: dm(-1), createdAt: U.nowISO(), isDemo: true },
+        { id: U.uid('l'), type: 'expense', category: '购物', amount: 129, note: '一双跑鞋', date: dm(-2), createdAt: U.nowISO(), isDemo: true },
+        { id: U.uid('l'), type: 'expense', category: '教育', amount: 68, note: '专业书两本', date: dm(-3), createdAt: U.nowISO(), isDemo: true },
+        { id: U.uid('l'), type: 'expense', category: '娱乐', amount: 45, note: '电影票', date: dm(-4), createdAt: U.nowISO(), isDemo: true },
+        { id: U.uid('l'), type: 'income', category: '工资', amount: 300, note: '家教兼职', date: dm(-5), createdAt: U.nowISO(), isDemo: true },
+        { id: U.uid('l'), type: 'income', category: '理财', amount: 6.2, note: '零钱通收益', date: dm(-6), createdAt: U.nowISO(), isDemo: true }
+      ]
+    };
+  }
+
+  // 新用户首次进入：空数据 + 示例数据
+  function createWithDemo() {
+    var s = emptyState();
+    var demo = demoData();
+    Object.keys(demo).forEach(function (k) { s[k] = demo[k]; });
+    s.ui.demoLoaded = true;
+    return s;
+  }
+
+  return {
+    emptyState: emptyState,
+    createWithDemo: createWithDemo,
+    demoData: demoData,
+    CATEGORIES: CATEGORIES,
+    TASK_CATEGORIES: TASK_CATEGORIES,
+    CATEGORY_COLORS: CATEGORY_COLORS
+  };
+})();
+
+</script>
+<script>
+/* ==== core/store.js ==== */
+/* ==========================================================================
+   store.js —— 数据的读、写、订阅、导出/导入
+   规则（设计文档 §6.4）：
+     1. 所有修改都走 store.update(fn)，内部做一次深拷贝再提交，避免"改了一半"的脏数据；
+     2. 落盘防抖 300ms，页面隐藏时立即写入；
+     3. 每次写入更新 meta.updatedAt。
+   ========================================================================== */
+
+window.PP = window.PP || {};
+
+PP.store = (function () {
+  var U = PP.utils;
+  var KEY = 'pp.v1.state';        // 业务数据 + 设置
+  var CURRENT_VERSION = 1;
+
+  var state = null;               // 内存中的当前状态（唯一数据源）
+  var listeners = [];             // 订阅者：数据一变就重渲染
+  var savePending = false;
+
+  /* ---------------------------- 载入 ---------------------------- */
+
+  function migrate(raw) {
+    // 版本迁移入口：以后 state 结构变了，在这里按 version 逐级升级
+    if (!raw.meta) raw.meta = { version: 0, createdAt: U.nowISO(), updatedAt: U.nowISO() };
+    if (!raw.meta.version) raw.meta.version = 0;
+    if (raw.meta.version < 1) {
+      // 0 → 1：补上 ai 设置块
+      raw.settings = raw.settings || {};
+      raw.settings.ai = raw.settings.ai || {
+        provider: 'deepseek', baseURL: 'https://api.deepseek.com/v1', model: 'deepseek-chat',
+        rememberKey: false, autoWriteNew: false, useProxy: false
+      };
+      raw.meta.version = 1;
+    }
+    return raw;
+  }
+
+  function load() {
+    var text = null;
+    try { text = localStorage.getItem(KEY); } catch (e) { text = null; }
+
+    if (!text) {
+      // 首次打开：给一份示例数据
+      state = PP.state.createWithDemo();
+      persistNow();
+      return state;
+    }
+
+    try {
+      var raw = JSON.parse(text);
+      state = migrate(raw);
+      // 补齐后续版本新增的字段，避免旧数据缺 key 导致页面报错
+      var base = PP.state.emptyState();
+      Object.keys(base).forEach(function (k) {
+        if (state[k] === undefined) state[k] = base[k];
+      });
+      Object.keys(base.settings).forEach(function (k) {
+        if (state.settings[k] === undefined) state.settings[k] = base.settings[k];
+      });
+    } catch (e) {
+      console.error('[store] 数据损坏，已重置为示例数据', e);
+      state = PP.state.createWithDemo();
+      persistNow();
+    }
+    return state;
+  }
+
+  /* ---------------------------- 落盘 ---------------------------- */
+
+  function persistNow() {
+    savePending = false;
+    try {
+      state.meta.updatedAt = U.nowISO();
+      localStorage.setItem(KEY, JSON.stringify(state));
+    } catch (e) {
+      // 常见原因：隐私模式 / 存储配额满
+      console.error('[store] 保存失败', e);
+      if (PP.ui && PP.ui.toast) PP.ui.toast('保存失败：浏览器存储不可用或已满', 'gold');
+    }
+  }
+
+  var scheduleSave = U.debounce(persistNow, 300);
+
+  /* ---------------------------- 读写 ---------------------------- */
+
+  function get() { return state; }
+
+  // 统一的写入口：draft 是深拷贝，改完再整体替换
+  function update(mutator) {
+    var draft = U.deepClone(state);
+    mutator(draft);
+    state = draft;
+    state.meta.updatedAt = U.nowISO();
+    notify();
+    savePending = true;
+    scheduleSave();
+    return state;
+  }
+
+  // 只改界面记忆（当前分页等），不触发重新渲染
+  function setUI(patch) {
+    state.ui = Object.assign({}, state.ui, patch);
+    savePending = true;
+    scheduleSave();
+  }
+
+  function subscribe(fn) {
+    listeners.push(fn);
+    return function () {
+      listeners = listeners.filter(function (f) { return f !== fn; });
+    };
+  }
+
+  function notify() {
+    listeners.slice().forEach(function (fn) {
+      try { fn(state); } catch (e) { console.error('[store] 订阅回调出错', e); }
+    });
+  }
+
+  /* ---------------------------- 导出 / 导入 ---------------------------- */
+
+  function exportJSON() {
+    return JSON.stringify(state, null, 2);
+  }
+
+  function download() {
+    var blob = new Blob([exportJSON()], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'personal-planning-' + U.todayISO() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  // 返回 { ok, error }，不抛异常，方便界面提示
+  function importJSON(text) {
+    var raw;
+    try {
+      raw = JSON.parse(text);
+    } catch (e) {
+      return { ok: false, error: '不是合法的 JSON 文件' };
+    }
+    if (!raw || typeof raw !== 'object' || !raw.meta || !Array.isArray(raw.tasks)) {
+      return { ok: false, error: '文件内容不像本应用的数据（缺少 meta 或 tasks）' };
+    }
+    state = migrate(raw);
+    var base = PP.state.emptyState();
+    Object.keys(base).forEach(function (k) { if (state[k] === undefined) state[k] = base[k]; });
+    persistNow();
+    notify();
+    return { ok: true };
+  }
+
+  /* ---------------------------- 维护操作 ---------------------------- */
+
+  // 只删示例数据，保留用户自己录的
+  function clearDemo() {
+    update(function (s) {
+      ['tasks', 'goals', 'ledger', 'sports', 'moods', 'books', 'travel', 'memos', 'ideas', 'habits']
+        .forEach(function (k) {
+          s[k] = (s[k] || []).filter(function (item) { return !item.isDemo; });
+        });
+      s.ui.demoLoaded = false;
+    });
+  }
+
+  // 清空全部数据（危险操作，界面要二次确认）
+  function resetAll() {
+    state = PP.state.emptyState();
+    state.ui.demoLoaded = false;
+    persistNow();
+    notify();
+  }
+
+  // 页面关闭/切后台前，把还没落盘的改动立刻写掉
+  function flush() {
+    if (savePending) persistNow();
+  }
+
+  return {
+    KEY: KEY,
+    load: load,
+    get: get,
+    update: update,
+    setUI: setUI,
+    subscribe: subscribe,
+    exportJSON: exportJSON,
+    download: download,
+    importJSON: importJSON,
+    clearDemo: clearDemo,
+    resetAll: resetAll,
+    flush: flush
+  };
+})();
+
+</script>
+<script>
+/* ==== core/ui.js ==== */
+/* ==========================================================================
+   ui.js —— 提示条、确认弹窗
+   说明：所有弹窗都返回 Promise，业务代码可以 await，读起来更像"先问再做"。
+   ========================================================================== */
+
+window.PP = window.PP || {};
+
+PP.ui = (function () {
+  var U = PP.utils;
+
+  /* ---------------------------- 提示条 ---------------------------- */
+
+  function ensureToastWrap() {
+    var wrap = document.querySelector('.toast-wrap');
+    if (!wrap) {
+      wrap = U.el('div', { class: 'toast-wrap' });
+      document.body.appendChild(wrap);
+    }
+    return wrap;
+  }
+
+  // type: '' | 'accent' | 'gold'
+  function toast(message, type) {
+    var wrap = ensureToastWrap();
+    var node = U.el('div', { class: 'toast ' + (type || ''), text: message });
+    wrap.appendChild(node);
+    setTimeout(function () {
+      node.style.opacity = '0';
+      node.style.transition = 'opacity .2s';
+      setTimeout(function () { node.remove(); }, 220);
+    }, 1800);
+  }
+
+  /* ---------------------------- 弹窗基础 ---------------------------- */
+
+  /**
+   * 打开一个弹窗。
+   * options: { title, body: Node, actions: [{label, primary, danger, value}], onClose }
+   * 返回 Promise，resolve 的是被点击按钮的 value（点遮罩/Esc 则 resolve(null)）
+   */
+  function openModal(options) {
+    return new Promise(function (resolve) {
+      var closed = false;
+
+      function close(value) {
+        if (closed) return;
+        closed = true;
+        document.removeEventListener('keydown', onKey);
+        mask.remove();
+        resolve(value === undefined ? null : value);
+      }
+
+      function onKey(e) {
+        if (e.key === 'Escape') close(null);
+      }
+
+      var actions = (options.actions || []).map(function (a) {
+        return U.el('button', {
+          class: 'btn ' + (a.primary ? 'btn-primary' : '') + ' ' + (a.danger ? 'btn-danger' : ''),
+          text: a.label,
+          onclick: function () {
+            // 有校验函数的按钮，校验不通过就不关闭
+            if (typeof a.onClick === 'function' && a.onClick() === false) return;
+            close(a.value === undefined ? a.label : a.value);
+          }
+        });
+      });
+
+      var box = U.el('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true' }, [
+        U.el('h3', { text: options.title || '' }),
+        options.text ? U.el('p', { class: 'modal-text', text: options.text }) : null,
+        options.body || null,
+        U.el('div', { class: 'modal-actions' }, actions)
+      ]);
+
+      var mask = U.el('div', {
+        class: 'modal-mask',
+        onclick: function (e) { if (e.target === mask) close(null); }
+      }, [box]);
+
+      document.body.appendChild(mask);
+      document.addEventListener('keydown', onKey);
+
+      // 焦点放到第一个输入框，没有就放到主按钮
+      var firstInput = box.querySelector('input, select, textarea');
+      var firstBtn = box.querySelector('.btn-primary, .btn');
+      (firstInput || firstBtn || box).focus();
+      if (firstInput && firstInput.select) firstInput.select();
+    });
+  }
+
+  // 二次确认：确认删除、清空数据之类的危险操作
+  function confirm(options) {
+    return openModal({
+      title: options.title,
+      text: options.text,
+      actions: [
+        { label: options.cancelText || '取消', value: false },
+        { label: options.okText || '确定', value: true, primary: !options.danger, danger: !!options.danger }
+      ]
+    }).then(function (v) { return v === true; });
+  }
+
+  // 单行输入弹窗：新建里程碑之类的轻量录入
+  function prompt(options) {
+    var input = U.el('input', {
+      class: 'input',
+      value: options.value || '',
+      placeholder: options.placeholder || '',
+      maxlength: String(options.maxlength || 200)
+    });
+    return openModal({
+      title: options.title,
+      text: options.text,
+      body: U.el('div', { class: 'field' }, [input]),
+      actions: [
+        { label: '取消', value: null },
+        {
+          label: options.okText || '确定',
+          value: '__ok__',
+          primary: true,
+          onClick: function () {
+            if (!input.value.trim()) { input.focus(); return false; }
+            return true;
+          }
+        }
+      ]
+    }).then(function (v) {
+      return v === '__ok__' ? input.value.trim() : null;
+    });
+  }
+
+  return {
+    toast: toast,
+    openModal: openModal,
+    confirm: confirm,
+    prompt: prompt
+  };
+})();
+
+</script>
+<script>
+/* ==== core/charts.js ==== */
+/* ==========================================================================
+   charts.js —— 自绘 SVG 图表（不引第三方库）
+   W1 只用到环形占比图；折线/柱状/热力图在 W2 追加。
+   ========================================================================== */
+
+window.PP = window.PP || {};
+
+PP.charts = (function () {
+  var U = PP.utils;
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+
+  /**
+   * 环形占比图。
+   * items: [{ label, value, color }]
+   * 用 stroke-dasharray 画环，每段之间留 1.5 的缝隙，视觉上更透气。
+   */
+  function donut(items, opts) {
+    opts = opts || {};
+    var size = opts.size || 160;
+    var stroke = opts.stroke || 22;
+    var r = (size - stroke) / 2;
+    var c = 2 * Math.PI * r;
+
+    var total = items.reduce(function (s, it) { return s + (Number(it.value) || 0); }, 0);
+
+    var svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + size + ' ' + size);
+    svg.setAttribute('class', 'chart');
+    svg.setAttribute('role', 'img');
+
+    // 背景环
+    var bg = document.createElementNS(SVG_NS, 'circle');
+    bg.setAttribute('cx', size / 2);
+    bg.setAttribute('cy', size / 2);
+    bg.setAttribute('r', r);
+    bg.setAttribute('fill', 'none');
+    bg.setAttribute('stroke', 'rgba(216,224,220,0.09)');
+    bg.setAttribute('stroke-width', stroke);
+    svg.appendChild(bg);
+
+    if (total <= 0) {
+      svg.setAttribute('aria-label', '暂无数据');
+      appendCenter(svg, size, opts.emptyText || '暂无数据', '');
+      return svg;
+    }
+
+    var offset = 0;
+    var g = document.createElementNS(SVG_NS, 'g');
+    // 从 12 点方向开始顺时针画
+    g.setAttribute('transform', 'rotate(-90 ' + size / 2 + ' ' + size / 2 + ')');
+
+    items.forEach(function (it) {
+      var v = Number(it.value) || 0;
+      if (v <= 0) return;
+      var len = (v / total) * c;
+      var seg = document.createElementNS(SVG_NS, 'circle');
+      seg.setAttribute('cx', size / 2);
+      seg.setAttribute('cy', size / 2);
+      seg.setAttribute('r', r);
+      seg.setAttribute('fill', 'none');
+      seg.setAttribute('stroke', it.color || '#4CAF7D');
+      seg.setAttribute('stroke-width', stroke);
+      seg.setAttribute('stroke-dasharray', Math.max(0, len - 1.5) + ' ' + (c - Math.max(0, len - 1.5)));
+      seg.setAttribute('stroke-dashoffset', -offset);
+      seg.setAttribute('stroke-linecap', 'butt');
+      g.appendChild(seg);
+      offset += len;
+    });
+
+    svg.appendChild(g);
+    svg.setAttribute('aria-label', (opts.centerLabel || '合计') + ' ' + (opts.centerValue || ''));
+    appendCenter(svg, size, opts.centerValue || '', opts.centerLabel || '');
+    return svg;
+  }
+
+  // 环图中间的文字（两行）
+  function appendCenter(svg, size, value, label) {
+    var t1 = document.createElementNS(SVG_NS, 'text');
+    t1.setAttribute('x', size / 2);
+    t1.setAttribute('y', size / 2 + (label ? -2 : 4));
+    t1.setAttribute('text-anchor', 'middle');
+    t1.setAttribute('fill', '#D8E0DC');
+    t1.setAttribute('font-size', '17');
+    t1.setAttribute('font-weight', '600');
+    t1.textContent = value;
+    svg.appendChild(t1);
+
+    if (label) {
+      var t2 = document.createElementNS(SVG_NS, 'text');
+      t2.setAttribute('x', size / 2);
+      t2.setAttribute('y', size / 2 + 16);
+      t2.setAttribute('text-anchor', 'middle');
+      t2.setAttribute('fill', '#7A8A83');
+      t2.setAttribute('font-size', '11');
+      t2.textContent = label;
+      svg.appendChild(t2);
+    }
+  }
+
+  return { donut: donut };
+})();
+
+</script>
+<script>
+/* ==== core/router.js ==== */
+/* ==========================================================================
+   router.js —— 分页切换
+   说明：用 URL hash（#/plan）记住当前页，刷新后还在原页面；
+        切页时先调旧模块的 unmount()，再调新模块的 mount()，避免事件监听堆积。
+   ========================================================================== */
+
+window.PP = window.PP || {};
+
+PP.router = (function () {
+  var routes = {};        // { id: { title, sub, mount, unmount } }
+  var current = null;     // 当前模块 id
+  var container = null;
+  var onChange = null;
+
+  function register(id, route) {
+    routes[id] = route;
+  }
+
+  function currentId() {
+    return current;
+  }
+
+  function parseHash() {
+    var m = String(location.hash || '').match(/^#\/([\w-]+)/);
+    return m ? m[1] : null;
+  }
+
+  function mountRoute(id) {
+    var route = routes[id];
+    if (!route) return;
+
+    // 卸载上一个模块
+    if (current && routes[current] && typeof routes[current].unmount === 'function') {
+      try { routes[current].unmount(); } catch (e) { console.error('[router] unmount 失败', e); }
+    }
+
+    current = id;
+    PP.utils.clear(container);
+    route.mount(container);
+    if (onChange) onChange(id, route);
+  }
+
+  function go(id, opts) {
+    if (!routes[id]) return;
+    var hash = '#/' + id;
+    if (opts && opts.replace) {
+      history.replaceState(null, '', hash);
+      mountRoute(id);
+    } else if (location.hash !== hash) {
+      location.hash = hash;   // 触发 hashchange → mountRoute
+    } else {
+      mountRoute(id);
+    }
+  }
+
+  function start(opts) {
+    container = opts.container;
+    onChange = opts.onChange;
+    Object.keys(opts.routes).forEach(function (id) {
+      register(id, opts.routes[id]);
+    });
+
+    window.addEventListener('hashchange', function () {
+      var id = parseHash();
+      if (id && routes[id] && id !== current) mountRoute(id);
+    });
+
+    var initial = parseHash();
+    if (!initial || !routes[initial]) initial = opts.defaultId;
+
+    // 首次进入不产生历史记录，避免"后退"回到空白页
+    history.replaceState(null, '', '#/' + initial);
+    mountRoute(initial);
+  }
+
+  return {
+    start: start,
+    go: go,
+    register: register,
+    currentId: currentId
+  };
+})();
+
+</script>
+
+<script>
+/* ==== modules/plan.js ==== */
+/* ==========================================================================
+   plan.js —— 模块一：每日计划（今日清单 / 本周计划 / 长期目标）
+   三个分页共用一份 tasks / goals 数据，靠 scope 与 due 字段区分。
+   ========================================================================== */
+
+window.PP = window.PP || {};
+PP.modules = PP.modules || {};
+
+PP.modules.plan = (function () {
+  var U = PP.utils;
+  var S = PP.store;
+  var UI = PP.ui;
+
+  var root = null;      // 本模块的根节点
+  var unsub = null;     // store 订阅句柄
+  var tab = 'today';    // 当前分页
+  var hideDone = false; // 今日清单是否隐藏已完成
+
+  var PRIORITY_TEXT = { 1: '高', 2: '中', 3: '低' };
+  var PRIORITY_CLASS = { 1: 'gold', 2: 'accent', 3: '' };
+
+  /* ---------------------------- 生命周期 ---------------------------- */
+
+  function mount(container) {
+    root = U.el('div', { class: 'page-inner' });
+    container.appendChild(root);
+    render();
+    // 数据一变就重绘（项目里所有模块都是这个模式，简单可靠）
+    unsub = S.subscribe(render);
+  }
+
+  function unmount() {
+    if (unsub) unsub();
+    unsub = null;
+    root = null;
+  }
+
+  function render() {
+    if (!root) return;
+    U.clear(root);
+    root.appendChild(tabBar());
+    if (tab === 'today') renderToday();
+    else if (tab === 'week') renderWeek();
+    else renderGoals();
+    checkCoinReward();
+  }
+
+  /* ---------------------------- 分页切换 ---------------------------- */
+
+  function tabBar() {
+    var bar = U.el('div', { class: 'segmented', style: 'margin-bottom:16px' });
+    [['today', '今日清单'], ['week', '本周计划'], ['goals', '长期目标']].forEach(function (it) {
+      bar.appendChild(U.el('button', {
+        text: it[1],
+        'aria-selected': String(tab === it[0]),
+        onclick: function () { tab = it[0]; render(); }
+      }));
+    });
+    return bar;
+  }
+
+  /* ---------------------------- 今日清单 ---------------------------- */
+
+  function renderToday() {
+    var s = S.get();
+    var today = U.todayISO();
+    var list = s.tasks.filter(function (t) { return t.scope === 'today' && t.due === today; });
+    // 兼容：昨天没做完的任务也显示在今日（标记为"遗留"）
+    var overdue = s.tasks.filter(function (t) {
+      return t.scope === 'today' && t.due && t.due < today && !t.done;
+    });
+    var all = list.concat(overdue);
+    var doneCount = all.filter(function (t) { return t.done; }).length;
+    var pct = all.length ? Math.round((doneCount / all.length) * 100) : 0;
+
+    var card = U.el('div', { class: 'card' });
+
+    // 头部
+    card.appendChild(U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: '今日清单' }),
+      U.el('span', { class: 'hint', text: U.fmtDate(today) }),
+      U.el('div', { class: 'spacer' }),
+      U.el('button', {
+        class: 'btn btn-sm btn-ghost',
+        text: hideDone ? '显示已完成' : '隐藏已完成',
+        onclick: function () { hideDone = !hideDone; render(); }
+      })
+    ]));
+
+    // 进度
+    card.appendChild(U.el('div', { class: 'progress-line' }, [
+      U.el('div', { class: 'progress', style: 'flex:1' }, [
+        U.el('i', { style: 'width:' + pct + '%' })
+      ]),
+      U.el('span', { class: 'pct', text: doneCount + ' / ' + all.length + ' · ' + pct + '%' })
+    ]));
+
+    // 录入区
+    card.appendChild(addTaskForm('today'));
+    card.appendChild(U.el('div', { style: 'height:12px' }));
+
+    // 列表
+    var visible = hideDone ? all.filter(function (t) { return !t.done; }) : all;
+    if (!visible.length) {
+      card.appendChild(emptyState('今天还没有安排', '在下面写一句要做的事，回车即可加入'));
+    } else {
+      var listBox = U.el('div', { class: 'task-list' });
+      U.sortTasks(visible).forEach(function (t) {
+        listBox.appendChild(taskRow(t, t.due < today && !t.done));
+      });
+      card.appendChild(listBox);
+    }
+
+    root.appendChild(card);
+  }
+
+  /* ---------------------------- 本周计划 ---------------------------- */
+
+  function renderWeek() {
+    var s = S.get();
+    var monday = U.startOfWeek(U.todayISO());
+    var days = [];
+    for (var i = 0; i < 7; i++) days.push(U.addDays(monday, i));
+
+    var card = U.el('div', { class: 'card' });
+    card.appendChild(U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: '本周计划' }),
+      U.el('span', { class: 'hint', text: U.fmtShort(days[0]) + ' — ' + U.fmtShort(days[6]) })
+    ]));
+    card.appendChild(addTaskForm('week'));
+    card.appendChild(U.el('div', { style: 'height:16px' }));
+
+    var weekTasks = s.tasks.filter(function (t) {
+      return t.scope === 'week' && t.due && t.due >= days[0] && t.due <= days[6];
+    });
+
+    days.forEach(function (day) {
+      var ofDay = weekTasks.filter(function (t) { return t.due === day; });
+      var isToday = day === U.todayISO();
+
+      var group = U.el('div', { style: 'margin-bottom:14px' });
+      group.appendChild(U.el('div', {
+        style: 'display:flex;align-items:center;gap:8px;margin-bottom:8px'
+      }, [
+        U.el('span', {
+          text: U.weekdayCN(day),
+          style: 'font-weight:600;color:' + (isToday ? 'var(--accent)' : 'var(--text)')
+        }),
+        U.el('span', { class: 'hint', style: 'font-size:12px;color:var(--muted)', text: U.fmtShort(day) }),
+        isToday ? U.el('span', { class: 'chip accent', text: '今天' }) : null,
+        U.el('div', { style: 'flex:1;height:1px;background:var(--line)' })
+      ]));
+
+      if (!ofDay.length) {
+        group.appendChild(U.el('div', {
+          text: '暂无安排',
+          style: 'font-size:12px;color:var(--muted);padding:2px 0 0 2px'
+        }));
+      } else {
+        var box = U.el('div', { class: 'task-list' });
+        U.sortTasks(ofDay).forEach(function (t) { box.appendChild(taskRow(t, false)); });
+        group.appendChild(box);
+      }
+      card.appendChild(group);
+    });
+
+    root.appendChild(card);
+  }
+
+  /* ---------------------------- 长期目标 ---------------------------- */
+
+  function renderGoals() {
+    var s = S.get();
+    var goals = s.goals || [];
+
+    // 汇总
+    var avg = goals.length
+      ? Math.round(goals.reduce(function (sum, g) { return sum + (Number(g.progress) || 0); }, 0) / goals.length)
+      : 0;
+    var msTotal = 0, msDone = 0;
+    goals.forEach(function (g) {
+      (g.milestones || []).forEach(function (m) {
+        msTotal++;
+        if (m.done) msDone++;
+      });
+    });
+
+    var stats = U.el('div', { class: 'stats', style: 'margin-bottom:16px' }, [
+      stat('目标数', String(goals.length)),
+      stat('平均进度', avg + '%', 'accent'),
+      stat('里程碑', msDone + ' / ' + msTotal, 'gold')
+    ]);
+    root.appendChild(stats);
+
+    var card = U.el('div', { class: 'card' });
+    card.appendChild(U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: '长期目标' }),
+      U.el('span', { class: 'hint', text: '拖动进度条即可更新' })
+    ]));
+
+    // 新增目标
+    var titleInput = U.el('input', {
+      class: 'input grow', placeholder: '目标名称，例如：通过英语六级', maxlength: '100',
+      onkeydown: function (e) { if (e.key === 'Enter') submit(); }
+    });
+    var dueInput = U.el('input', { class: 'input', type: 'date', value: U.addDays(U.todayISO(), 90) });
+
+    function submit() {
+      var title = U.limit(titleInput.value, 100);
+      if (!title) { titleInput.focus(); return; }
+      S.update(function (st) {
+        st.goals.unshift({
+          id: U.uid('g'), title: title, progress: 0, due: dueInput.value || '',
+          milestones: [], isDemo: false
+        });
+      });
+      UI.toast('已添加目标', 'accent');
+    }
+
+    card.appendChild(U.el('div', { class: 'form-row form-row-goal', style: 'margin-bottom:16px' }, [
+      titleInput, dueInput,
+      U.el('button', { class: 'btn btn-primary', text: '添加', onclick: submit })
+    ]));
+
+    if (!goals.length) {
+      card.appendChild(emptyState('还没有长期目标', '先写下你想在三个月内达成的一件事'));
+    }
+
+    goals.forEach(function (g) {
+      card.appendChild(goalBlock(g));
+    });
+
+    root.appendChild(card);
+  }
+
+  function goalBlock(g) {
+    var box = U.el('div', {
+      style: 'padding:14px 0;border-top:1px solid rgba(216,224,220,.08)'
+    });
+
+    // 标题行
+    box.appendChild(U.el('div', { style: 'display:flex;align-items:center;gap:10px;margin-bottom:8px' }, [
+      U.el('div', { style: 'flex:1;min-width:0' }, [
+        U.el('div', { text: g.title, style: 'font-weight:600' }),
+        U.el('div', {
+          text: (g.due ? '截止 ' + g.due : '无截止日期') + ' · ' + (g.milestones || []).filter(function (m) { return m.done; }).length +
+            '/' + (g.milestones || []).length + ' 个里程碑',
+          style: 'font-size:11px;color:var(--muted);margin-top:2px'
+        })
+      ]),
+      U.el('span', { class: 'chip accent', text: (g.progress || 0) + '%' }),
+      U.el('button', {
+        class: 'btn btn-icon', 'aria-label': '删除目标', html: U.icon('trash', 15),
+        onclick: function () {
+          UI.confirm({ title: '删除目标', text: '「' + g.title + '」及其里程碑会一起删除。', danger: true, okText: '删除' })
+            .then(function (ok) {
+              if (!ok) return;
+              S.update(function (st) { st.goals = st.goals.filter(function (x) { return x.id !== g.id; }); });
+            });
+        }
+      })
+    ]));
+
+    // 进度条：拖动时只改本地显示，松手才写数据（避免重绘打断拖动）
+    var pctLabel = U.el('span', { class: 'pct', text: (g.progress || 0) + '%' });
+    var range = U.el('input', {
+      class: 'goal-range', type: 'range', min: '0', max: '100', step: '5',
+      value: String(g.progress || 0)
+    });
+    range.addEventListener('input', function () { pctLabel.textContent = range.value + '%'; });
+    range.addEventListener('change', function () {
+      S.update(function (st) {
+        var target = st.goals.filter(function (x) { return x.id === g.id; })[0];
+        if (target) target.progress = Number(range.value);
+      });
+    });
+
+    box.appendChild(U.el('div', { class: 'progress-line', style: 'margin-bottom:10px' }, [
+      range, pctLabel
+    ]));
+
+    // 里程碑
+    var msBox = U.el('div');
+    (g.milestones || []).forEach(function (m) {
+      msBox.appendChild(U.el('div', { class: 'milestone ' + (m.done ? 'done' : '') }, [
+        U.el('button', {
+          class: 'task-check', 'aria-checked': String(!!m.done),
+          html: m.done ? U.icon('check', 12) : '',
+          onclick: function () {
+            S.update(function (st) {
+              var target = st.goals.filter(function (x) { return x.id === g.id; })[0];
+              if (!target) return;
+              var mm = target.milestones.filter(function (x) { return x.id === m.id; })[0];
+              if (mm) mm.done = !mm.done;
+            });
+          }
+        }),
+        U.el('span', { text: m.title, style: 'flex:1' }),
+        U.el('button', {
+          class: 'btn btn-icon', 'aria-label': '删除里程碑', html: U.icon('trash', 13),
+          onclick: function () {
+            S.update(function (st) {
+              var target = st.goals.filter(function (x) { return x.id === g.id; })[0];
+              if (target) target.milestones = target.milestones.filter(function (x) { return x.id !== m.id; });
+            });
+          }
+        })
+      ]));
+    });
+    box.appendChild(msBox);
+
+    box.appendChild(U.el('button', {
+      class: 'btn btn-sm btn-ghost', text: '+ 添加里程碑', style: 'margin-top:6px',
+      onclick: function () {
+        UI.prompt({ title: '添加里程碑', placeholder: '例如：完成第一章习题', maxlength: 80 }).then(function (text) {
+          if (!text) return;
+          S.update(function (st) {
+            var target = st.goals.filter(function (x) { return x.id === g.id; })[0];
+            if (target) target.milestones.push({ id: U.uid('m'), title: text, done: false });
+          });
+        });
+      }
+    }));
+
+    return box;
+  }
+
+  /* ---------------------------- 任务：表单与行 ---------------------------- */
+
+  // scope: 'today' | 'week'，默认截止日期不同
+  function addTaskForm(scope) {
+    var titleInput = U.el('input', {
+      class: 'input grow', placeholder: '要做什么？回车即可添加', maxlength: '200',
+      onkeydown: function (e) { if (e.key === 'Enter') submit(); }
+    });
+
+    var catSelect = U.el('select', { class: 'select', style: 'width:110px' });
+    PP.state.TASK_CATEGORIES.forEach(function (c) {
+      catSelect.appendChild(U.el('option', { value: c, text: c }));
+    });
+
+    var prioSelect = U.el('select', { class: 'select', style: 'width:96px' }, [
+      U.el('option', { value: '1', text: '高优先级' }),
+      U.el('option', { value: '2', text: '中优先级', selected: 'selected' }),
+      U.el('option', { value: '3', text: '低优先级' })
+    ]);
+
+    var dueInput = U.el('input', {
+      class: 'input', type: 'date', style: 'width:150px',
+      value: scope === 'today' ? U.todayISO() : U.addDays(U.todayISO(), 1)
+    });
+
+    var estInput = U.el('input', {
+      class: 'input', type: 'number', min: '0', step: '5', placeholder: '分钟',
+      style: 'width:84px', value: '30'
+    });
+
+    function submit() {
+      var title = U.limit(titleInput.value, 200);
+      if (!title) { titleInput.focus(); return; }
+      S.update(function (st) {
+        st.tasks.unshift({
+          id: U.uid('t'),
+          title: title,
+          scope: scope,
+          category: catSelect.value,
+          priority: Number(prioSelect.value),
+          due: dueInput.value || U.todayISO(),
+          estimate: Number(estInput.value) || 0,
+          done: false,
+          createdAt: U.nowISO(),
+          doneAt: null,
+          source: 'manual',
+          isDemo: false
+        });
+      });
+      titleInput.value = '';
+      titleInput.focus();
+    }
+
+    return U.el('div', { class: 'form-row' }, [
+      titleInput, catSelect, prioSelect, dueInput, estInput,
+      U.el('button', { class: 'btn btn-primary', text: '添加', onclick: submit })
+    ]);
+  }
+
+  // legacy：是否"遗留任务"（截止日早于今天还没做完）在元信息里提示
+  function taskRow(t, isOverdue) {
+    var check = U.el('button', {
+      class: 'task-check',
+      'aria-checked': String(!!t.done),
+      'aria-label': t.done ? '标记为未完成' : '标记为完成',
+      html: t.done ? U.icon('check', 12) : '',
+      onclick: function () { toggleTask(t.id); }
+    });
+
+    var meta = U.el('div', { class: 'task-meta' }, [
+      U.el('span', { class: 'chip', text: t.category || '其他' }),
+      U.el('span', { class: 'chip ' + (PRIORITY_CLASS[t.priority] || ''), text: (PRIORITY_TEXT[t.priority] || '中') + '优先级' }),
+      t.due ? U.el('span', { class: 'chip', text: t.due === U.todayISO() ? '今天' : U.fmtShort(t.due) }) : null,
+      t.estimate ? U.el('span', { class: 'chip', text: t.estimate + ' 分钟' }) : null,
+      isOverdue ? U.el('span', { class: 'chip danger', text: '已过期' }) : null
+    ]);
+
+    return U.el('div', { class: 'task ' + (t.done ? 'done' : '') }, [
+      check,
+      U.el('div', { class: 'task-body' }, [
+        U.el('div', { class: 'task-title', text: t.title }),
+        meta
+      ]),
+      U.el('div', { class: 'task-actions' }, [
+        U.el('button', {
+          class: 'btn btn-icon', 'aria-label': '删除任务', html: U.icon('trash', 15),
+          onclick: function () {
+            UI.confirm({ title: '删除任务', text: '确定删除「' + t.title + '」？', danger: true, okText: '删除' })
+              .then(function (ok) {
+                if (!ok) return;
+                S.update(function (st) {
+                  st.tasks = st.tasks.filter(function (x) { return x.id !== t.id; });
+                });
+              });
+          }
+        })
+      ])
+    ]);
+  }
+
+  function toggleTask(id) {
+    var before = S.get();
+    var wasAllDone = isTodayAllDone(before);
+
+    S.update(function (st) {
+      var t = st.tasks.filter(function (x) { return x.id === id; })[0];
+      if (!t) return;
+      t.done = !t.done;
+      t.doneAt = t.done ? U.nowISO() : null;
+    });
+
+    // 刚把今天最后一件做完 → 金币奖励
+    if (!wasAllDone && isTodayAllDone(S.get())) rewardCoin();
+  }
+
+  function isTodayAllDone(s) {
+    var today = U.todayISO();
+    var list = s.tasks.filter(function (t) { return t.scope === 'today' && t.due === today; });
+    return list.length > 0 && list.every(function (t) { return t.done; });
+  }
+
+  // 记录"今天已经领过金币"，避免重复触发
+  function checkCoinReward() {
+    var s = S.get();
+    if (!isTodayAllDone(s)) return;
+    if (s.ui.coinDate === U.todayISO()) return;
+    S.update(function (st) { st.ui.coinDate = U.todayISO(); });
+    rewardCoin();
+  }
+
+  function rewardCoin() {
+    var node = U.el('div', { class: 'coin-burst', text: '🪙' });
+    document.body.appendChild(node);
+    setTimeout(function () { node.remove(); }, 1200);
+    UI.toast('今日任务全部完成，金币 +1', 'gold');
+  }
+
+  /* ---------------------------- 小工具 ---------------------------- */
+
+  function stat(label, value, color) {
+    return U.el('div', { class: 'stat' }, [
+      U.el('div', { class: 'k', text: label }),
+      U.el('div', { class: 'v ' + (color || ''), text: value })
+    ]);
+  }
+
+  function emptyState(title, hint) {
+    return U.el('div', { class: 'empty' }, [
+      U.el('strong', { text: title }),
+      U.el('span', { text: hint })
+    ]);
+  }
+
+  return { mount: mount, unmount: unmount };
+})();
+
+</script>
+<script>
+/* ==== modules/ledger.js ==== */
+/* ==========================================================================
+   ledger.js —— 模块二：我的记账
+   顶部三块统计 + 支出分类占比环图 + 明细列表；W3 起作为 AI 教练的数据来源。
+   ========================================================================== */
+
+window.PP = window.PP || {};
+PP.modules = PP.modules || {};
+
+PP.modules.ledger = (function () {
+  var U = PP.utils;
+  var S = PP.store;
+  var UI = PP.ui;
+
+  var root = null;
+  var unsub = null;
+  var month = U.monthKey(U.todayISO());   // 当前查看的月份 2026-11
+  var formType = 'expense';               // 记账表单当前选的是支出还是收入
+
+  // 收入只有这几类，其余都算支出分类
+  var INCOME_CATS = ['工资', '理财', '其他'];
+  var EXPENSE_CATS = PP.state.CATEGORIES.filter(function (c) { return INCOME_CATS.indexOf(c) < 0; });
+
+  /* ---------------------------- 生命周期 ---------------------------- */
+
+  function mount(container) {
+    root = U.el('div', { class: 'page-inner' });
+    container.appendChild(root);
+    render();
+    unsub = S.subscribe(render);
+  }
+
+  function unmount() {
+    if (unsub) unsub();
+    unsub = null;
+    root = null;
+  }
+
+  function render() {
+    if (!root) return;
+    U.clear(root);
+
+    var s = S.get();
+    var today = U.todayISO();
+    var monthItems = s.ledger.filter(function (r) { return U.monthKey(r.date) === month; });
+
+    var todayItems = s.ledger.filter(function (r) { return r.date === today; });
+
+    var sumDayExpense = sum(todayItems.filter(function (r) { return r.type === 'expense'; }));
+    var sumDayIncome = sum(todayItems.filter(function (r) { return r.type === 'income'; }));
+    var sumMonthExpense = sum(monthItems.filter(function (r) { return r.type === 'expense'; }));
+    var sumMonthIncome = sum(monthItems.filter(function (r) { return r.type === 'income'; }));
+
+    // 顶部统计
+    root.appendChild(U.el('div', { class: 'stats', style: 'margin-bottom:16px' }, [
+      stat('今日支出', '¥ ' + U.money(sumDayExpense), 'gold'),
+      stat('今日收入', '¥ ' + U.money(sumDayIncome), 'accent'),
+      stat('本月支出', '¥ ' + U.money(sumMonthExpense), 'gold'),
+      stat('本月收入', '¥ ' + U.money(sumMonthIncome), 'accent'),
+      stat('本月结余', '¥ ' + U.money(sumMonthIncome - sumMonthExpense), sumMonthIncome - sumMonthExpense >= 0 ? 'accent' : 'gold')
+    ]));
+
+    // 两栏：左录入 + 右图表
+    root.appendChild(U.el('div', { class: 'grid-2' }, [
+      entryCard(),
+      chartCard(monthItems, sumMonthExpense)
+    ]));
+
+    root.appendChild(listCard(monthItems));
+  }
+
+  /* ---------------------------- 录入卡片 ---------------------------- */
+
+  function entryCard() {
+    var card = U.el('div', { class: 'card' });
+    card.appendChild(U.el('div', { class: 'card-head' }, [U.el('h2', { text: '记一笔' })]));
+
+    // 支出 / 收入 切换
+    var seg = U.el('div', { class: 'segmented', style: 'margin-bottom:12px' });
+    [['expense', '支出'], ['income', '收入']].forEach(function (it) {
+      seg.appendChild(U.el('button', {
+        text: it[1],
+        'aria-selected': String(formType === it[0]),
+        onclick: function () {
+          if (formType === it[0]) return;
+          formType = it[0];
+          render(); // 重绘会重建表单，分类选项随类型切换
+        }
+      }));
+    });
+    card.appendChild(seg);
+
+    var cats = formType === 'income' ? INCOME_CATS : EXPENSE_CATS;
+    var catSelect = U.el('select', { class: 'select' });
+    cats.forEach(function (c) { catSelect.appendChild(U.el('option', { value: c, text: c })); });
+
+    var amountInput = U.el('input', {
+      class: 'input', type: 'number', step: '0.01', min: '0.01', placeholder: '金额，如 18.5'
+    });
+    var noteInput = U.el('input', {
+      class: 'input', placeholder: '备注（可空）', maxlength: '80'
+    });
+    var dateInput = U.el('input', {
+      class: 'input', type: 'date', value: U.todayISO()
+    });
+
+    function submit() {
+      var amount = Math.round((parseFloat(amountInput.value) || 0) * 100) / 100;
+      if (!(amount > 0)) {
+        UI.toast('请填写大于 0 的金额', 'gold');
+        amountInput.focus();
+        return;
+      }
+      var date = dateInput.value || U.todayISO();
+      S.update(function (st) {
+        st.ledger.unshift({
+          id: U.uid('l'),
+          type: formType,
+          category: catSelect.value,
+          amount: amount,
+          note: U.limit(noteInput.value, 80),
+          date: date,
+          createdAt: U.nowISO(),
+          isDemo: false
+        });
+      });
+      // 记到别的月份时，自动切过去，避免"记了却看不见"
+      if (U.monthKey(date) !== month) month = U.monthKey(date);
+      UI.toast(formType === 'income' ? '已记收入' : '已记支出', 'accent');
+    }
+
+    // 回车快速提交
+    [amountInput, noteInput].forEach(function (input) {
+      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
+    });
+
+    card.appendChild(U.el('div', { class: 'field' }, [
+      U.el('label', { text: '金额' }),
+      amountInput
+    ]));
+    card.appendChild(U.el('div', { class: 'grid-2', style: 'margin-top:12px' }, [
+      U.el('div', { class: 'field' }, [U.el('label', { text: '分类' }), catSelect]),
+      U.el('div', { class: 'field' }, [U.el('label', { text: '日期' }), dateInput])
+    ]));
+    card.appendChild(U.el('div', { class: 'field', style: 'margin-top:12px' }, [
+      U.el('label', { text: '备注' }), noteInput
+    ]));
+    card.appendChild(U.el('button', {
+      class: 'btn btn-primary', text: formType === 'income' ? '记收入' : '记支出',
+      style: 'width:100%;margin-top:14px', onclick: submit
+    }));
+
+    return card;
+  }
+
+  /* ---------------------------- 图表卡片 ---------------------------- */
+
+  function chartCard(monthItems, monthExpenseTotal) {
+    var card = U.el('div', { class: 'card' });
+    card.appendChild(U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: '本月支出构成' }),
+      U.el('div', { class: 'spacer' }),
+      U.el('span', { class: 'hint', text: U.fmtMonth(month) })
+    ]));
+
+    // 按分类聚合
+    var byCat = {};
+    monthItems.forEach(function (r) {
+      if (r.type !== 'expense') return;
+      byCat[r.category] = (byCat[r.category] || 0) + Number(r.amount || 0);
+    });
+
+    var items = Object.keys(byCat).map(function (c) {
+      return { label: c, value: byCat[c], color: PP.state.CATEGORY_COLORS[c] || '#96A39C' };
+    }).sort(function (a, b) { return b.value - a.value; });
+
+    var chartWrap = U.el('div', { style: 'display:grid;place-items:center;padding:6px 0' });
+    chartWrap.appendChild(PP.charts.donut(items, {
+      size: 170,
+      centerValue: '¥' + U.money(monthExpenseTotal),
+      centerLabel: '本月支出',
+      emptyText: '暂无支出'
+    }));
+    card.appendChild(chartWrap);
+
+    if (items.length) {
+      var legend = U.el('div', { class: 'legend' });
+      items.slice(0, 6).forEach(function (it) {
+        var pct = monthExpenseTotal ? Math.round((it.value / monthExpenseTotal) * 100) : 0;
+        legend.appendChild(U.el('span', {}, [
+          U.el('i', { style: 'background:' + it.color }),
+          document.createTextNode(it.label + ' ' + pct + '%')
+        ]));
+      });
+      card.appendChild(legend);
+    }
+
+    return card;
+  }
+
+  /* ---------------------------- 明细列表 ---------------------------- */
+
+  function listCard(monthItems) {
+    var card = U.el('div', { class: 'card' });
+
+    var monthInput = U.el('input', {
+      class: 'input', type: 'month', value: month, style: 'width:150px',
+      onchange: function () { month = monthInput.value || month; render(); }
+    });
+
+    card.appendChild(U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: '明细' }),
+      U.el('span', { class: 'hint', text: monthItems.length + ' 笔' }),
+      U.el('div', { class: 'spacer' }),
+      monthInput
+    ]));
+
+    if (!monthItems.length) {
+      card.appendChild(U.el('div', { class: 'empty' }, [
+        U.el('strong', { text: '这个月还没有记录' }),
+        U.el('span', { text: '从左边记一笔，或者换个月份看看' })
+      ]));
+      return card;
+    }
+
+    // 按日期倒序；同一天按创建时间倒序
+    var sorted = monthItems.slice().sort(function (a, b) {
+      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+      return String(a.createdAt) < String(b.createdAt) ? 1 : -1;
+    });
+
+    sorted.forEach(function (r) {
+      var isIncome = r.type === 'income';
+      card.appendChild(U.el('div', { class: 'row' }, [
+        U.el('span', {
+          class: 'cat-dot',
+          style: 'background:' + (PP.state.CATEGORY_COLORS[r.category] || '#96A39C')
+        }),
+        U.el('div', { class: 'row-main' }, [
+          U.el('div', { class: 'row-title' }, [
+            U.el('span', { text: r.category }),
+            r.isDemo ? U.el('span', { class: 'chip', text: '示例' }) : null
+          ]),
+          U.el('div', {
+            class: 'row-sub',
+            text: (r.note ? r.note + ' · ' : '') + U.fmtShort(r.date)
+          })
+        ]),
+        U.el('span', {
+          class: 'amount ' + (isIncome ? 'income' : 'expense'),
+          text: (isIncome ? '+' : '-') + ' ¥' + U.money(r.amount)
+        }),
+        U.el('button', {
+          class: 'btn btn-icon', 'aria-label': '删除这条记录', html: U.icon('trash', 15),
+          onclick: function () {
+            UI.confirm({
+              title: '删除记录',
+              text: r.category + ' ¥' + U.money(r.amount) + (r.note ? '（' + r.note + '）' : '') + '，确定删除？',
+              danger: true, okText: '删除'
+            }).then(function (ok) {
+              if (!ok) return;
+              S.update(function (st) {
+                st.ledger = st.ledger.filter(function (x) { return x.id !== r.id; });
+              });
+            });
+          }
+        })
+      ]));
+    });
+
+    return card;
+  }
+
+  /* ---------------------------- 小工具 ---------------------------- */
+
+  function sum(items) {
+    return items.reduce(function (s, r) { return s + (Number(r.amount) || 0); }, 0);
+  }
+
+  function stat(label, value, color) {
+    return U.el('div', { class: 'stat' }, [
+      U.el('div', { class: 'k', text: label }),
+      U.el('div', { class: 'v ' + (color || ''), text: value })
+    ]);
+  }
+
+  return { mount: mount, unmount: unmount };
+})();
+
+</script>
+<script>
+/* ==== modules/soon.js ==== */
+/* ==========================================================================
+   soon.js —— W2 才会实现的模块占位页
+   保持导航完整（九个模块都在），点进去能看到"将做什么"，不会白屏。
+   ========================================================================== */
+
+window.PP = window.PP || {};
+PP.modules = PP.modules || {};
+
+PP.modules.soon = (function () {
+  var U = PP.utils;
+
+  /**
+   * 造一个占位模块。
+   * title: 模块名；desc: 一句话定位；bullets: 计划清单
+   */
+  function make(title, desc, bullets) {
+    var root = null;
+
+    function mount(container) {
+      root = U.el('div', { class: 'page-inner' });
+      var card = U.el('div', { class: 'card' });
+      card.appendChild(U.el('div', { class: 'card-head' }, [
+        U.el('h2', { text: title }),
+        U.el('span', { class: 'hint', text: '计划在 W2 完成' })
+      ]));
+      card.appendChild(U.el('p', { text: desc, style: 'color:var(--muted);font-size:13px;margin-bottom:14px' }));
+
+      var list = U.el('div', { style: 'display:flex;flex-direction:column;gap:8px' });
+      bullets.forEach(function (b) {
+        list.appendChild(U.el('div', {
+          style: 'display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--text)'
+        }, [
+          U.el('span', { style: 'color:var(--accent);line-height:1.4', text: '·' }),
+          U.el('span', { text: b })
+        ]));
+      });
+      card.appendChild(list);
+
+      card.appendChild(U.el('div', {
+        style: 'margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)',
+        text: '当前版本已经能保存你的数据：这里的入口和数据结构已经就位，补上界面即可。'
+      }));
+
+      root.appendChild(card);
+      container.appendChild(root);
+    }
+
+    function unmount() { root = null; }
+
+    return { mount: mount, unmount: unmount };
+  }
+
+  return { make: make };
+})();
+
+</script>
+<script>
+/* ==== modules/settings.js ==== */
+/* ==========================================================================
+   settings.js —— 设置：数据导出/导入、清理、存储说明
+   W1 先把"数据安全"这条线打通：能备份、能恢复、能知道自己存在哪。
+   ========================================================================== */
+
+window.PP = window.PP || {};
+PP.modules = PP.modules || {};
+
+PP.modules.settings = (function () {
+  var U = PP.utils;
+  var S = PP.store;
+  var UI = PP.ui;
+
+  var root = null;
+
+  function mount(container) {
+    root = U.el('div', { class: 'page-inner' });
+    container.appendChild(root);
+    render();
+  }
+
+  function unmount() { root = null; }
+
+  function render() {
+    U.clear(root);
+    root.appendChild(dataCard());
+    root.appendChild(storageCard());
+    root.appendChild(aboutCard());
+  }
+
+  /* ---------------------------- 数据管理 ---------------------------- */
+
+  function dataCard() {
+    var card = U.el('div', { class: 'card' });
+    card.appendChild(U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: '数据管理' }),
+      U.el('span', { class: 'hint', text: '换电脑、换浏览器时用它搬家' })
+    ]));
+
+    // 导出
+    card.appendChild(U.el('div', {
+      style: 'display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(216,224,220,.07)'
+    }, [
+      U.el('div', { style: 'flex:1' }, [
+        U.el('div', { text: '导出全部数据' }),
+        U.el('div', { class: 'row-sub', text: '下载一个 JSON 文件，包含所有模块的记录与设置' })
+      ]),
+      U.el('button', {
+        class: 'btn', text: '导出',
+        onclick: function () { S.download(); UI.toast('已开始下载备份文件', 'accent'); }
+      })
+    ]));
+
+    // 导入
+    var fileInput = U.el('input', {
+      type: 'file', accept: '.json,application/json', style: 'display:none',
+      onchange: function () {
+        var file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          var res = S.importJSON(String(reader.result || ''));
+          if (res.ok) {
+            UI.toast('导入成功', 'accent');
+            render();
+          } else {
+            UI.toast('导入失败：' + res.error, 'gold');
+          }
+          fileInput.value = '';
+        };
+        reader.readAsText(file);
+      }
+    });
+
+    card.appendChild(U.el('div', {
+      style: 'display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(216,224,220,.07)'
+    }, [
+      U.el('div', { style: 'flex:1' }, [
+        U.el('div', { text: '从备份导入' }),
+        U.el('div', { class: 'row-sub', text: '会覆盖当前全部数据，导入前建议先导出一份' })
+      ]),
+      fileInput,
+      U.el('button', {
+        class: 'btn', text: '选择文件',
+        onclick: function () {
+          UI.confirm({
+            title: '导入数据',
+            text: '导入会覆盖当前所有记录，确定继续吗？（建议先导出一份当前数据）',
+            okText: '继续'
+          }).then(function (ok) { if (ok) fileInput.click(); });
+        }
+      })
+    ]));
+
+    // 清示例
+    var demoCount = countDemo();
+    card.appendChild(U.el('div', {
+      style: 'display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(216,224,220,.07)'
+    }, [
+      U.el('div', { style: 'flex:1' }, [
+        U.el('div', { text: '清除示例数据' }),
+        U.el('div', { class: 'row-sub', text: '当前有 ' + demoCount + ' 条示例，你自己录的不会动' })
+      ]),
+      U.el('button', {
+        class: 'btn', text: '清除', disabled: demoCount === 0 ? 'disabled' : null,
+        onclick: function () {
+          UI.confirm({ title: '清除示例数据', text: '只会删除标记为"示例"的记录。', okText: '清除' })
+            .then(function (ok) {
+              if (!ok) return;
+              S.clearDemo();
+              UI.toast('示例数据已清除', 'accent');
+              render();
+            });
+        }
+      })
+    ]));
+
+    // 清空全部
+    card.appendChild(U.el('div', {
+      style: 'display:flex;align-items:center;gap:12px;padding:10px 0'
+    }, [
+      U.el('div', { style: 'flex:1' }, [
+        U.el('div', { text: '清空全部数据' }),
+        U.el('div', { class: 'row-sub', text: '不可恢复，除非你手里有备份' })
+      ]),
+      U.el('button', {
+        class: 'btn btn-danger', text: '清空',
+        onclick: function () {
+          UI.confirm({
+            title: '清空全部数据',
+            text: '所有任务、账目、设置都会被删除，且无法撤销。确定吗？',
+            danger: true, okText: '我确定，清空'
+          }).then(function (ok) {
+            if (!ok) return;
+            S.resetAll();
+            UI.toast('已清空', 'gold');
+            render();
+          });
+        }
+      })
+    ]));
+
+    return card;
+  }
+
+  /* ---------------------------- 存储说明 ---------------------------- */
+
+  function storageCard() {
+    var s = S.get();
+    var bytes = new Blob([S.exportJSON()]).size;
+    var kb = (bytes / 1024).toFixed(1);
+
+    var card = U.el('div', { class: 'card' });
+    card.appendChild(U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: '数据存在哪' }),
+      U.el('span', { class: 'hint', text: '阅读一遍能省很多麻烦' })
+    ]));
+
+    var rows = [
+      ['存储位置', '浏览器自己的 localStorage（不在项目文件夹里），本机共 ' + kb + ' KB'],
+      ['存储键名', S.KEY],
+      ['双击打开（file://）', '数据和"网页文件"不在一起：拷走 index.html 不会带走记录'],
+      ['本地服务器（127.0.0.1:8080）', '和双击打开是两套独立数据，需要靠上面的导出/导入搬家'],
+      ['清理浏览器数据', '会连同记录一起清空，重要数据请定期导出']
+    ];
+
+    rows.forEach(function (r) {
+      card.appendChild(U.el('div', { class: 'row' }, [
+        U.el('div', { class: 'row-main' }, [
+          U.el('div', { text: r[0], style: 'font-size:13px' }),
+          U.el('div', { class: 'row-sub', text: r[1] })
+        ])
+      ]));
+    });
+
+    return card;
+  }
+
+  /* ---------------------------- 关于 ---------------------------- */
+
+  function aboutCard() {
+    var card = U.el('div', { class: 'card' });
+    card.appendChild(U.el('div', { class: 'card-head' }, [U.el('h2', { text: '关于' })]));
+    card.appendChild(U.el('p', {
+      style: 'font-size:13px;color:var(--muted);line-height:1.8',
+      text: '个人规划 Agent · W1 版本。九个模块的数据结构已就位，本周完成"每日计划"与"我的记账"，其余模块在 W2 补齐；W3 接入 AI（输入即安排、数据教练、读书推荐、旅行行程）。'
+    }));
+    card.appendChild(U.el('p', {
+      style: 'font-size:12px;color:var(--muted);margin-top:10px',
+      text: '数据版本 v' + S.get().meta.version + ' · 最近保存 ' + new Date(S.get().meta.updatedAt).toLocaleString('zh-CN')
+    }));
+    return card;
+  }
+
+  /* ---------------------------- 小工具 ---------------------------- */
+
+  function countDemo() {
+    var s = S.get();
+    var n = 0;
+    ['tasks', 'goals', 'ledger', 'sports', 'moods', 'books', 'travel', 'memos', 'ideas', 'habits']
+      .forEach(function (k) {
+        (s[k] || []).forEach(function (item) { if (item.isDemo) n++; });
+      });
+    return n;
+  }
+
+  return { mount: mount, unmount: unmount };
+})();
+
+</script>
+
+<script>
+/* ==== app.js ==== */
+/* ==========================================================================
+   app.js —— 启动入口：搭骨架、注册路由、接管导航
+   这是整个应用唯一"知道所有模块"的地方，模块之间互不引用。
+   ========================================================================== */
+
+window.PP = window.PP || {};
+
+PP.app = (function () {
+  var U = PP.utils;
+  var S = PP.store;
+
+  // 九个模块 + 设置。ready:false 的先用占位页顶着。
+  var NAV = [
+    { id: 'plan',    name: '每日计划', icon: 'plan',    sub: '今天、本周与长期目标', ready: true },
+    { id: 'ledger',  name: '我的记账', icon: 'ledger',  sub: '记录每一笔，看清钱去哪了', ready: true },
+    { id: 'sport',   name: '运动打卡', icon: 'sport',   sub: '六种运动 · 连续天数', ready: false },
+    { id: 'mood',    name: '心情日记', icon: 'mood',    sub: '心情、睡眠与精力', ready: false },
+    { id: 'books',   name: '读书收获', icon: 'books',   sub: '年度目标与读书笔记', ready: false },
+    { id: 'travel',  name: '旅行计划', icon: 'travel',  sub: '目的地、清单与行程', ready: false },
+    { id: 'memo',    name: '备忘录',   icon: 'memo',    sub: '学习与生活两栏', ready: false },
+    { id: 'idea',    name: '灵感积累', icon: 'idea',    sub: '闪念、素材与看板', ready: false },
+    { id: 'habit',   name: '习惯打卡', icon: 'habit',   sub: '每日习惯与热力图', ready: false }
+  ];
+
+  // 占位页文案（W2 实现对应模块后删掉即可）
+  var SOON = {
+    sport: ['6 种运动：跑步、帕梅拉、体态、篮球、羽毛球、散步', '连续打卡天数与本周 7 格热力图', 'W3 起并入 AI 数据教练的统计口径'],
+    mood: ['6 种心情 + 睡眠时长 + 精力值（1–10）+ 日记正文', '月历双色标记、本周心情折线图', '睡眠 × 精力 × 心情的交叉分析，是 AI 教练最有说服力的洞察'],
+    books: ['年度读书目标与完成度进度条', '想读 / 在读 / 读完三态，读完可打分写短评', 'W3：AI 按你的在读与已读记录推荐 3 本候选'],
+    travel: ['目的地、起止日期、人数、预算、偏好', '打包清单与按天行程，都可勾选', 'W3：AI 生成行程卡片，逐条勾选后写入'],
+    memo: ['学习 / 生活两个分页', '标签筛选与自动时间戳', '本模块不接 AI，保持安静'],
+    idea: ['闪念笔记 / 创作素材 / 灵感看板三个分页', '月历显示每天条数，底部近 7 天趋势', '后期可选"把灵感变成任务"'],
+    habit: ['名称 + emoji + 频率（每日 / 每周）', '每个习惯独立连续天数', '月度热力图，按当日完成率分四档']
+  };
+
+  var routes = {};
+
+  /* ---------------------------- 路由注册 ---------------------------- */
+
+  function buildRoutes() {
+    routes.plan = { title: '每日计划', sub: '今天、本周与长期目标', mount: PP.modules.plan.mount, unmount: PP.modules.plan.unmount };
+    routes.ledger = { title: '我的记账', sub: '记录每一笔，看清钱去哪了', mount: PP.modules.ledger.mount, unmount: PP.modules.ledger.unmount };
+    routes.settings = { title: '设置', sub: '数据备份与说明', mount: PP.modules.settings.mount, unmount: PP.modules.settings.unmount };
+
+    NAV.forEach(function (item) {
+      if (item.ready) return;
+      var mod = PP.modules.soon.make(item.name, item.sub, SOON[item.id] || []);
+      routes[item.id] = { title: item.name, sub: item.sub, mount: mod.mount, unmount: mod.unmount };
+    });
+  }
+
+  /* ---------------------------- 侧栏与底栏 ---------------------------- */
+
+  function buildSidebar() {
+    var side = document.getElementById('sidebar');
+    U.clear(side);
+
+    side.appendChild(U.el('div', { class: 'brand' }, [
+      U.el('div', { class: 'brand-mark', text: '墨' }),
+      U.el('div', {}, [
+        U.el('div', { class: 'brand-name', text: '个人规划' }),
+        U.el('div', { class: 'brand-sub', text: 'PERSONAL PLANNER' })
+      ])
+    ]));
+
+    var nav = U.el('nav', { class: 'nav' });
+    NAV.forEach(function (item) {
+      nav.appendChild(navButton(item, false));
+    });
+    side.appendChild(nav);
+
+    side.appendChild(U.el('div', { class: 'sidebar-foot' }, [
+      U.el('div', {
+        text: '数据保存在本浏览器',
+        style: 'margin-bottom:6px'
+      }),
+      U.el('button', {
+        class: 'nav-item', style: 'height:30px;padding:0 8px;width:100%',
+        onclick: function () { PP.router.go('settings'); }
+      }, [
+        U.el('span', { html: U.icon('settings', 15) }),
+        U.el('span', { text: '设置' })
+      ])
+    ]));
+  }
+
+  function navButton(item, mobile) {
+    var btn = U.el('button', {
+      class: 'nav-item' + (mobile ? ' mobile' : ''),
+      dataset: { nav: item.id },
+      onclick: function () { PP.router.go(item.id); }
+    });
+    btn.innerHTML = U.icon(item.icon, mobile ? 20 : 17);
+    btn.appendChild(U.el('span', { text: mobile ? item.name.slice(0, 4) : item.name }));
+    if (!item.ready) btn.appendChild(U.el('span', { class: 'soon', text: 'W2' }));
+    return btn;
+  }
+
+  // 移动端只放最常用的五个
+  function buildMobileNav() {
+    var nav = document.getElementById('mobile-nav');
+    U.clear(nav);
+    ['plan', 'ledger', 'sport', 'mood'].forEach(function (id) {
+      var item = NAV.filter(function (n) { return n.id === id; })[0];
+      nav.appendChild(navButton(item, true));
+    });
+    // 第五格：设置
+    var setBtn = U.el('button', {
+      class: 'nav-item', dataset: { nav: 'settings' },
+      onclick: function () { PP.router.go('settings'); }
+    });
+    setBtn.innerHTML = U.icon('settings', 20);
+    setBtn.appendChild(U.el('span', { text: '设置' }));
+    nav.appendChild(setBtn);
+  }
+
+  /* ---------------------------- 顶栏 ---------------------------- */
+
+  function buildTopbar() {
+    var bar = document.getElementById('topbar');
+    U.clear(bar);
+
+    bar.appendChild(U.el('div', { class: 'topbar-title' }, [
+      U.el('h1', { id: 'page-title', text: '每日计划' }),
+      U.el('div', { class: 'sub', id: 'page-sub', text: '' })
+    ]));
+
+    bar.appendChild(U.el('div', { class: 'topbar-actions' }, [
+      U.el('button', {
+        class: 'btn btn-sm', title: '导出一份 JSON 备份',
+        onclick: function () {
+          S.download();
+          PP.ui.toast('已导出备份', 'accent');
+        }
+      }, [
+        U.el('span', { html: U.icon('memo', 14) }),
+        U.el('span', { text: '备份' })
+      ])
+    ]));
+  }
+
+  /* ---------------------------- 切换页面时的联动 ---------------------------- */
+
+  function onChange(id, route) {
+    // 高亮当前导航
+    Array.prototype.forEach.call(document.querySelectorAll('[data-nav]'), function (el) {
+      var on = el.getAttribute('data-nav') === id;
+      el.classList.toggle('active', on);
+      if (on) el.setAttribute('aria-current', 'page');
+      else el.removeAttribute('aria-current');
+    });
+
+    var title = document.getElementById('page-title');
+    var sub = document.getElementById('page-sub');
+    if (title) title.textContent = route.title || '';
+    if (sub) sub.textContent = route.sub || '';
+    document.title = (route.title || '个人规划') + ' · 个人规划';
+
+    if (S.get().ui.activeTab !== id) S.setUI({ activeTab: id });
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------------------------- 启动 ---------------------------- */
+
+  function init() {
+    S.load();                 // 先载数据，模块渲染时就能读到
+    buildRoutes();
+    buildSidebar();
+    buildMobileNav();
+    buildTopbar();
+
+    PP.router.start({
+      container: document.getElementById('page'),
+      routes: routes,
+      defaultId: 'plan',
+      onChange: onChange
+    });
+
+    // 离开页面前把未落盘的改动写掉（防抖窗口内的数据不会丢）
+    window.addEventListener('pagehide', function () { S.flush(); });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') S.flush();
+    });
+
+    // 出错时给用户一句能看懂的话，而不是白屏
+    window.addEventListener('error', function (e) {
+      console.error(e.error || e.message);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+
+  return { init: init };
+})();
+
+</script>
+</body>
+</html>

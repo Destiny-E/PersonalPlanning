@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>个人规划 · 墨野</title>
+
+<!-- 样式：变量与基础 → 布局 → 组件 -->
+<link rel="stylesheet" href="styles/theme.css">
+<link rel="stylesheet" href="styles/layout.css">
+<link rel="stylesheet" href="styles/components.css">
+</head>
+<body>
+
+<div class="app">
+  <!-- 桌面左侧栏，内容由 app.js 生成 -->
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <main class="main">
+    <header class="topbar" id="topbar"></header>
+    <!-- 各模块渲染到这里；切换分页时整块替换 -->
+    <div class="page" id="page"></div>
+  </main>
+</div>
+
+<!-- 移动端底部 Tab -->
+<nav class="mobile-nav" id="mobile-nav"></nav>
+
+<!-- ==========================================================================
+     脚本顺序很重要：先工具，再数据，再界面，最后各模块与入口。
+     使用普通 <script>（不是 type="module"），这样双击 file:// 打开也能跑。
+     ========================================================================== -->
+<script src="core/utils.js"></script>
+<script src="core/state.js"></script>
+<script src="core/store.js"></script>
+<script src="core/ui.js"></script>
+<script src="core/charts.js"></script>
+<script src="core/router.js"></script>
+
+<script src="modules/plan.js"></script>
+<script src="modules/ledger.js"></script>
+<script src="modules/soon.js"></script>
+<script src="modules/settings.js"></script>
+
+<script src="app.js"></script>
+</body>
+</html>

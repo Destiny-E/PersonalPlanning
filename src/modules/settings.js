@@ -1,0 +1,208 @@
+/* ==========================================================================
+   settings.js —— 设置：数据导出/导入、清理、存储说明
+   W1 先把"数据安全"这条线打通：能备份、能恢复、能知道自己存在哪。
+   ========================================================================== */
+
+window.PP = window.PP || {};
+PP.modules = PP.modules || {};
+
+PP.modules.settings = (function () {
+  var U = PP.utils;
+  var S = PP.store;
+  var UI = PP.ui;
+
+  var root = null;
+
+  function mount(container) {
+    root = U.el('div', { class: 'page-inner' });
+    container.appendChild(root);
+    render();
+  }
+
+  function unmount() { root = null; }
+
+  function render() {
+    U.clear(root);
+    root.appendChild(dataCard());
+    root.appendChild(storageCard());
+    root.appendChild(aboutCard());
+  }
+
+  /* ---------------------------- 数据管理 ---------------------------- */
+
+  function dataCard() {
+    var card = U.el('div', { class: 'card' });
+    card.appendChild(U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: '数据管理' }),
+      U.el('span', { class: 'hint', text: '换电脑、换浏览器时用它搬家' })
+    ]));
+
+    // 导出
+    card.appendChild(U.el('div', {
+      style: 'display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(216,224,220,.07)'
+    }, [
+      U.el('div', { style: 'flex:1' }, [
+        U.el('div', { text: '导出全部数据' }),
+        U.el('div', { class: 'row-sub', text: '下载一个 JSON 文件，包含所有模块的记录与设置' })
+      ]),
+      U.el('button', {
+        class: 'btn', text: '导出',
+        onclick: function () { S.download(); UI.toast('已开始下载备份文件', 'accent'); }
+      })
+    ]));
+
+    // 导入
+    var fileInput = U.el('input', {
+      type: 'file', accept: '.json,application/json', style: 'display:none',
+      onchange: function () {
+        var file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          var res = S.importJSON(String(reader.result || ''));
+          if (res.ok) {
+            UI.toast('导入成功', 'accent');
+            render();
+          } else {
+            UI.toast('导入失败：' + res.error, 'gold');
+          }
+          fileInput.value = '';
+        };
+        reader.readAsText(file);
+      }
+    });
+
+    card.appendChild(U.el('div', {
+      style: 'display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(216,224,220,.07)'
+    }, [
+      U.el('div', { style: 'flex:1' }, [
+        U.el('div', { text: '从备份导入' }),
+        U.el('div', { class: 'row-sub', text: '会覆盖当前全部数据，导入前建议先导出一份' })
+      ]),
+      fileInput,
+      U.el('button', {
+        class: 'btn', text: '选择文件',
+        onclick: function () {
+          UI.confirm({
+            title: '导入数据',
+            text: '导入会覆盖当前所有记录，确定继续吗？（建议先导出一份当前数据）',
+            okText: '继续'
+          }).then(function (ok) { if (ok) fileInput.click(); });
+        }
+      })
+    ]));
+
+    // 清示例
+    var demoCount = countDemo();
+    card.appendChild(U.el('div', {
+      style: 'display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(216,224,220,.07)'
+    }, [
+      U.el('div', { style: 'flex:1' }, [
+        U.el('div', { text: '清除示例数据' }),
+        U.el('div', { class: 'row-sub', text: '当前有 ' + demoCount + ' 条示例，你自己录的不会动' })
+      ]),
+      U.el('button', {
+        class: 'btn', text: '清除', disabled: demoCount === 0 ? 'disabled' : null,
+        onclick: function () {
+          UI.confirm({ title: '清除示例数据', text: '只会删除标记为"示例"的记录。', okText: '清除' })
+            .then(function (ok) {
+              if (!ok) return;
+              S.clearDemo();
+              UI.toast('示例数据已清除', 'accent');
+              render();
+            });
+        }
+      })
+    ]));
+
+    // 清空全部
+    card.appendChild(U.el('div', {
+      style: 'display:flex;align-items:center;gap:12px;padding:10px 0'
+    }, [
+      U.el('div', { style: 'flex:1' }, [
+        U.el('div', { text: '清空全部数据' }),
+        U.el('div', { class: 'row-sub', text: '不可恢复，除非你手里有备份' })
+      ]),
+      U.el('button', {
+        class: 'btn btn-danger', text: '清空',
+        onclick: function () {
+          UI.confirm({
+            title: '清空全部数据',
+            text: '所有任务、账目、设置都会被删除，且无法撤销。确定吗？',
+            danger: true, okText: '我确定，清空'
+          }).then(function (ok) {
+            if (!ok) return;
+            S.resetAll();
+            UI.toast('已清空', 'gold');
+            render();
+          });
+        }
+      })
+    ]));
+
+    return card;
+  }
+
+  /* ---------------------------- 存储说明 ---------------------------- */
+
+  function storageCard() {
+    var s = S.get();
+    var bytes = new Blob([S.exportJSON()]).size;
+    var kb = (bytes / 1024).toFixed(1);
+
+    var card = U.el('div', { class: 'card' });
+    card.appendChild(U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: '数据存在哪' }),
+      U.el('span', { class: 'hint', text: '阅读一遍能省很多麻烦' })
+    ]));
+
+    var rows = [
+      ['存储位置', '浏览器自己的 localStorage（不在项目文件夹里），本机共 ' + kb + ' KB'],
+      ['存储键名', S.KEY],
+      ['双击打开（file://）', '数据和"网页文件"不在一起：拷走 index.html 不会带走记录'],
+      ['本地服务器（127.0.0.1:8080）', '和双击打开是两套独立数据，需要靠上面的导出/导入搬家'],
+      ['清理浏览器数据', '会连同记录一起清空，重要数据请定期导出']
+    ];
+
+    rows.forEach(function (r) {
+      card.appendChild(U.el('div', { class: 'row' }, [
+        U.el('div', { class: 'row-main' }, [
+          U.el('div', { text: r[0], style: 'font-size:13px' }),
+          U.el('div', { class: 'row-sub', text: r[1] })
+        ])
+      ]));
+    });
+
+    return card;
+  }
+
+  /* ---------------------------- 关于 ---------------------------- */
+
+  function aboutCard() {
+    var card = U.el('div', { class: 'card' });
+    card.appendChild(U.el('div', { class: 'card-head' }, [U.el('h2', { text: '关于' })]));
+    card.appendChild(U.el('p', {
+      style: 'font-size:13px;color:var(--muted);line-height:1.8',
+      text: '个人规划 Agent · W1 版本。九个模块的数据结构已就位，本周完成"每日计划"与"我的记账"，其余模块在 W2 补齐；W3 接入 AI（输入即安排、数据教练、读书推荐、旅行行程）。'
+    }));
+    card.appendChild(U.el('p', {
+      style: 'font-size:12px;color:var(--muted);margin-top:10px',
+      text: '数据版本 v' + S.get().meta.version + ' · 最近保存 ' + new Date(S.get().meta.updatedAt).toLocaleString('zh-CN')
+    }));
+    return card;
+  }
+
+  /* ---------------------------- 小工具 ---------------------------- */
+
+  function countDemo() {
+    var s = S.get();
+    var n = 0;
+    ['tasks', 'goals', 'ledger', 'sports', 'moods', 'books', 'travel', 'memos', 'ideas', 'habits']
+      .forEach(function (k) {
+        (s[k] || []).forEach(function (item) { if (item.isDemo) n++; });
+      });
+    return n;
+  }
+
+  return { mount: mount, unmount: unmount };
+})();
