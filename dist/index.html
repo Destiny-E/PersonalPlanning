@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<!-- 由 build.py 于 2026-11-05 14:41:22 生成：单文件版本，源码见 src/ -->
+<!-- 由 build.py 于 2026-11-05 14:57:01 生成：单文件版本，源码见 src/ -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
@@ -137,6 +137,7 @@ button, input, select, textarea {
 }
 .textarea {
   height: auto;
+  width: 100%;
   padding: 8px 10px;
   resize: vertical;
   min-height: 72px;
@@ -671,6 +672,223 @@ button, input, select, textarea {
 }
 .milestone.done { color: var(--muted); text-decoration: line-through; }
 
+/* ==========================================================================
+   以下为 W2 新增模块共用的组件
+   ========================================================================== */
+
+.hint { color: var(--muted); font-size: 12px; }
+.grow { flex: 1 1 220px; min-width: 0; }
+.row-actions { display: flex; gap: 2px; }
+
+/* 字段数量不固定的录入行：换行而不是留空列 */
+.form-row-free {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.form-row-free > .input,
+.form-row-free > .select { flex: 0 1 150px; }
+.form-row-free > .field { flex: 0 1 140px; }
+.form-row-free > .field.grow { flex: 1 1 200px; }
+.form-row-free > .input.grow { flex: 1 1 220px; }
+@media (max-width: 720px) {
+  .form-row-free > .input,
+  .form-row-free > .field,
+  .form-row-free > .select,
+  .form-row-free > .btn { flex: 1 1 100%; }
+}
+
+/* 表单里的控件铺满自己那一格；.grow 在纵向 flex 里不能当高度用 */
+.field > .input, .field > .select, .field > .textarea { flex: none; width: 100%; }
+
+/* ------------------------------ 分组标题 ------------------------------ */
+.group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.group-title .hint { font-weight: 400; }
+.group-title::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(216, 224, 220, 0.1);
+}
+
+/* ------------------------------ 子区块 ------------------------------ */
+.sub-block {
+  border-top: 1px solid rgba(216, 224, 220, 0.1);
+  margin-top: 14px;
+  padding-top: 12px;
+}
+.sub-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.sub-head h3 { font-size: 13px; }
+.sub-head .hint { margin-left: auto; }
+
+/* ------------------------------ 勾选行 ------------------------------ */
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  background: var(--panel-2);
+  border: 1px solid transparent;
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+.check-row.done { opacity: 0.55; text-decoration: line-through; }
+.check-row.done .task-check { text-decoration: none; }
+
+/* 习惯行：不整行划线，只把按钮换成"已打卡"的样式 */
+.check-row.is-done .habit-emoji { opacity: 0.75; }
+.btn-done {
+  border-color: rgba(76, 175, 125, 0.35);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* ------------------------------ 标签选择 ------------------------------ */
+.chip-pick { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-btn { height: 26px; padding: 0 12px; cursor: pointer; border: 1px solid transparent; }
+.chip-btn:hover { color: var(--text); }
+.chip-btn.on {
+  background: var(--accent-soft);
+  border-color: rgba(76, 175, 125, 0.45);
+  color: var(--accent);
+}
+
+/* ------------------------------ 运动：本周 7 格 ------------------------------ */
+.week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+.week-cell {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 6px;
+  text-align: center;
+  background: rgba(76, 175, 125, 0.06);
+}
+.week-cell.today { border-color: var(--accent); }
+.week-cell .wd { font-size: 11px; color: var(--muted); }
+.week-cell .mins { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.week-cell .unit { font-size: 10px; color: var(--muted); }
+
+/* ------------------------------ 日历（心情 / 灵感 / 习惯共用） ------------------------------ */
+.cal {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.cal-head {
+  text-align: center;
+  font-size: 11px;
+  color: #93A49C;
+  padding-bottom: 2px;
+}
+.cal-blank { min-height: 44px; }
+.cal-cell {
+  position: relative;
+  min-height: 44px;
+  border: 1px solid rgba(216, 224, 220, 0.1);
+  border-radius: var(--radius);
+  padding: 4px 6px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+.cal-cell:hover { border-color: rgba(216, 224, 220, 0.32); }
+.cal-cell.today { border-color: var(--accent); }
+.cal-cell.picked { box-shadow: inset 0 0 0 1px var(--gold); }
+.cal-cell.future { opacity: 0.6; }
+.cal-cell.on { background: var(--accent-soft); border-color: rgba(76, 175, 125, 0.55); }
+.cal-num { font-variant-numeric: tabular-nums; color: #B7C4BD; }
+.cal-cell.on .cal-num { color: var(--text); }
+.cal-dot {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--accent);
+}
+
+/* ------------------------------ 心情 ------------------------------ */
+.mood-picker { display: flex; flex-wrap: wrap; gap: 8px; }
+.mood-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 64px;
+  padding: 8px 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+.mood-btn .mood-emoji { font-size: 20px; line-height: 1.2; }
+.mood-btn.on { border-color: currentColor; background: rgba(216, 224, 220, 0.06); }
+.mood-btn.on .mood-name { color: var(--text); }
+
+.mood-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(216, 224, 220, 0.07); }
+.mood-row:last-child { border-bottom: 0; }
+.mood-emoji { font-size: 18px; }
+.mood-text { flex: 1; min-width: 0; font-size: 13px; word-break: break-word; }
+
+/* ------------------------------ 星级评分 ------------------------------ */
+.stars { color: var(--gold); letter-spacing: 2px; font-size: 13px; }
+
+/* ------------------------------ 备忘 / 闪念条目 ------------------------------ */
+.memo-item {
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(216, 224, 220, 0.07);
+}
+.memo-item:last-child { border-bottom: 0; }
+.memo-text { font-size: 13px; word-break: break-word; white-space: pre-wrap; }
+.memo-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.material-card { border-top: 0; margin-top: 0; padding-top: 0; }
+.material-card .link-title { display: block; font-size: 13px; margin-top: 2px; word-break: break-word; }
+a.link-title:hover { text-decoration: underline; }
+
+/* ------------------------------ AI 占位槽 ------------------------------ */
+.ai-slot {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 1px dashed rgba(76, 175, 125, 0.45);
+  border-radius: var(--radius);
+  background: rgba(76, 175, 125, 0.05);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* 习惯今日行里的 emoji */
+.habit-emoji { font-size: 18px; line-height: 1; }
+
 </style>
 </head>
 <body>
@@ -1060,8 +1278,98 @@ PP.state = (function () {
         { id: U.uid('l'), type: 'expense', category: '娱乐', amount: 45, note: '电影票', date: dm(-4), createdAt: U.nowISO(), isDemo: true },
         { id: U.uid('l'), type: 'income', category: '工资', amount: 300, note: '家教兼职', date: dm(-5), createdAt: U.nowISO(), isDemo: true },
         { id: U.uid('l'), type: 'income', category: '理财', amount: 6.2, note: '零钱通收益', date: dm(-6), createdAt: U.nowISO(), isDemo: true }
+      ],
+
+      // ---- 运动：最近一周记了 5 次，留两天空着，这样连续天数不会太夸张 ----
+      sports: [
+        { id: U.uid('s'), sport: '跑步', minutes: 30, date: today, createdAt: U.nowISO(), isDemo: true },
+        { id: U.uid('s'), sport: '散步', minutes: 40, date: d(-1), createdAt: U.nowISO(), isDemo: true },
+        { id: U.uid('s'), sport: '帕梅拉', minutes: 25, date: d(-2), createdAt: U.nowISO(), isDemo: true },
+        { id: U.uid('s'), sport: '羽毛球', minutes: 60, date: d(-4), createdAt: U.nowISO(), isDemo: true },
+        { id: U.uid('s'), sport: '跑步', minutes: 35, date: d(-5), createdAt: U.nowISO(), isDemo: true }
+      ],
+
+      // ---- 心情：最近 7 天，缺一天，用来演示折线断点 ----
+      moods: [
+        { id: U.uid('m'), date: today, mood: 'happy', sleep: 7.5, energy: 8, text: '大作业的数据结构想清楚了，晚上效率很高。', createdAt: U.nowISO(), isDemo: true },
+        { id: U.uid('m'), date: d(-1), mood: 'calm', sleep: 6.5, energy: 6, text: '普通的一天，上课、写代码、跑步。', createdAt: U.nowISO(), isDemo: true },
+        { id: U.uid('m'), date: d(-2), mood: 'tired', sleep: 5.5, energy: 4, text: '熬夜改 bug，第二天有点晕。', createdAt: U.nowISO(), isDemo: true },
+        { id: U.uid('m'), date: d(-3), mood: 'satisfied', sleep: 8, energy: 7, text: '把记账和计划两个页面连起来了，很有成就感。', createdAt: U.nowISO(), isDemo: true },
+        { id: U.uid('m'), date: d(-5), mood: 'irritable', sleep: 6, energy: 3, text: '排队半小时，有点烦。', createdAt: U.nowISO(), isDemo: true },
+        { id: U.uid('m'), date: d(-6), mood: 'happy', sleep: 8.5, energy: 9, text: '和室友去吃了顿好的。', createdAt: U.nowISO(), isDemo: true }
+      ],
+
+      // ---- 读书：一本读完、一本在读、一本想读 ----
+      books: [
+        {
+          id: U.uid('b'), title: '深度学习入门', author: '斋藤康毅', status: 'reading',
+          startDate: d(-12), endDate: '', minutes: 260, rating: 0, review: '',
+          addedBy: 'manual', isDemo: true
+        },
+        {
+          id: U.uid('b'), title: '人类简史', author: '尤瓦尔·赫拉利', status: 'done',
+          startDate: d(-40), endDate: d(-8), minutes: 620, rating: 9, review: '前几章关于认知革命的部分最有启发。',
+          addedBy: 'manual', isDemo: true
+        },
+        {
+          id: U.uid('b'), title: '代码整洁之道', author: 'Robert C. Martin', status: 'wish',
+          startDate: '', endDate: '', minutes: 0, rating: 0, review: '',
+          addedBy: 'manual', isDemo: true
+        }
+      ],
+
+      // ---- 旅行：一个进行中的计划，打包清单和行程都给几条 ----
+      travel: [
+        {
+          id: U.uid('v'), destination: '杭州', startDate: d(20), endDate: d(23),
+          people: 2, budget: 1500, prefs: ['人文', '美食'],
+          packing: [
+            { id: U.uid('p'), text: '身份证 / 学生证', done: true },
+            { id: U.uid('p'), text: '充电宝 + 数据线', done: false },
+            { id: U.uid('p'), text: '薄外套（早晚凉）', done: false }
+          ],
+          itinerary: [
+            { id: U.uid('i'), day: 1, slot: '上午', text: '西湖边骑行，断桥 → 白堤', done: false },
+            { id: U.uid('i'), day: 1, slot: '下午', text: '浙江省博物馆', done: false },
+            { id: U.uid('i'), day: 2, slot: '全天', text: '灵隐寺 + 龙井村', done: false }
+          ],
+          aiNote: '', isDemo: true
+        }
+      ],
+
+      // ---- 备忘：学习 / 生活 两个分页 ----
+      memos: [
+        { id: U.uid('n'), tab: 'study', text: '概率论第三章的贝叶斯公式还没完全弄懂，考前要再过一遍。', tags: ['期末', '数学'], createdAt: U.nowISO(), isDemo: true },
+        { id: U.uid('n'), tab: 'study', text: '老师说的「先跑通再优化」很适合这个项目。', tags: ['方法论'], createdAt: U.nowISO(), isDemo: true },
+        { id: U.uid('n'), tab: 'life', text: '宿舍的洗衣液用完了，周末去超市买。', tags: ['采购'], createdAt: U.nowISO(), isDemo: true }
+      ],
+
+      // ---- 灵感：5 条闪念 + 3 条素材 ----
+      ideas: [
+        { id: U.uid('d'), kind: 'flash', text: '能不能让 AI 每天早上根据昨天的记录自动排今天的三件事？', tags: ['产品'], date: d(0), createdAt: U.nowISO(), isDemo: true },
+        { id: U.uid('d'), kind: 'flash', text: '把「心情 + 睡眠 + 运动」三张图叠在一起看，也许能看出规律。', tags: ['产品', '数据'], date: d(-1), createdAt: U.nowISO(), isDemo: true },
+        { id: U.uid('d'), kind: 'flash', text: '周报可以自动生成：这周花了多少、跑了多少、读完几页。', tags: ['产品'], date: d(-2), createdAt: U.nowISO(), isDemo: true },
+        { id: U.uid('d'), kind: 'flash', text: '「计划赶不上变化」——那就让 AI 负责改计划，人只负责说变了什么。', tags: ['想法'], date: d(-2), createdAt: U.nowISO(), isDemo: true },
+        { id: U.uid('d'), kind: 'flash', text: '记账的分类不该让人选，应该从备注里自动猜。', tags: ['产品'], date: d(-5), createdAt: U.nowISO(), isDemo: true },
+        { id: U.uid('d'), kind: 'material', title: '《设计中的设计》——少即是多', category: '书籍', url: '', text: '删掉功能比加功能更难，也更值钱。', tags: ['金句'], date: d(-3), createdAt: U.nowISO(), isDemo: true },
+        { id: U.uid('d'), kind: 'material', title: '播客《三五环》：好的工具让人忘记工具', category: '视频', url: 'https://example.com/podcast', text: '顺手才是好工具的唯一标准。', tags: ['金句'], date: d(-4), createdAt: U.nowISO(), isDemo: true },
+        { id: U.uid('d'), kind: 'material', title: '深绿 + 暖金：安静但不无聊的配色', category: '文章', url: '', text: '低饱和底色 + 一个暖色点缀，比满屏渐变耐看。', tags: ['配色'], date: d(-6), createdAt: U.nowISO(), isDemo: true }
+      ],
+
+      // ---- 习惯：三个习惯，最近 20 天有记录 ----
+      habits: [
+        { id: U.uid('h'), name: '早起', emoji: '🌅', freq: 'daily', records: buildRecords(d, 20, [0, 1, 2, 5, 6, 9, 12, 13, 16, 19]), createdAt: U.nowISO(), isDemo: true },
+        { id: U.uid('h'), name: '背单词', emoji: '📖', freq: 'daily', records: buildRecords(d, 20, [1, 2, 3, 4, 6, 7, 8, 10, 11, 14, 15, 17, 18]), createdAt: U.nowISO(), isDemo: true },
+        { id: U.uid('h'), name: '跑步', emoji: '🏃', freq: 'weekly', records: buildRecords(d, 20, [0, 3, 6, 9, 13, 16, 19]), createdAt: U.nowISO(), isDemo: true }
       ]
     };
+  }
+
+  // 生成"最近 n 天里，第 offsets 天有打卡"的记录表
+  function buildRecords(addDays, n, offsets) {
+    var out = {};
+    offsets.forEach(function (o) { if (o < n) out[addDays(-o)] = true; });
+    return out;
   }
 
   // 新用户首次进入：空数据 + 示例数据
@@ -1428,11 +1736,31 @@ PP.ui = (function () {
     });
   }
 
+  /* ---------------------------- 常用小积木 ---------------------------- */
+
+  // 统计块：上面小字标题，下面数字
+  function stat(label, value, color) {
+    return U.el('div', { class: 'stat' }, [
+      U.el('div', { class: 'k', text: label }),
+      U.el('div', { class: 'v ' + (color || ''), text: value })
+    ]);
+  }
+
+  // 空状态占位
+  function empty(title, hint) {
+    return U.el('div', { class: 'empty' }, [
+      U.el('strong', { text: title }),
+      U.el('span', { text: hint })
+    ]);
+  }
+
   return {
     toast: toast,
     openModal: openModal,
     confirm: confirm,
-    prompt: prompt
+    prompt: prompt,
+    stat: stat,
+    empty: empty
   };
 })();
 
@@ -1441,7 +1769,7 @@ PP.ui = (function () {
 /* ==== core/charts.js ==== */
 /* ==========================================================================
    charts.js —— 自绘 SVG 图表（不引第三方库）
-   W1 只用到环形占比图；折线/柱状/热力图在 W2 追加。
+   目前有：环形占比图、折线图、柱状图。都是纯 SVG，缩放不糊。
    ========================================================================== */
 
 window.PP = window.PP || {};
@@ -1541,7 +1869,161 @@ PP.charts = (function () {
     }
   }
 
-  return { donut: donut };
+  /* ---------------------------- 折线图 ---------------------------- */
+
+  /**
+   * 折线图。items: [{ label, value }]，value 为 null 表示那天没数据（断开不画点）。
+   * opts: { width, height, min, max, color, fill }
+   */
+  function line(items, opts) {
+    opts = opts || {};
+    var w = opts.width || 640;
+    var h = opts.height || 190;
+    var padL = 26, padR = 14, padT = 14, padB = 26;
+    var min = opts.min != null ? opts.min : 0;
+    var max = opts.max != null ? opts.max : 10;
+    var color = opts.color || '#4CAF7D';
+
+    var svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    svg.setAttribute('width', '100%');
+    svg.setAttribute('height', h);
+    svg.setAttribute('class', 'chart chart-line');
+    svg.setAttribute('role', 'img');
+
+    var innerW = w - padL - padR;
+    var innerH = h - padT - padB;
+    var n = Math.max(1, items.length - 1);
+    var x = function (i) { return padL + (innerW * i) / n; };
+    var y = function (v) { return padT + innerH - ((v - min) / (max - min)) * innerH; };
+
+    // 横向网格线（4 条）
+    for (var g = 0; g <= 3; g++) {
+      var gy = padT + (innerH * g) / 3;
+      var ln = document.createElementNS(SVG_NS, 'line');
+      ln.setAttribute('x1', padL); ln.setAttribute('x2', w - padR);
+      ln.setAttribute('y1', gy); ln.setAttribute('y2', gy);
+      ln.setAttribute('stroke', 'rgba(216,224,220,0.08)');
+      svg.appendChild(ln);
+    }
+
+    // 有值的点连成线（遇到 null 就断开，各段单独画）
+    var seg = [];
+    var flush = function () {
+      if (seg.length < 2) { seg = []; return; }
+      var d = seg.map(function (p, i) { return (i ? 'L' : 'M') + p[0] + ' ' + p[1]; }).join(' ');
+      var path = document.createElementNS(SVG_NS, 'path');
+      path.setAttribute('d', d);
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', color);
+      path.setAttribute('stroke-width', '2');
+      path.setAttribute('stroke-linecap', 'round');
+      path.setAttribute('stroke-linejoin', 'round');
+      svg.appendChild(path);
+      seg = [];
+    };
+
+    items.forEach(function (it, i) {
+      if (it.value === null || it.value === undefined) { flush(); return; }
+      seg.push([x(i), y(it.value)]);
+    });
+    flush();
+
+    // 点 + 底部标签
+    items.forEach(function (it, i) {
+      if (it.value !== null && it.value !== undefined) {
+        var c = document.createElementNS(SVG_NS, 'circle');
+        c.setAttribute('cx', x(i));
+        c.setAttribute('cy', y(it.value));
+        c.setAttribute('r', 3);
+        c.setAttribute('fill', '#101815');
+        c.setAttribute('stroke', color);
+        c.setAttribute('stroke-width', '2');
+        svg.appendChild(c);
+      }
+      if (it.label) {
+        var t = document.createElementNS(SVG_NS, 'text');
+        t.setAttribute('x', x(i));
+        t.setAttribute('y', h - 8);
+        t.setAttribute('text-anchor', 'middle');
+        t.setAttribute('fill', '#7A8A83');
+        t.setAttribute('font-size', '11');
+        t.textContent = it.label;
+        svg.appendChild(t);
+      }
+    });
+
+    return svg;
+  }
+
+  /* ---------------------------- 柱状图 ---------------------------- */
+
+  /** 柱状图。items: [{ label, value }]，opts: { width, height, color, unit } */
+  function bars(items, opts) {
+    opts = opts || {};
+    var w = opts.width || 640;
+    var h = opts.height || 180;
+    var padL = 12, padR = 12, padT = 18, padB = 26;
+    var color = opts.color || '#4CAF7D';
+
+    var svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    svg.setAttribute('width', '100%');
+    svg.setAttribute('height', h);
+    svg.setAttribute('class', 'chart chart-bars');
+    svg.setAttribute('role', 'img');
+
+    var innerW = w - padL - padR;
+    var innerH = h - padT - padB;
+    var max = 0;
+    items.forEach(function (it) { max = Math.max(max, Number(it.value) || 0); });
+    if (max <= 0) max = 1;
+
+    var slot = innerW / Math.max(1, items.length);
+    var barW = Math.min(38, slot * 0.55);
+
+    items.forEach(function (it, i) {
+      var v = Number(it.value) || 0;
+      var bh = (v / max) * innerH;
+      var bx = padL + slot * i + (slot - barW) / 2;
+      var by = padT + innerH - bh;
+
+      if (v > 0) {
+        var r = document.createElementNS(SVG_NS, 'rect');
+        r.setAttribute('x', bx);
+        r.setAttribute('y', by);
+        r.setAttribute('width', barW);
+        r.setAttribute('height', Math.max(2, bh));
+        r.setAttribute('rx', 4);
+        r.setAttribute('fill', color);
+        r.setAttribute('opacity', '0.85');
+        svg.appendChild(r);
+      }
+
+      // 柱顶数值
+      var val = document.createElementNS(SVG_NS, 'text');
+      val.setAttribute('x', bx + barW / 2);
+      val.setAttribute('y', by - 6);
+      val.setAttribute('text-anchor', 'middle');
+      val.setAttribute('fill', v > 0 ? '#D8E0DC' : '#5C6A64');
+      val.setAttribute('font-size', '11');
+      val.textContent = String(v);
+      svg.appendChild(val);
+
+      var t = document.createElementNS(SVG_NS, 'text');
+      t.setAttribute('x', bx + barW / 2);
+      t.setAttribute('y', h - 8);
+      t.setAttribute('text-anchor', 'middle');
+      t.setAttribute('fill', '#7A8A83');
+      t.setAttribute('font-size', '11');
+      t.textContent = it.label;
+      svg.appendChild(t);
+    });
+
+    return svg;
+  }
+
+  return { donut: donut, line: line, bars: bars };
 })();
 
 </script>
@@ -2430,60 +2912,1849 @@ PP.modules.ledger = (function () {
 
 </script>
 <script>
-/* ==== modules/soon.js ==== */
+/* ==== modules/sport.js ==== */
 /* ==========================================================================
-   soon.js —— W2 才会实现的模块占位页
-   保持导航完整（九个模块都在），点进去能看到"将做什么"，不会白屏。
+   sport.js —— 模块三：运动打卡
+   记一笔运动（项目 + 日期 + 分钟），下面是本周 7 格热力图和最近记录。
+   连续天数 = 从今天（或昨天）往前数，连续每天都至少有一条记录的天数。
    ========================================================================== */
 
 window.PP = window.PP || {};
 PP.modules = PP.modules || {};
 
-PP.modules.soon = (function () {
+PP.modules.sport = (function () {
   var U = PP.utils;
+  var S = PP.store;
+  var UI = PP.ui;
 
-  /**
-   * 造一个占位模块。
-   * title: 模块名；desc: 一句话定位；bullets: 计划清单
-   */
-  function make(title, desc, bullets) {
-    var root = null;
+  // 设计文档 §5.3 的 6 种运动
+  var SPORTS = [
+    ['跑步', '🏃'], ['帕梅拉', '🤸'], ['体态', '🧘'],
+    ['篮球', '🏀'], ['羽毛球', '🏸'], ['散步', '🚶']
+  ];
 
-    function mount(container) {
-      root = U.el('div', { class: 'page-inner' });
-      var card = U.el('div', { class: 'card' });
-      card.appendChild(U.el('div', { class: 'card-head' }, [
-        U.el('h2', { text: title }),
-        U.el('span', { class: 'hint', text: '计划在 W2 完成' })
-      ]));
-      card.appendChild(U.el('p', { text: desc, style: 'color:var(--muted);font-size:13px;margin-bottom:14px' }));
-
-      var list = U.el('div', { style: 'display:flex;flex-direction:column;gap:8px' });
-      bullets.forEach(function (b) {
-        list.appendChild(U.el('div', {
-          style: 'display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--text)'
-        }, [
-          U.el('span', { style: 'color:var(--accent);line-height:1.4', text: '·' }),
-          U.el('span', { text: b })
-        ]));
-      });
-      card.appendChild(list);
-
-      card.appendChild(U.el('div', {
-        style: 'margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)',
-        text: '当前版本已经能保存你的数据：这里的入口和数据结构已经就位，补上界面即可。'
-      }));
-
-      root.appendChild(card);
-      container.appendChild(root);
-    }
-
-    function unmount() { root = null; }
-
-    return { mount: mount, unmount: unmount };
+  function emojiOf(name) {
+    var hit = SPORTS.filter(function (x) { return x[0] === name; })[0];
+    return hit ? hit[1] : '💪';
   }
 
-  return { make: make };
+  var root = null;
+  var unsub = null;
+
+  function mount(container) {
+    root = U.el('div', { class: 'page-inner' });
+    container.appendChild(root);
+    render();
+    unsub = S.subscribe(render);
+  }
+
+  function unmount() {
+    if (unsub) unsub();
+    unsub = null;
+    root = null;
+  }
+
+  function render() {
+    if (!root) return;
+    U.clear(root);
+
+    var s = S.get();
+    var today = U.todayISO();
+    var monday = U.startOfWeek(today);
+    var days = [];
+    for (var i = 0; i < 7; i++) days.push(U.addDays(monday, i));
+
+    // 本周的记录
+    var weekRec = s.sports.filter(function (r) { return r.date >= days[0] && r.date <= days[6]; });
+    var weekMin = weekRec.reduce(function (sum, r) { return sum + (Number(r.minutes) || 0); }, 0);
+    var totalMin = s.sports.reduce(function (sum, r) { return sum + (Number(r.minutes) || 0); }, 0);
+
+    root.appendChild(U.el('div', { class: 'stats' }, [
+      UI.stat('本周次数', String(weekRec.length)),
+      UI.stat('本周时长', weekMin + ' 分钟', 'accent'),
+      UI.stat('连续打卡', streak(s.sports) + ' 天', 'gold'),
+      UI.stat('累计', Math.round(totalMin / 60) + ' 小时')
+    ]));
+
+    root.appendChild(recordCard(days, s));
+    root.appendChild(recentCard(s));
+  }
+
+  /* ---------------------------- 本周热力图 ---------------------------- */
+
+  function recordCard(days, s) {
+    var card = U.el('div', { class: 'card', style: 'margin-top:16px' });
+    card.appendChild(U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: '本周运动' }),
+      U.el('span', { class: 'hint', text: U.fmtShort(days[0]) + ' — ' + U.fmtShort(days[6]) })
+    ]));
+
+    // 每天一格：有记录就按总分钟数深浅上色
+    var grid = U.el('div', { class: 'week-grid' });
+    var maxMin = 1;
+    days.forEach(function (day) {
+      var m = sumOf(s.sports, day);
+      if (m > maxMin) maxMin = m;
+    });
+
+    days.forEach(function (day) {
+      var m = sumOf(s.sports, day);
+      var ratio = m / maxMin;
+      var bg = m === 0 ? 'rgba(216,224,220,.04)'
+        : 'rgba(76,175,125,' + (0.12 + ratio * 0.5).toFixed(2) + ')';
+      grid.appendChild(U.el('div', {
+        class: 'week-cell' + (day === U.todayISO() ? ' today' : ''),
+        style: 'background:' + bg
+      }, [
+        U.el('div', { class: 'week-cell-day', text: U.weekdayCN(day).replace('周', '') }),
+        U.el('div', { class: 'week-cell-val', text: m ? m + "'" : '—' }),
+        U.el('div', { class: 'week-cell-date', text: U.fmtShort(day) })
+      ]));
+    });
+    card.appendChild(grid);
+
+    // 记录表单
+    var sportSel = U.el('select', { class: 'select', style: 'width:120px' });
+    SPORTS.forEach(function (sp) {
+      sportSel.appendChild(U.el('option', { value: sp[0], text: sp[1] + ' ' + sp[0] }));
+    });
+    var dateInput = U.el('input', { class: 'input', type: 'date', value: U.todayISO(), style: 'width:150px' });
+    var minInput = U.el('input', {
+      class: 'input', type: 'number', min: '1', step: '5', value: '30',
+      placeholder: '分钟', style: 'width:96px'
+    });
+
+    function submit() {
+      var minutes = Number(minInput.value);
+      if (!minutes || minutes <= 0) { minInput.focus(); return; }
+      S.update(function (st) {
+        st.sports.unshift({
+          id: U.uid('s'), sport: sportSel.value, minutes: minutes,
+          date: dateInput.value || U.todayISO(), createdAt: U.nowISO(), isDemo: false
+        });
+      });
+      UI.toast('已记录 ' + sportSel.value + ' ' + minutes + ' 分钟', 'accent');
+      minInput.value = '30';
+    }
+
+    card.appendChild(U.el('div', { class: 'form-row form-row-free', style: 'margin-top:16px' }, [
+      sportSel, dateInput, minInput,
+      U.el('button', { class: 'btn btn-primary', text: '打卡', onclick: submit })
+    ]));
+
+    return card;
+  }
+
+  function sumOf(list, day) {
+    return list.filter(function (r) { return r.date === day; })
+      .reduce(function (sum, r) { return sum + (Number(r.minutes) || 0); }, 0);
+  }
+
+  /* ---------------------------- 最近记录 ---------------------------- */
+
+  function recentCard(s) {
+    var card = U.el('div', { class: 'card', style: 'margin-top:16px' });
+    card.appendChild(U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: '最近记录' }),
+      U.el('div', { class: 'spacer' }),
+      U.el('span', { class: 'hint', text: '共 ' + s.sports.length + ' 条' })
+    ]));
+
+    var list = s.sports.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 12);
+    if (!list.length) {
+      card.appendChild(UI.empty('还没有运动记录', '今天动一动，回来打个卡'));
+      return card;
+    }
+
+    var box = U.el('div');
+    list.forEach(function (r) {
+      box.appendChild(U.el('div', { class: 'row' }, [
+        U.el('div', { class: 'row-emoji', text: emojiOf(r.sport) }),
+        U.el('div', { class: 'row-main' }, [
+          U.el('div', { class: 'row-title', text: r.sport }),
+          U.el('div', { class: 'row-sub', text: U.fmtDate(r.date) })
+        ]),
+        U.el('div', { class: 'row-amount', text: r.minutes + ' 分钟' }),
+        U.el('button', {
+          class: 'btn btn-icon', 'aria-label': '删除记录', html: U.icon('trash', 15),
+          onclick: function () {
+            S.update(function (st) { st.sports = st.sports.filter(function (x) { return x.id !== r.id; }); });
+          }
+        })
+      ]));
+    });
+    card.appendChild(box);
+    return card;
+  }
+
+  /* ---------------------------- 连续天数 ---------------------------- */
+
+  // 从今天往前数：今天没记就允许从昨天开始（不然早上打开连续数会归零，很打击人）
+  function streak(sports) {
+    var set = {};
+    sports.forEach(function (r) { set[r.date] = true; });
+    var day = U.todayISO();
+    if (!set[day]) day = U.addDays(day, -1);
+    var n = 0;
+    while (set[day]) { n++; day = U.addDays(day, -1); }
+    return n;
+  }
+
+  return { mount: mount, unmount: unmount };
+})();
+
+</script>
+<script>
+/* ==== modules/mood.js ==== */
+/* ==========================================================================
+   mood.js —— 模块四：心情日记
+   一天一条（同一天再保存就是覆盖），记心情、睡眠、精力、正文。
+   上面是本周心情折线，下面是当月日历：外圈颜色=心情，中间的点=精力。
+   ========================================================================== */
+
+window.PP = window.PP || {};
+PP.modules = PP.modules || {};
+
+PP.modules.mood = (function () {
+  var U = PP.utils;
+  var S = PP.store;
+  var UI = PP.ui;
+
+  // [键, emoji, 名称, 分值(1-6, 越高越好), 颜色]
+  var MOODS = [
+    ['happy', '😄', '开心', 6, '#4CAF7D'],
+    ['satisfied', '😌', '满足', 5, '#6FD3A2'],
+    ['calm', '🙂', '平静', 4, '#5B9BD5'],
+    ['tired', '😫', '疲惫', 3, '#8FA6C9'],
+    ['irritable', '😤', '烦躁', 2, '#E0A458'],
+    ['down', '😔', '低落', 1, '#D96C6C']
+  ];
+
+  function moodOf(key) {
+    return MOODS.filter(function (m) { return m[0] === key; })[0] || MOODS[2];
+  }
+
+  var root = null;
+  var unsub = null;
+  var month = U.monthKey(U.todayISO()); // 日历当前显示的月份
+
+  // 表单里的临时选择（重绘时保留用户已填的内容）
+  var draft = { date: U.todayISO(), mood: 'calm', sleep: '7', energy: '6', text: '' };
+
+  function mount(container) {
+    root = U.el('div', { class: 'page-inner' });
+    container.appendChild(root);
+    render();
+    unsub = S.subscribe(render);
+  }
+
+  function unmount() {
+    if (unsub) unsub();
+    unsub = null;
+    root = null;
+  }
+
+  function render() {
+    if (!root) return;
+    // 每次重绘前，把当前输入框的值记到 draft 里，避免丢字
+    captureDraft();
+
+    U.clear(root);
+    var s = S.get();
+
+    root.appendChild(weekCard(s));
+    root.appendChild(calendarCard(s));
+    root.appendChild(editorCard(s));
+    root.appendChild(recentCard(s));
+  }
+
+  /* ---------------------------- 本周折线 ---------------------------- */
+
+  function weekCard(s) {
+    var card = U.el('div', { class: 'card' });
+    var today = U.todayISO();
+    var monday = U.startOfWeek(today);
+    var items = [];
+    for (var i = 0; i < 7; i++) {
+      var day = U.addDays(monday, i);
+      var rec = s.moods.filter(function (m) { return m.date === day; })[0];
+      items.push({
+        label: U.weekdayCN(day).replace('周', ''),
+        value: rec ? moodOf(rec.mood)[3] : null
+      });
+    }
+
+    var hasData = items.some(function (x) { return x.value !== null; });
+    var avg = 0;
+    var n = 0;
+    items.forEach(function (x) { if (x.value !== null) { avg += x.value; n++; } });
+
+    card.appendChild(U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: '本周心情' }),
+      U.el('div', { class: 'spacer' }),
+      U.el('span', { class: 'hint', text: n ? '平均 ' + (avg / n).toFixed(1) + ' / 6' : '本周还没记录' })
+    ]));
+
+    if (!hasData) {
+      card.appendChild(UI.empty('这一周还是空的', '在下面写一篇，折线就会出来'));
+    } else {
+      card.appendChild(PP.charts.line(items, { min: 1, max: 6, height: 180 }));
+      // 图例：从好到坏一行
+      card.appendChild(U.el('div', { class: 'legend', style: 'margin-top:10px' }, MOODS.map(function (m) {
+        return U.el('span', {}, [
+          U.el('i', { style: 'background:' + m[4] }),
+          document.createTextNode(m[1] + ' ' + m[2])
+        ]);
+      })));
+    }
+    return card;
+  }
+
+  /* ---------------------------- 月历 ---------------------------- */
+
+  function calendarCard(s) {
+    var card = U.el('div', { class: 'card', style: 'margin-top:16px' });
+    card.appendChild(U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: '心情日历' }),
+      U.el('div', { class: 'spacer' }),
+      U.el('button', {
+        class: 'btn btn-icon', 'aria-label': '上个月', text: '‹',
+        onclick: function () { month = shiftMonth(month, -1); render(); }
+      }),
+      U.el('span', { class: 'hint', style: 'width:96px;text-align:center', text: U.fmtMonth(month) }),
+      U.el('button', {
+        class: 'btn btn-icon', 'aria-label': '下个月', text: '›',
+        onclick: function () { month = shiftMonth(month, 1); render(); }
+      })
+    ]));
+
+    var grid = U.el('div', { class: 'cal' });
+    ['一', '二', '三', '四', '五', '六', '日'].forEach(function (w) {
+      grid.appendChild(U.el('div', { class: 'cal-head', text: w }));
+    });
+
+    var first = month + '-01';
+    var lead = (U.parseDate(first).getDay() + 6) % 7; // 周一=0
+    for (var b = 0; b < lead; b++) grid.appendChild(U.el('div', { class: 'cal-blank' }));
+
+    var total = U.daysInMonth(month);
+    var today = U.todayISO();
+    for (var d = 1; d <= total; d++) {
+      var iso = month + '-' + String(d).padStart(2, '0');
+      var rec = s.moods.filter(function (m) { return m.date === iso; })[0];
+      var cell = U.el('div', {
+        class: 'cal-cell' + (iso === today ? ' today' : '') + (rec ? ' has' : ''),
+        title: rec ? (moodOf(rec.mood)[2] + ' · 精力 ' + rec.energy) : '没有记录',
+        onclick: (function (day) {
+          return function () {
+            draft.date = day;
+            render();
+            var box = root.querySelector('textarea');
+            if (box) box.focus();
+          };
+        })(iso)
+      }, [
+        U.el('span', { class: 'cal-num', text: String(d) })
+      ]);
+
+      if (rec) {
+        // 外圈用心情颜色，中间的实心点大小/亮度表示精力
+        var info = moodOf(rec.mood);
+        cell.style.background = hexA(info[4], 0.14);
+        cell.style.borderColor = hexA(info[4], 0.55);
+        cell.appendChild(U.el('i', {
+          class: 'cal-dot',
+          style: 'background:' + info[4] + ';opacity:' + (0.35 + (Number(rec.energy) || 5) / 15).toFixed(2)
+        }));
+      }
+      grid.appendChild(cell);
+    }
+
+    card.appendChild(grid);
+    return card;
+  }
+
+  function shiftMonth(key, delta) {
+    var p = key.split('-');
+    var d = new Date(Number(p[0]), Number(p[1]) - 1 + delta, 1);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  }
+
+  // #4CAF7D + 0.2 → rgba(76,175,125,.2)
+  function hexA(hex, a) {
+    var h = hex.replace('#', '');
+    var r = parseInt(h.slice(0, 2), 16);
+    var g = parseInt(h.slice(2, 4), 16);
+    var b = parseInt(h.slice(4, 6), 16);
+    return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')';
+  }
+
+  /* ---------------------------- 写一篇 ---------------------------- */
+
+  function editorCard(s) {
+    var card = U.el('div', { class: 'card', style: 'margin-top:16px' });
+    var existing = s.moods.filter(function (m) { return m.date === draft.date; })[0];
+
+    card.appendChild(U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: existing ? '编辑 ' + U.fmtDate(draft.date) : '写今天' }),
+      U.el('div', { class: 'spacer' }),
+      U.el('span', { class: 'hint', text: '同一天再写会覆盖' })
+    ]));
+
+    var dateInput = U.el('input', {
+      class: 'input', type: 'date', value: draft.date, style: 'width:150px',
+      onchange: function () { draft.date = dateInput.value; render(); }
+    });
+
+    // 心情：六个可点的 emoji
+    var moodRow = U.el('div', { class: 'mood-picker' });
+    MOODS.forEach(function (m) {
+      moodRow.appendChild(U.el('button', {
+        class: 'mood-btn' + (draft.mood === m[0] ? ' on' : ''),
+        style: draft.mood === m[0] ? 'color:' + m[4] : '',
+        title: m[2],
+        onclick: function () { draft.mood = m[0]; render(); }
+      }, [
+        U.el('span', { class: 'mood-emoji', text: m[1] }),
+        U.el('span', { class: 'mood-name', text: m[2] })
+      ]));
+    });
+
+    var sleepInput = U.el('input', {
+      class: 'input', type: 'number', min: '0', max: '14', step: '0.5',
+      value: draft.sleep, style: 'width:90px',
+      oninput: function () { draft.sleep = sleepInput.value; }
+    });
+
+    var energyInput = U.el('input', {
+      class: 'range', type: 'range', min: '1', max: '10', step: '1',
+      value: draft.energy, style: 'flex:1',
+      oninput: function () { draft.energy = energyInput.value; energyLabel.textContent = energyInput.value + ' / 10'; }
+    });
+    var energyLabel = U.el('span', { class: 'pct', text: draft.energy + ' / 10' });
+
+    var textArea = U.el('textarea', {
+      class: 'input textarea', rows: '3', maxlength: '500',
+      placeholder: '今天发生了什么？想到什么写什么（最多 500 字）',
+      oninput: function () { draft.text = textArea.value; }
+    });
+    textArea.value = draft.text;
+
+    function save() {
+      var rec = {
+        id: existing ? existing.id : U.uid('m'),
+        date: draft.date,
+        mood: draft.mood,
+        sleep: Number(draft.sleep) || 0,
+        energy: Number(draft.energy) || 5,
+        text: U.limit(draft.text, 500),
+        createdAt: existing ? existing.createdAt : U.nowISO(),
+        isDemo: false
+      };
+      S.update(function (st) {
+        var idx = -1;
+        st.moods.forEach(function (m, i) { if (m.date === rec.date) idx = i; });
+        if (idx >= 0) st.moods[idx] = rec;
+        else st.moods.unshift(rec);
+      });
+      draft.text = '';
+      UI.toast(existing ? '已更新这篇日记' : '已保存今天的日记', 'accent');
+      render();
+    }
+
+    card.appendChild(U.el('div', { class: 'field' }, [
+      U.el('label', { text: '日期' }), dateInput
+    ]));
+    card.appendChild(U.el('div', { class: 'field' }, [
+      U.el('label', { text: '今天的心情' }), moodRow
+    ]));
+    card.appendChild(U.el('div', { class: 'form-row form-row-free', style: 'margin-bottom:14px' }, [
+      U.el('div', { class: 'field grow' }, [U.el('label', { text: '睡了多久（小时）' }), sleepInput]),
+      U.el('div', { class: 'field grow' }, [
+        U.el('label', { text: '精力值' }),
+        U.el('div', { style: 'display:flex;align-items:center;gap:10px' }, [energyInput, energyLabel])
+      ])
+    ]));
+    card.appendChild(U.el('div', { class: 'field' }, [
+      U.el('label', { text: '日记' }), textArea
+    ]));
+    card.appendChild(U.el('div', { style: 'display:flex;gap:10px;justify-content:flex-end;margin-top:12px' }, [
+      existing ? U.el('button', {
+        class: 'btn', text: '删除这篇',
+        onclick: function () {
+          UI.confirm({ title: '删除日记', text: '删除 ' + U.fmtDate(draft.date) + ' 的记录？', danger: true, okText: '删除' })
+            .then(function (ok) {
+              if (!ok) return;
+              S.update(function (st) { st.moods = st.moods.filter(function (m) { return m.id !== existing.id; }); });
+              draft.text = '';
+              render();
+            });
+        }
+      }) : null,
+      U.el('button', { class: 'btn btn-primary', text: '保存', onclick: save })
+    ]));
+
+    return card;
+  }
+
+  // 把输入框里的内容存进 draft，避免 store 通知触发的重绘把用户正在打的字清掉
+  function captureDraft() {
+    if (!root) return;
+    var ta = root.querySelector('textarea');
+    if (ta) draft.text = ta.value;
+  }
+
+  /* ---------------------------- 最近记录 ---------------------------- */
+
+  function recentCard(s) {
+    var card = U.el('div', { class: 'card', style: 'margin-top:16px' });
+    card.appendChild(U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: '最近的日记' }),
+      U.el('div', { class: 'spacer' }),
+      U.el('span', { class: 'hint', text: '共 ' + s.moods.length + ' 篇' })
+    ]));
+
+    var list = s.moods.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 8);
+    if (!list.length) {
+      card.appendChild(UI.empty('还没有日记', '写一篇试试，哪怕只有一句话'));
+      return card;
+    }
+
+    list.forEach(function (m) {
+      var info = moodOf(m.mood);
+      card.appendChild(U.el('div', { class: 'mood-row' }, [
+        U.el('div', { class: 'mood-emoji', text: info[1] }),
+        U.el('div', { class: 'row-main' }, [
+          U.el('div', { class: 'row-title', text: U.fmtDate(m.date) + ' · ' + info[2] }),
+          U.el('div', { class: 'row-sub', text: '睡眠 ' + m.sleep + ' 小时 · 精力 ' + m.energy + '/10' }),
+          m.text ? U.el('div', { class: 'mood-text', text: m.text }) : null
+        ]),
+        U.el('button', {
+          class: 'btn btn-icon', 'aria-label': '编辑这篇', text: '✎',
+          onclick: function () {
+            draft.date = m.date; draft.mood = m.mood; draft.sleep = String(m.sleep);
+            draft.energy = String(m.energy); draft.text = m.text || '';
+            render();
+            root.querySelector('.card:last-child').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        })
+      ]));
+    });
+    return card;
+  }
+
+  return { mount: mount, unmount: unmount, MOODS: MOODS };
+})();
+
+</script>
+<script>
+/* ==== modules/books.js ==== */
+/* ==========================================================================
+   books.js —— 模块五：读书收获
+   一本书从"想读 → 在读 → 读完"走一遍，读完可以打分写短评。
+   上面是年度目标进度，下面是最近半年每月读完几本的柱状图。
+   ========================================================================== */
+
+window.PP = window.PP || {};
+PP.modules = PP.modules || {};
+
+PP.modules.books = (function () {
+  var U = PP.utils;
+  var S = PP.store;
+  var UI = PP.ui;
+
+  var YEAR_GOAL = 24; // 一年读 24 本，平均每月两本
+
+  var STATUS = [
+    ['reading', '在读'],
+    ['wish', '想读'],
+    ['done', '读完']
+  ];
+
+  var root = null;
+  var unsub = null;
+
+  function mount(container) {
+    root = U.el('div', { class: 'page-inner' });
+    container.appendChild(root);
+    render();
+    unsub = S.subscribe(render);
+  }
+
+  function unmount() {
+    if (unsub) unsub();
+    unsub = null;
+    root = null;
+  }
+
+  function render() {
+    if (!root) return;
+    U.clear(root);
+    var s = S.get();
+    var year = U.todayISO().slice(0, 4);
+
+    var doneThisYear = s.books.filter(function (b) {
+      return b.status === 'done' && String(b.endDate || '').slice(0, 4) === year;
+    });
+    var reading = s.books.filter(function (b) { return b.status === 'reading'; });
+    var rated = s.books.filter(function (b) { return b.status === 'done' && b.rating > 0; });
+    var avgRating = rated.length
+      ? (rated.reduce(function (sum, b) { return sum + Number(b.rating || 0); }, 0) / rated.length).toFixed(1)
+      : '—';
+
+    root.appendChild(U.el('div', { class: 'stats' }, [
+      UI.stat(year + ' 年目标', doneThisYear.length + ' / ' + YEAR_GOAL + ' 本', 'accent'),
+      UI.stat('在读', String(reading.length), 'gold'),
+      UI.stat('平均评分', String(avgRating)),
+      UI.stat('书架总数', String(s.books.length))
+    ]));
+
+    root.appendChild(goalCard(doneThisYear.length));
+    root.appendChild(addCard());
+    root.appendChild(monthlyCard(s));
+    root.appendChild(listCard(s));
+  }
+
+  /* ---------------------------- 年度进度 ---------------------------- */
+
+  function goalCard(done) {
+    var card = U.el('div', { class: 'card', style: 'margin-top:16px' });
+    var pct = Math.min(100, Math.round((done / YEAR_GOAL) * 100));
+    card.appendChild(U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: '今年读完了 ' + done + ' 本' }),
+      U.el('div', { class: 'spacer' }),
+      U.el('span', { class: 'hint', text: '目标 ' + YEAR_GOAL + ' 本' })
+    ]));
+    card.appendChild(U.el('div', { class: 'progress-line' }, [
+      U.el('div', { class: 'progress', style: 'flex:1' }, [U.el('i', { style: 'width:' + pct + '%' })]),
+      U.el('span', { class: 'pct', text: pct + '%' })
+    ]));
+    return card;
+  }
+
+  /* ---------------------------- 添加一本书 ---------------------------- */
+
+  function addCard() {
+    var card = U.el('div', { class: 'card', style: 'margin-top:16px' });
+    card.appendChild(U.el('div', { class: 'card-head' }, [U.el('h2', { text: '加一本' })]));
+
+    var title = U.el('input', { class: 'input grow', placeholder: '书名', maxlength: '80' });
+    var author = U.el('input', { class: 'input', placeholder: '作者', maxlength: '40', style: 'width:150px' });
+    var status = U.el('select', { class: 'select', style: 'width:110px' }, [
+      U.el('option', { value: 'wish', text: '想读' }),
+      U.el('option', { value: 'reading', text: '在读' }),
+      U.el('option', { value: 'done', text: '读完' })
+    ]);
+
+    function submit() {
+      var t = U.limit(title.value, 80);
+      if (!t) { title.focus(); return; }
+      var st = status.value;
+      S.update(function (s) {
+        s.books.unshift({
+          id: U.uid('b'), title: t, author: U.limit(author.value, 40) || '佚名',
+          status: st,
+          startDate: st === 'wish' ? '' : U.todayISO(),
+          endDate: st === 'done' ? U.todayISO() : '',
+          minutes: 0, rating: 0, review: '', addedBy: 'manual', isDemo: false
+        });
+      });
+      title.value = ''; author.value = '';
+      UI.toast('已加入书架', 'accent');
+    }
+
+    card.appendChild(U.el('div', { class: 'form-row form-row-free' }, [
+      title, author, status,
+      U.el('button', { class: 'btn btn-primary', text: '添加', onclick: submit })
+    ]));
+    return card;
+  }
+
+  /* ---------------------------- 每月读完几本 ---------------------------- */
+
+  function monthlyCard(s) {
+    var card = U.el('div', { class: 'card', style: 'margin-top:16px' });
+    card.appendChild(U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: '每月读完' }),
+      U.el('div', { class: 'spacer' }),
+      U.el('span', { class: 'hint', text: '最近 6 个月' })
+    ]));
+
+    var today = U.todayISO();
+    var items = [];
+    for (var i = 5; i >= 0; i--) {
+      var d = U.parseDate(today.slice(0, 8) + '01');
+      d.setMonth(d.getMonth() - i);
+      var key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      var count = s.books.filter(function (b) {
+        return b.status === 'done' && U.monthKey(b.endDate || '') === key;
+      }).length;
+      items.push({ label: (d.getMonth() + 1) + '月', value: count });
+    }
+
+    card.appendChild(PP.charts.bars(items, { height: 170 }));
+    return card;
+  }
+
+  /* ---------------------------- 书架列表 ---------------------------- */
+
+  function listCard(s) {
+    var card = U.el('div', { class: 'card', style: 'margin-top:16px' });
+    card.appendChild(U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: '我的书架' }),
+      U.el('div', { class: 'spacer' }),
+      U.el('span', { class: 'hint', text: '共 ' + s.books.length + ' 本' })
+    ]));
+
+    if (!s.books.length) {
+      card.appendChild(UI.empty('书架还是空的', '把正在读的那本加进来吧'));
+      return card;
+    }
+
+    STATUS.forEach(function (pair) {
+      var key = pair[0];
+      var list = s.books.filter(function (b) { return b.status === key; });
+      if (!list.length) return;
+
+      card.appendChild(U.el('div', { class: 'group-title' }, [
+        U.el('span', { text: pair[1] }),
+        U.el('span', { class: 'hint', text: String(list.length) })
+      ]));
+
+      list.forEach(function (b) {
+        card.appendChild(bookRow(b));
+      });
+    });
+
+    return card;
+  }
+
+  function bookRow(b) {
+    var info = U.el('div', { class: 'row-main' }, [
+      U.el('div', { class: 'row-title', text: b.title }),
+      U.el('div', {
+        class: 'row-sub',
+        text: b.author + (b.startDate ? ' · ' + U.fmtShort(b.startDate) + ' 开始' : '') +
+          (b.endDate ? ' · ' + U.fmtShort(b.endDate) + ' 读完' : '')
+      }),
+      b.rating > 0 ? U.el('div', { class: 'stars', text: '★'.repeat(Math.round(b.rating / 2)) + ' ' + b.rating + '/10' }) : null,
+      b.review ? U.el('div', { class: 'mood-text', text: b.review }) : null
+    ]);
+
+    var actions = [];
+    if (b.status === 'wish') {
+      actions.push(U.el('button', {
+        class: 'btn btn-sm', text: '开始读',
+        onclick: function () { setStatus(b, 'reading'); }
+      }));
+    } else if (b.status === 'reading') {
+      actions.push(U.el('button', {
+        class: 'btn btn-sm btn-primary', text: '读完了',
+        onclick: function () { finish(b); }
+      }));
+    } else {
+      actions.push(U.el('button', {
+        class: 'btn btn-sm', text: '改评分',
+        onclick: function () { finish(b); }
+      }));
+    }
+    actions.push(U.el('button', {
+      class: 'btn btn-icon', 'aria-label': '删除这本书', html: U.icon('trash', 15),
+      onclick: function () {
+        UI.confirm({ title: '删除', text: '把《' + b.title + '》从书架移除？', danger: true, okText: '删除' })
+          .then(function (ok) {
+            if (!ok) return;
+            S.update(function (s) { s.books = s.books.filter(function (x) { return x.id !== b.id; }); });
+          });
+      }
+    }));
+
+    return U.el('div', { class: 'row' }, [
+      U.el('div', { class: 'row-emoji', text: b.status === 'done' ? '📗' : (b.status === 'reading' ? '📖' : '📕') }),
+      info,
+      U.el('div', { class: 'row-actions' }, actions)
+    ]);
+  }
+
+  function setStatus(b, status) {
+    S.update(function (s) {
+      var t = s.books.filter(function (x) { return x.id === b.id; })[0];
+      if (!t) return;
+      t.status = status;
+      if (status === 'reading' && !t.startDate) t.startDate = U.todayISO();
+      if (status === 'done') t.endDate = U.todayISO();
+    });
+  }
+
+  // 读完/改评分：弹一个小表单，评分 + 短评
+  function finish(b) {
+    var rating = U.el('input', { class: 'input', type: 'number', min: '1', max: '10', value: String(b.rating || 8), style: 'width:90px' });
+    var review = U.el('textarea', { class: 'input textarea', rows: '3', maxlength: '200', placeholder: '一句话短评（可空）' });
+    review.value = b.review || '';
+
+    UI.openModal({
+      title: '给《' + b.title + '》打个分',
+      body: U.el('div', {}, [
+        U.el('div', { class: 'field' }, [U.el('label', { text: '评分（1-10）' }), rating]),
+        U.el('div', { class: 'field' }, [U.el('label', { text: '短评' }), review])
+      ]),
+      actions: [
+        { label: '取消', value: null },
+        {
+          label: '保存', value: 'ok', primary: true,
+          onClick: function () {
+            var n = Number(rating.value);
+            if (!n || n < 1 || n > 10) { rating.focus(); return false; }
+            return true;
+          }
+        }
+      ]
+    }).then(function (v) {
+      if (v !== 'ok') return;
+      S.update(function (s) {
+        var t = s.books.filter(function (x) { return x.id === b.id; })[0];
+        if (!t) return;
+        t.status = 'done';
+        t.rating = Number(rating.value);
+        t.review = U.limit(review.value, 200);
+        if (!t.endDate) t.endDate = U.todayISO();
+      });
+      UI.toast('已标记读完', 'gold');
+    });
+  }
+
+  return { mount: mount, unmount: unmount };
+})();
+
+</script>
+<script>
+/* ==== modules/travel.js ==== */
+/* ==========================================================================
+   travel.js —— 模块六：旅行计划
+   一个"计划"= 目的地/日期/人数/预算 + 打包清单 + 按天排的行程。
+   W3 会在这里接 AI 生成行程（提案卡片 → 勾选 → 写入），现在先把结构做好。
+   ========================================================================== */
+
+window.PP = window.PP || {};
+PP.modules = PP.modules || {};
+
+PP.modules.travel = (function () {
+  var U = PP.utils;
+  var S = PP.store;
+  var UI = PP.ui;
+
+  var PREF_TAGS = ['人文', '自然', '美食', '亲子', '购物', '拍照', '休闲'];
+
+  var root = null;
+  var unsub = null;
+
+  function mount(container) {
+    root = U.el('div', { class: 'page-inner' });
+    container.appendChild(root);
+    render();
+    unsub = S.subscribe(render);
+  }
+
+  function unmount() {
+    if (unsub) unsub();
+    unsub = null;
+    root = null;
+  }
+
+  function render() {
+    if (!root) return;
+    U.clear(root);
+    var s = S.get();
+
+    root.appendChild(addTripCard());
+
+    if (!s.travel.length) {
+      root.appendChild(U.el('div', { class: 'card', style: 'margin-top:16px' }, [
+        UI.empty('还没有旅行计划', '上面写个目的地，比如「杭州」，再选个日期')
+      ]));
+      return;
+    }
+
+    s.travel.forEach(function (trip) {
+      root.appendChild(tripCard(trip));
+    });
+  }
+
+  /* ---------------------------- 新建计划 ---------------------------- */
+
+  function addTripCard() {
+    var card = U.el('div', { class: 'card' });
+    card.appendChild(U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: '建一个计划' }),
+      U.el('div', { class: 'spacer' }),
+      U.el('span', { class: 'hint', text: '打包清单和行程建好后可以逐条添加' })
+    ]));
+
+    var dest = U.el('input', { class: 'input grow', placeholder: '目的地，例如：杭州', maxlength: '40' });
+    var start = U.el('input', { class: 'input', type: 'date', value: U.addDays(U.todayISO(), 7), style: 'width:150px' });
+    var end = U.el('input', { class: 'input', type: 'date', value: U.addDays(U.todayISO(), 9), style: 'width:150px' });
+    var people = U.el('input', { class: 'input', type: 'number', min: '1', max: '20', value: '2', style: 'width:80px' });
+    var budget = U.el('input', { class: 'input', type: 'number', min: '0', step: '100', value: '1500', style: 'width:110px' });
+
+    // 偏好：小标签，点一下选中/取消
+    var prefs = [];
+    var prefBox = U.el('div', { class: 'chip-pick' });
+    PREF_TAGS.forEach(function (tag) {
+      var btn = U.el('button', {
+        class: 'chip chip-btn', text: tag,
+        onclick: function () {
+          var i = prefs.indexOf(tag);
+          if (i >= 0) prefs.splice(i, 1); else prefs.push(tag);
+          btn.classList.toggle('on');
+        }
+      });
+      prefBox.appendChild(btn);
+    });
+
+    function submit() {
+      var d = U.limit(dest.value, 40);
+      if (!d) { dest.focus(); return; }
+      var s1 = start.value || U.todayISO();
+      var s2 = end.value && end.value >= s1 ? end.value : s1;
+      S.update(function (st) {
+        st.travel.unshift({
+          id: U.uid('v'), destination: d, startDate: s1, endDate: s2,
+          people: Number(people.value) || 1,
+          budget: Number(budget.value) || 0,
+          prefs: prefs.slice(),
+          packing: [
+            { id: U.uid('p'), text: '身份证 / 学生证', done: false },
+            { id: U.uid('p'), text: '充电宝 + 数据线', done: false },
+            { id: U.uid('p'), text: '换洗衣物', done: false }
+          ],
+          itinerary: [],
+          aiNote: '', isDemo: false
+        });
+      });
+      dest.value = '';
+      prefs.length = 0;
+      UI.toast('计划已建好', 'accent');
+    }
+
+    card.appendChild(U.el('div', { class: 'form-row form-row-free' }, [
+      U.el('div', { class: 'field grow' }, [U.el('label', { text: '去哪里' }), dest]),
+      U.el('div', { class: 'field' }, [U.el('label', { text: '出发' }), start]),
+      U.el('div', { class: 'field' }, [U.el('label', { text: '返回' }), end]),
+      U.el('div', { class: 'field' }, [U.el('label', { text: '人数' }), people]),
+      U.el('div', { class: 'field' }, [U.el('label', { text: '预算（元）' }), budget]),
+      U.el('button', { class: 'btn btn-primary', text: '创建', onclick: submit })
+    ]));
+    card.appendChild(U.el('div', { class: 'field', style: 'margin-top:12px' }, [
+      U.el('label', { text: '偏好（可多选）' }), prefBox
+    ]));
+    return card;
+  }
+
+  /* ---------------------------- 单个计划 ---------------------------- */
+
+  function tripCard(trip) {
+    var card = U.el('div', { class: 'card', style: 'margin-top:16px' });
+    var days = Math.max(1, Math.round((U.parseDate(trip.endDate) - U.parseDate(trip.startDate)) / 86400000) + 1);
+
+    card.appendChild(U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: '📍 ' + trip.destination }),
+      U.el('span', { class: 'hint', text: U.fmtShort(trip.startDate) + ' — ' + U.fmtShort(trip.endDate) + ' · ' + days + ' 天' }),
+      U.el('div', { class: 'spacer' }),
+      U.el('span', { class: 'chip', text: trip.people + ' 人' }),
+      U.el('span', { class: 'chip gold', text: '预算 ¥' + U.money(trip.budget) }),
+      U.el('button', {
+        class: 'btn btn-icon', 'aria-label': '删除计划', html: U.icon('trash', 15),
+        onclick: function () {
+          UI.confirm({ title: '删除计划', text: '「' + trip.destination + '」的打包清单和行程会一起删除。', danger: true, okText: '删除' })
+            .then(function (ok) {
+              if (!ok) return;
+              S.update(function (st) { st.travel = st.travel.filter(function (x) { return x.id !== trip.id; }); });
+            });
+        }
+      })
+    ]));
+
+    if (trip.prefs && trip.prefs.length) {
+      var chips = U.el('div', { class: 'chip-row' });
+      trip.prefs.forEach(function (p) { chips.appendChild(U.el('span', { class: 'chip', text: p })); });
+      card.appendChild(chips);
+    }
+
+    card.appendChild(packingBlock(trip));
+    card.appendChild(itineraryBlock(trip, days));
+    return card;
+  }
+
+  /* ---------------------------- 打包清单 ---------------------------- */
+
+  function packingBlock(trip) {
+    var box = U.el('div', { class: 'sub-block' });
+    var done = trip.packing.filter(function (p) { return p.done; }).length;
+
+    box.appendChild(U.el('div', { class: 'sub-head' }, [
+      U.el('h3', { text: '打包清单' }),
+      U.el('span', { class: 'hint', text: done + ' / ' + trip.packing.length })
+    ]));
+
+    trip.packing.forEach(function (p) {
+      box.appendChild(U.el('div', { class: 'check-row' + (p.done ? ' done' : '') }, [
+        U.el('button', {
+          class: 'task-check', 'aria-checked': String(!!p.done),
+          html: p.done ? U.icon('check', 12) : '',
+          onclick: function () {
+            S.update(function (st) {
+              var t = findTrip(st, trip.id);
+              if (!t) return;
+              var it = t.packing.filter(function (x) { return x.id === p.id; })[0];
+              if (it) it.done = !it.done;
+            });
+          }
+        }),
+        U.el('span', { text: p.text, style: 'flex:1' }),
+        U.el('button', {
+          class: 'btn btn-icon', 'aria-label': '删除这一项', text: '×',
+          onclick: function () {
+            S.update(function (st) {
+              var t = findTrip(st, trip.id);
+              if (t) t.packing = t.packing.filter(function (x) { return x.id !== p.id; });
+            });
+          }
+        })
+      ]));
+    });
+
+    var input = U.el('input', {
+      class: 'input', placeholder: '还要带什么？回车添加', maxlength: '60',
+      onkeydown: function (e) { if (e.key === 'Enter') add(); }
+    });
+
+    function add() {
+      var text = U.limit(input.value, 60);
+      if (!text) return;
+      S.update(function (st) {
+        var t = findTrip(st, trip.id);
+        if (t) t.packing.push({ id: U.uid('p'), text: text, done: false });
+      });
+    }
+
+    box.appendChild(U.el('div', { style: 'display:flex;gap:8px;margin-top:8px' }, [
+      input,
+      U.el('button', { class: 'btn btn-sm', text: '添加', onclick: add })
+    ]));
+
+    return box;
+  }
+
+  /* ---------------------------- 行程 ---------------------------- */
+
+  function itineraryBlock(trip, days) {
+    var box = U.el('div', { class: 'sub-block' });
+
+    box.appendChild(U.el('div', { class: 'sub-head' }, [
+      U.el('h3', { text: '行程' }),
+      U.el('span', { class: 'hint', text: '按天分组' })
+    ]));
+
+    if (!trip.itinerary.length) {
+      box.appendChild(UI.empty('还没有具体安排', '下面可以一天一天地加'));
+    }
+
+    for (var d = 1; d <= days; d++) {
+      var ofDay = trip.itinerary.filter(function (it) { return Number(it.day) === d; });
+      var date = U.addDays(trip.startDate, d - 1);
+
+      box.appendChild(U.el('div', { class: 'group-title' }, [
+        U.el('span', { text: 'Day ' + d }),
+        U.el('span', { class: 'hint', text: U.fmtDate(date) })
+      ]));
+
+      ofDay.forEach(function (it) {
+        box.appendChild(U.el('div', { class: 'check-row' + (it.done ? ' done' : '') }, [
+          U.el('span', { class: 'chip', text: it.slot || '全天' }),
+          U.el('span', { text: it.text, style: 'flex:1' }),
+          U.el('button', {
+            class: 'btn btn-icon', 'aria-label': '完成这条', text: it.done ? '✓' : '○',
+            onclick: function () {
+              S.update(function (st) {
+                var t = findTrip(st, trip.id);
+                if (!t) return;
+                var x = t.itinerary.filter(function (y) { return y.id === it.id; })[0];
+                if (x) x.done = !x.done;
+              });
+            }
+          }),
+          U.el('button', {
+            class: 'btn btn-icon', 'aria-label': '删除这条', text: '×',
+            onclick: function () {
+              S.update(function (st) {
+                var t = findTrip(st, trip.id);
+                if (t) t.itinerary = t.itinerary.filter(function (y) { return y.id !== it.id; });
+              });
+            }
+          })
+        ]));
+      });
+    }
+
+    // 添加一条：选第几天 + 时段 + 内容
+    var daySel = U.el('select', { class: 'select', style: 'width:86px' });
+    for (var i = 1; i <= days; i++) daySel.appendChild(U.el('option', { value: String(i), text: 'Day ' + i }));
+    var slotSel = U.el('select', { class: 'select', style: 'width:86px' }, [
+      U.el('option', { value: '上午', text: '上午' }),
+      U.el('option', { value: '下午', text: '下午' }),
+      U.el('option', { value: '晚上', text: '晚上' }),
+      U.el('option', { value: '全天', text: '全天' })
+    ]);
+    var textInput = U.el('input', {
+      class: 'input grow', placeholder: '去哪 / 做什么', maxlength: '100',
+      onkeydown: function (e) { if (e.key === 'Enter') add(); }
+    });
+
+    function add() {
+      var text = U.limit(textInput.value, 100);
+      if (!text) { textInput.focus(); return; }
+      S.update(function (st) {
+        var t = findTrip(st, trip.id);
+        if (t) t.itinerary.push({
+          id: U.uid('i'), day: Number(daySel.value), slot: slotSel.value,
+          text: text, done: false
+        });
+      });
+      textInput.value = '';
+    }
+
+    box.appendChild(U.el('div', { class: 'form-row form-row-free', style: 'margin-top:10px' }, [
+      daySel, slotSel, textInput,
+      U.el('button', { class: 'btn btn-sm btn-primary', text: '加入行程', onclick: add })
+    ]));
+
+    // W3 的 AI 入口先占位，避免答辩时"这里怎么是空的"
+    box.appendChild(U.el('div', { class: 'ai-slot' }, [
+      U.el('span', { text: '🤖' }),
+      U.el('span', { text: 'AI 生成行程：说一句「杭州三天，想逛博物馆和吃小吃」，它会排好草案让你勾选（W3 接入）' })
+    ]));
+
+    return box;
+  }
+
+  function findTrip(st, id) {
+    return st.travel.filter(function (x) { return x.id === id; })[0];
+  }
+
+  return { mount: mount, unmount: unmount };
+})();
+
+</script>
+<script>
+/* ==== modules/memo.js ==== */
+/* ==========================================================================
+   memo.js —— 模块七：备忘录
+   两个分页（学习 / 生活），每条有正文、自动时间戳、可多个标签。
+   标签既能筛选，也能当"文件夹"用。
+   ========================================================================== */
+
+window.PP = window.PP || {};
+PP.modules = PP.modules || {};
+
+PP.modules.memo = (function () {
+  var U = PP.utils;
+  var S = PP.store;
+  var UI = PP.ui;
+
+  var TABS = [['study', '学习'], ['life', '生活']];
+
+  var root = null;
+  var unsub = null;
+  var tab = 'study';
+  var tagFilter = '';   // 空 = 不筛选
+
+  function mount(container) {
+    root = U.el('div', { class: 'page-inner' });
+    container.appendChild(root);
+    render();
+    unsub = S.subscribe(render);
+  }
+
+  function unmount() {
+    if (unsub) unsub();
+    unsub = null;
+    root = null;
+  }
+
+  function render() {
+    if (!root) return;
+    U.clear(root);
+    var s = S.get();
+    var all = s.memos.filter(function (m) { return m.tab === tab; });
+
+    // 标签集合（当前分页里出现过的）
+    var tags = {};
+    all.forEach(function (m) { (m.tags || []).forEach(function (t) { tags[t] = (tags[t] || 0) + 1; }); });
+    if (tagFilter && !tags[tagFilter]) tagFilter = '';
+
+    root.appendChild(tabBar(all.length));
+    root.appendChild(addCard());
+
+    if (Object.keys(tags).length) {
+      var row = U.el('div', { class: 'chip-row', style: 'margin:14px 0 0' });
+      row.appendChild(U.el('button', {
+        class: 'chip chip-btn' + (tagFilter ? '' : ' on'), text: '全部',
+        onclick: function () { tagFilter = ''; render(); }
+      }));
+      Object.keys(tags).forEach(function (t) {
+        row.appendChild(U.el('button', {
+          class: 'chip chip-btn' + (tagFilter === t ? ' on' : ''), text: '#' + t + ' ' + tags[t],
+          onclick: function () { tagFilter = t; render(); }
+        }));
+      });
+      root.appendChild(row);
+    }
+
+    root.appendChild(listCard(all));
+  }
+
+  function tabBar(total) {
+    var bar = U.el('div', { class: 'segmented' });
+    TABS.forEach(function (t) {
+      bar.appendChild(U.el('button', {
+        text: t[1] + (t[0] === tab ? ' · ' + total : ''),
+        'aria-selected': String(tab === t[0]),
+        onclick: function () { tab = t[0]; tagFilter = ''; render(); }
+      }));
+    });
+    return bar;
+  }
+
+  /* ---------------------------- 写一条 ---------------------------- */
+
+  function addCard() {
+    var card = U.el('div', { class: 'card', style: 'margin-top:16px' });
+    var text = U.el('textarea', {
+      class: 'input textarea', rows: '2', maxlength: '300',
+      placeholder: tab === 'study' ? '记下要背的知识点、老师强调的话、作业要求…' : '记下要买的东西、要办的事、生活里的小提醒…'
+    });
+    var tagInput = U.el('input', {
+      class: 'input', placeholder: '标签，用逗号分隔，例如：期末, 数学', maxlength: '40', style: 'width:240px'
+    });
+
+    function submit() {
+      var t = U.limit(text.value, 300);
+      if (!t) { text.focus(); return; }
+      var tags = U.limit(tagInput.value, 40).split(/[,，\s]+/).filter(Boolean).slice(0, 5);
+      S.update(function (st) {
+        st.memos.unshift({
+          id: U.uid('n'), tab: tab, text: t, tags: tags,
+          createdAt: U.nowISO(), isDemo: false
+        });
+      });
+      text.value = ''; tagInput.value = '';
+      UI.toast('已记下', 'accent');
+    }
+
+    text.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) submit();
+    });
+
+    card.appendChild(text);
+    card.appendChild(U.el('div', { class: 'form-row form-row-free', style: 'margin-top:10px' }, [
+      tagInput,
+      U.el('div', { style: 'flex:1' }),
+      U.el('span', { class: 'hint', text: 'Ctrl + Enter 保存' }),
+      U.el('button', { class: 'btn btn-primary', text: '保存', onclick: submit })
+    ]));
+    return card;
+  }
+
+  /* ---------------------------- 列表 ---------------------------- */
+
+  function listCard(all) {
+    var card = U.el('div', { class: 'card', style: 'margin-top:16px' });
+    var list = all.filter(function (m) { return !tagFilter || (m.tags || []).indexOf(tagFilter) >= 0; });
+
+    card.appendChild(U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: tagFilter ? '#' + tagFilter : (tab === 'study' ? '学习备忘' : '生活备忘') }),
+      U.el('div', { class: 'spacer' }),
+      U.el('span', { class: 'hint', text: list.length + ' 条' })
+    ]));
+
+    if (!list.length) {
+      card.appendChild(UI.empty('这里还是空的', '写一条试试，想到什么记什么'));
+      return card;
+    }
+
+    list.slice().sort(function (a, b) { return a.createdAt < b.createdAt ? 1 : -1; }).forEach(function (m) {
+      card.appendChild(U.el('div', { class: 'memo-item' }, [
+        U.el('div', { class: 'memo-text', text: m.text }),
+        U.el('div', { class: 'memo-meta' }, [
+          U.el('span', { class: 'hint', text: fmtWhen(m.createdAt) }),
+          U.el('div', { style: 'flex:1' }),
+        ].concat((m.tags || []).map(function (t) {
+          return U.el('span', { class: 'chip', text: '#' + t });
+        })).concat([
+          U.el('button', {
+            class: 'btn btn-icon', 'aria-label': '删除这条备忘', html: U.icon('trash', 14),
+            onclick: function () {
+              UI.confirm({ title: '删除备忘', text: '删除后不能恢复。', danger: true, okText: '删除' })
+                .then(function (ok) {
+                  if (!ok) return;
+                  S.update(function (st) { st.memos = st.memos.filter(function (x) { return x.id !== m.id; }); });
+                });
+            }
+          })
+        ]))
+      ]));
+    });
+
+    return card;
+  }
+
+  // 今天 14:20 / 昨天 / 11-03
+  function fmtWhen(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    var day = U.todayISO(d);
+    var today = U.todayISO();
+    var hh = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    if (day === today) return '今天 ' + hh;
+    if (day === U.addDays(today, -1)) return '昨天 ' + hh;
+    return U.fmtShort(day) + ' ' + hh;
+  }
+
+  return { mount: mount, unmount: unmount };
+})();
+
+</script>
+<script>
+/* ==== modules/ideas.js ==== */
+/* ==========================================================================
+   ideas.js —— 模块八：灵感积累
+   三个分页：
+   · 闪念：一句想法，随手记，可以打标签
+   · 素材：看到的好东西（文章 / 视频 / 工具），带链接和一句话笔记
+   · 看板：按天看"哪天灵感多"，并回看那天的条目
+   W3 会在这里加「变成任务」：选中一条闪念 → AI 拆成可执行步骤 → 写入计划。
+   ========================================================================== */
+
+window.PP = window.PP || {};
+PP.modules = PP.modules || {};
+
+PP.modules.ideas = (function () {
+  var U = PP.utils;
+  var S = PP.store;
+  var UI = PP.ui;
+
+  var TABS = [['flash', '闪念'], ['material', '素材'], ['board', '看板']];
+  var MATERIAL_CATS = ['文章', '视频', '工具', '书籍', '图片', '其他'];
+
+  var root = null;
+  var unsub = null;
+  var tab = 'flash';
+  var filterTag = '';
+  var boardDate = null;   // 看板里选中的日期
+
+  function mount(container) {
+    root = U.el('div', { class: 'page-inner' });
+    container.appendChild(root);
+    render();
+    unsub = S.subscribe(render);
+  }
+
+  function unmount() {
+    if (unsub) unsub();
+    unsub = null;
+    root = null;
+  }
+
+  function render() {
+    if (!root) return;
+    U.clear(root);
+    var s = S.get();
+
+    root.appendChild(tabBar(s));
+    if (tab === 'flash') {
+      root.appendChild(flashAddCard());
+      root.appendChild(flashListCard(s.ideas));
+    } else if (tab === 'material') {
+      root.appendChild(materialAddCard());
+      root.appendChild(materialGrid(s.ideas));
+    } else {
+      root.appendChild(boardCard(s.ideas));
+    }
+  }
+
+  function tabBar(s) {
+    var bar = U.el('div', { class: 'segmented' });
+    TABS.forEach(function (t) {
+      var n = t[0] === 'board' ? '' : ' · ' + countOf(s.ideas, t[0]);
+      bar.appendChild(U.el('button', {
+        text: t[1] + n,
+        'aria-selected': String(tab === t[0]),
+        onclick: function () { tab = t[0]; filterTag = ''; render(); }
+      }));
+    });
+    return bar;
+  }
+
+  function countOf(ideas, kind) {
+    return ideas.filter(function (i) { return i.kind === kind; }).length;
+  }
+
+  /* ---------------------------- 闪念 ---------------------------- */
+
+  function flashAddCard() {
+    var card = U.el('div', { class: 'card', style: 'margin-top:16px' });
+    var text = U.el('textarea', {
+      class: 'input textarea', rows: '2', maxlength: '200',
+      placeholder: '突然想到的一句话，比如：把每周复盘做成一张卡片，贴在书桌前'
+    });
+    var tagInput = U.el('input', { class: 'input', placeholder: '标签（可选，逗号分隔）', maxlength: '40', style: 'width:220px' });
+
+    function submit() {
+      var t = U.limit(text.value, 200);
+      if (!t) { text.focus(); return; }
+      var tags = U.limit(tagInput.value, 40).split(/[,，\s]+/).filter(Boolean).slice(0, 4);
+      S.update(function (st) {
+        st.ideas.unshift({
+          id: U.uid('d'), kind: 'flash', text: t, tags: tags,
+          date: U.todayISO(), createdAt: U.nowISO(), isDemo: false
+        });
+      });
+      text.value = ''; tagInput.value = '';
+      UI.toast('记下了一个念头', 'accent');
+    }
+
+    text.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) submit();
+    });
+
+    card.appendChild(text);
+    card.appendChild(U.el('div', { class: 'form-row form-row-free', style: 'margin-top:10px' }, [
+      tagInput,
+      U.el('div', { style: 'flex:1' }),
+      U.el('span', { class: 'hint', text: 'Ctrl + Enter 保存' }),
+      U.el('button', { class: 'btn btn-primary', text: '收下', onclick: submit })
+    ]));
+    return card;
+  }
+
+  function flashListCard(ideas) {
+    var card = U.el('div', { class: 'card', style: 'margin-top:16px' });
+    var list = ideas.filter(function (i) { return i.kind === 'flash'; });
+
+    var tags = {};
+    list.forEach(function (i) { (i.tags || []).forEach(function (t) { tags[t] = (tags[t] || 0) + 1; }); });
+    if (filterTag && !tags[filterTag]) filterTag = '';
+
+    card.appendChild(U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: '闪念墙' }),
+      U.el('div', { class: 'spacer' }),
+      U.el('span', { class: 'hint', text: '共 ' + list.length + ' 条' })
+    ]));
+
+    if (Object.keys(tags).length) {
+      var row = U.el('div', { class: 'chip-row', style: 'margin-bottom:12px' });
+      row.appendChild(U.el('button', {
+        class: 'chip chip-btn' + (filterTag ? '' : ' on'), text: '全部',
+        onclick: function () { filterTag = ''; render(); }
+      }));
+      Object.keys(tags).forEach(function (t) {
+        row.appendChild(U.el('button', {
+          class: 'chip chip-btn' + (filterTag === t ? ' on' : ''), text: '#' + t,
+          onclick: function () { filterTag = t; render(); }
+        }));
+      });
+      card.appendChild(row);
+    }
+
+    if (!list.length) {
+      card.appendChild(UI.empty('还没有闪念', '脑子里的东西不写下来，三天就忘了'));
+      return card;
+    }
+
+    var shown = list.filter(function (i) { return !filterTag || (i.tags || []).indexOf(filterTag) >= 0; });
+    shown.forEach(function (i) {
+      card.appendChild(U.el('div', { class: 'memo-item' }, [
+        U.el('div', { class: 'memo-text', text: i.text }),
+        U.el('div', { class: 'memo-meta' }, [
+          U.el('span', { class: 'hint', text: U.fmtShort(i.date) }),
+          U.el('div', { style: 'flex:1' })
+        ].concat((i.tags || []).map(function (t) {
+          return U.el('span', { class: 'chip', text: '#' + t });
+        })).concat([
+          U.el('button', {
+            class: 'btn btn-icon', 'aria-label': '删除这条闪念', html: U.icon('trash', 14),
+            onclick: function () {
+              UI.confirm({ title: '删除闪念', text: '删掉就找不回来了。', danger: true, okText: '删除' })
+                .then(function (ok) {
+                  if (!ok) return;
+                  S.update(function (st) { st.ideas = st.ideas.filter(function (x) { return x.id !== i.id; }); });
+                });
+            }
+          })
+        ]))
+      ]));
+    });
+    return card;
+  }
+
+  /* ---------------------------- 素材 ---------------------------- */
+
+  function materialAddCard() {
+    var card = U.el('div', { class: 'card', style: 'margin-top:16px' });
+    var title = U.el('input', { class: 'input grow', placeholder: '标题，例如：如何做一次清晰的汇报', maxlength: '80' });
+    var cat = U.el('select', { class: 'select' }, MATERIAL_CATS.map(function (c) {
+      return U.el('option', { value: c, text: c });
+    }));
+    var url = U.el('input', { class: 'input grow', placeholder: '链接（可空）', maxlength: '300' });
+    var note = U.el('input', { class: 'input', placeholder: '一句话笔记：它哪里有用？', maxlength: '120' });
+
+    function submit() {
+      var t = U.limit(title.value, 80);
+      if (!t) { title.focus(); return; }
+      var u = U.limit(url.value, 300);
+      if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u;
+      S.update(function (st) {
+        st.ideas.unshift({
+          id: U.uid('m'), kind: 'material', title: t, category: cat.value,
+          url: u, text: U.limit(note.value, 120), tags: [],
+          date: U.todayISO(), createdAt: U.nowISO(), isDemo: false
+        });
+      });
+      title.value = ''; url.value = ''; note.value = '';
+      UI.toast('素材已收藏', 'accent');
+    }
+
+    card.appendChild(U.el('div', { class: 'form-row form-row-free' }, [
+      title, cat, url, note,
+      U.el('button', { class: 'btn btn-primary', text: '收藏', onclick: submit })
+    ]));
+    return card;
+  }
+
+  function materialGrid(ideas) {
+    var card = U.el('div', { class: 'card', style: 'margin-top:16px' });
+    var list = ideas.filter(function (i) { return i.kind === 'material'; });
+
+    card.appendChild(U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: '素材库' }),
+      U.el('div', { class: 'spacer' }),
+      U.el('span', { class: 'hint', text: '共 ' + list.length + ' 条' })
+    ]));
+
+    if (!list.length) {
+      card.appendChild(UI.empty('素材库是空的', '看到好文章、好工具，先收进来'));
+      return card;
+    }
+
+    var grid = U.el('div', { class: 'grid-2' });
+    list.forEach(function (i) {
+      var head = [
+        U.el('span', { class: 'chip', text: i.category || '其他' }),
+        U.el('div', { style: 'flex:1' }),
+        U.el('button', {
+          class: 'btn btn-icon', 'aria-label': '删除这条素材', html: U.icon('trash', 14),
+          onclick: function () {
+            UI.confirm({ title: '删除素材', text: '删除后不能恢复。', danger: true, okText: '删除' })
+              .then(function (ok) {
+                if (!ok) return;
+                S.update(function (st) { st.ideas = st.ideas.filter(function (x) { return x.id !== i.id; }); });
+              });
+          }
+        })
+      ];
+
+      var titleEl;
+      if (i.url) {
+        titleEl = U.el('a', {
+          class: 'link-title', href: i.url, target: '_blank', rel: 'noopener noreferrer', text: i.title
+        });
+      } else {
+        titleEl = U.el('div', { class: 'link-title', text: i.title });
+      }
+
+      grid.appendChild(U.el('div', { class: 'sub-block material-card' }, [
+        U.el('div', { class: 'memo-meta', style: 'margin:0 0 8px' }, head),
+        titleEl,
+        i.text ? U.el('div', { class: 'hint', text: i.text, style: 'margin-top:6px' }) : null,
+        U.el('div', { class: 'hint', text: U.fmtShort(i.date), style: 'margin-top:10px' })
+      ].filter(Boolean)));
+    });
+
+    card.appendChild(grid);
+    return card;
+  }
+
+  /* ---------------------------- 看板 ---------------------------- */
+
+  function boardCard(ideas) {
+    var card = U.el('div', { class: 'card', style: 'margin-top:16px' });
+    var today = U.todayISO();
+    var base = boardDate || today;
+    var first = U.parseDate(base);
+    var mKey = base.slice(0, 7);   // 2026-11
+
+    // 统计这个月每天的灵感条数
+    var counts = {};
+    ideas.forEach(function (i) {
+      if (!i.date) return;
+      counts[i.date] = (counts[i.date] || 0) + 1;
+    });
+
+    card.appendChild(U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: '灵感看板' }),
+      U.el('span', { class: 'hint', text: U.fmtMonth(mKey) + ' · 点某天看那天的记录' })
+    ]));
+
+    // 月历（周一开头）
+    var cal = U.el('div', { class: 'cal' });
+    ['一', '二', '三', '四', '五', '六', '日'].forEach(function (w) {
+      cal.appendChild(U.el('div', { class: 'cal-head', text: w }));
+    });
+
+    var lead = (first.getDay() + 6) % 7;
+    for (var b = 0; b < lead; b++) cal.appendChild(U.el('div', { class: 'cal-blank' }));
+
+    var n = U.daysInMonth(mKey);
+    for (var d = 1; d <= n; d++) {
+      (function (d) {
+        var iso = mKey + '-' + String(d).padStart(2, '0');
+        var c = counts[iso] || 0;
+        var cell = U.el('div', {
+          class: 'cal-cell' + (iso === today ? ' today' : '') + (iso === base ? ' picked' : ''),
+          onclick: function () { boardDate = iso; render(); }
+        }, [
+          U.el('span', { class: 'cal-num', text: String(d) }),
+          c ? U.el('span', { class: 'cal-dot', style: 'opacity:' + Math.min(1, 0.35 + c * 0.22) }) : null
+        ].filter(Boolean));
+        cal.appendChild(cell);
+      })(d);
+    }
+    card.appendChild(cal);
+
+    // 选中那天的清单
+    var dayItems = ideas.filter(function (i) { return i.date === base; });
+    card.appendChild(U.el('div', { class: 'group-title', style: 'margin-top:18px' }, [
+      U.el('span', { text: U.fmtDate(base) }),
+      U.el('span', { class: 'hint', text: dayItems.length + ' 条' })
+    ]));
+
+    if (!dayItems.length) {
+      card.appendChild(UI.empty('这天没有记录', '点别的日子看看'));
+    } else {
+      dayItems.forEach(function (i) {
+        card.appendChild(U.el('div', { class: 'check-row' }, [
+          U.el('span', { class: 'chip', text: i.kind === 'flash' ? '闪念' : '素材' }),
+          U.el('span', { text: i.kind === 'flash' ? i.text : i.title, style: 'flex:1' })
+        ]));
+      });
+    }
+
+    return card;
+  }
+
+  return { mount: mount, unmount: unmount };
+})();
+
+</script>
+<script>
+/* ==== modules/habits.js ==== */
+/* ==========================================================================
+   habits.js —— 模块九：习惯打卡
+   每个习惯有一张"今日卡片"（点了就打勾）和一张月度热力图。
+   连续天数从今天往回数，今天还没打卡就从昨天开始数——避免"早上打开显示 0 天"。
+   ========================================================================== */
+
+window.PP = window.PP || {};
+PP.modules = PP.modules || {};
+
+PP.modules.habits = (function () {
+  var U = PP.utils;
+  var S = PP.store;
+  var UI = PP.ui;
+
+  var EMOJIS = ['💧', '📖', '🏃', '🧘', '🌙', '✍️', '🥗', '🎧'];
+
+  var root = null;
+  var unsub = null;
+
+  function mount(container) {
+    root = U.el('div', { class: 'page-inner' });
+    container.appendChild(root);
+    render();
+    unsub = S.subscribe(render);
+  }
+
+  function unmount() {
+    if (unsub) unsub();
+    unsub = null;
+    root = null;
+  }
+
+  function render() {
+    if (!root) return;
+    U.clear(root);
+    var s = S.get();
+    var today = U.todayISO();
+
+    root.appendChild(addCard());
+
+    if (!s.habits.length) {
+      root.appendChild(U.el('div', { class: 'card', style: 'margin-top:16px' }, [
+        UI.empty('还没有习惯', '从一件小到不可能失败的事开始，比如「每天喝 8 杯水」')
+      ]));
+      return;
+    }
+
+    // 今日进度
+    var doneToday = s.habits.filter(function (h) { return h.records && h.records[today]; }).length;
+    var statCard = U.el('div', { class: 'stats', style: 'margin-top:16px' }, [
+      UI.stat('今日完成', doneToday + ' / ' + s.habits.length),
+      UI.stat('完成率', Math.round(doneToday / s.habits.length * 100) + '%', 'var(--accent)'),
+      UI.stat('习惯数', String(s.habits.length))
+    ]);
+    root.appendChild(statCard);
+
+    // 今日打卡
+    var todayCard = U.el('div', { class: 'card', style: 'margin-top:16px' });
+    todayCard.appendChild(U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: '今天' }),
+      U.el('span', { class: 'hint', text: U.fmtDate(today) })
+    ]));
+    s.habits.forEach(function (h) {
+      todayCard.appendChild(habitRow(h, today));
+    });
+    root.appendChild(todayCard);
+
+    // 每习惯一个月热力图
+    s.habits.forEach(function (h) {
+      root.appendChild(heatmapCard(h));
+    });
+  }
+
+  function addCard() {
+    var card = U.el('div', { class: 'card' });
+    var emoji = U.el('select', { class: 'select', style: 'width:88px' }, EMOJIS.map(function (e) {
+      return U.el('option', { value: e, text: e });
+    }));
+    var name = U.el('input', {
+      class: 'input grow', placeholder: '习惯名称，例如：每天喝 8 杯水', maxlength: '30',
+      onkeydown: function (e) { if (e.key === 'Enter') submit(); }
+    });
+
+    function submit() {
+      var n = U.limit(name.value, 30);
+      if (!n) { name.focus(); return; }
+      S.update(function (st) {
+        st.habits.push({
+          id: U.uid('h'), name: n, emoji: emoji.value, freq: 'daily',
+          records: {}, createdAt: U.nowISO(), isDemo: false
+        });
+      });
+      name.value = '';
+      UI.toast('习惯已添加', 'accent');
+    }
+
+    card.appendChild(U.el('div', { class: 'form-row form-row-free' }, [
+      emoji, name,
+      U.el('button', { class: 'btn btn-primary', text: '添加', onclick: submit })
+    ]));
+    return card;
+  }
+
+  function habitRow(h, today) {
+    var done = !!(h.records && h.records[today]);
+    var st = streak(h, today);
+
+    return U.el('div', { class: 'check-row' + (done ? ' is-done' : '') }, [
+      U.el('span', { text: h.emoji, class: 'habit-emoji' }),
+      U.el('div', { style: 'flex:1' }, [
+        U.el('div', { text: h.name }),
+        U.el('div', { class: 'hint', text: st ? '连续 ' + st + ' 天' : '今天开始' })
+      ]),
+      U.el('button', {
+        class: 'btn ' + (done ? 'btn-sm btn-done' : 'btn-sm btn-primary'),
+        text: done ? '✓ 已打卡' : '打卡',
+        onclick: function () {
+          S.update(function (st2) {
+            var x = st2.habits.filter(function (y) { return y.id === h.id; })[0];
+            if (!x) return;
+            x.records = x.records || {};
+            if (x.records[today]) delete x.records[today];
+            else x.records[today] = true;
+          });
+        }
+      }),
+      U.el('button', {
+        class: 'btn btn-icon', 'aria-label': '删除这个习惯', html: U.icon('trash', 14),
+        onclick: function () {
+          UI.confirm({ title: '删除习惯', text: '「' + h.name + '」的记录会一起删除。', danger: true, okText: '删除' })
+            .then(function (ok) {
+              if (!ok) return;
+              S.update(function (st2) {
+                st2.habits = st2.habits.filter(function (x) { return x.id !== h.id; });
+              });
+            });
+        }
+      })
+    ]);
+  }
+
+  /* ---------------------------- 热力图 ---------------------------- */
+
+  function heatmapCard(h) {
+    var card = U.el('div', { class: 'card', style: 'margin-top:16px' });
+    var today = U.todayISO();
+    var mKey = U.monthKey(today);
+    var n = U.daysInMonth(mKey);
+
+    var doneCount = 0;
+    for (var i = 1; i <= n; i++) {
+      var iso = mKey + '-' + String(i).padStart(2, '0');
+      if (h.records && h.records[iso]) doneCount++;
+    }
+
+    card.appendChild(U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: h.emoji + ' ' + h.name }),
+      U.el('div', { class: 'spacer' }),
+      U.el('span', { class: 'hint', text: '本月 ' + doneCount + ' / ' + n + ' 天 · 连续 ' + streak(h, today) + ' 天' })
+    ]));
+
+    var cal = U.el('div', { class: 'cal' });
+    ['一', '二', '三', '四', '五', '六', '日'].forEach(function (w) {
+      cal.appendChild(U.el('div', { class: 'cal-head', text: w }));
+    });
+
+    var lead = (U.parseDate(mKey + '-01').getDay() + 6) % 7;
+    for (var b = 0; b < lead; b++) cal.appendChild(U.el('div', { class: 'cal-blank' }));
+
+    for (var d = 1; d <= n; d++) {
+      var iso2 = mKey + '-' + String(d).padStart(2, '0');
+      var on = !!(h.records && h.records[iso2]);
+      cal.appendChild(U.el('div', {
+        class: 'cal-cell' + (on ? ' on' : '') + (iso2 === today ? ' today' : '') + (iso2 > today ? ' future' : ''),
+        title: iso2 + (on ? ' 已打卡' : ' 未打卡')
+      }, [
+        U.el('span', { class: 'cal-num', text: String(d) })
+      ]));
+    }
+
+    card.appendChild(cal);
+    return card;
+  }
+
+  // 连续天数：今天没打就从昨天算，昨天也没有就 0
+  function streak(h, today) {
+    var rec = h.records || {};
+    var cur = rec[today] ? today : U.addDays(today, -1);
+    var count = 0;
+    while (rec[cur] && count < 999) {
+      count++;
+      cur = U.addDays(cur, -1);
+    }
+    return count;
+  }
+
+  return { mount: mount, unmount: unmount };
 })();
 
 </script>
@@ -2674,7 +4945,7 @@ PP.modules.settings = (function () {
     card.appendChild(U.el('div', { class: 'card-head' }, [U.el('h2', { text: '关于' })]));
     card.appendChild(U.el('p', {
       style: 'font-size:13px;color:var(--muted);line-height:1.8',
-      text: '个人规划 Agent · W1 版本。九个模块的数据结构已就位，本周完成"每日计划"与"我的记账"，其余模块在 W2 补齐；W3 接入 AI（输入即安排、数据教练、读书推荐、旅行行程）。'
+      text: '个人规划 Agent · W2 版本。九个模块全部可用（计划、记账、运动、心情、读书、旅行、备忘、灵感、习惯）。下一步 W3 接入 AI：输入即安排、数据教练、读书推荐、旅行行程。'
     }));
     card.appendChild(U.el('p', {
       style: 'font-size:12px;color:var(--muted);margin-top:10px',
@@ -2713,42 +4984,28 @@ PP.app = (function () {
   var U = PP.utils;
   var S = PP.store;
 
-  // 九个模块 + 设置。ready:false 的先用占位页顶着。
+  // 九个模块 + 设置。module 是 PP.modules 里的键名（idea → ideas，habit → habits）。
   var NAV = [
-    { id: 'plan',    name: '每日计划', icon: 'plan',    sub: '今天、本周与长期目标', ready: true },
-    { id: 'ledger',  name: '我的记账', icon: 'ledger',  sub: '记录每一笔，看清钱去哪了', ready: true },
-    { id: 'sport',   name: '运动打卡', icon: 'sport',   sub: '六种运动 · 连续天数', ready: false },
-    { id: 'mood',    name: '心情日记', icon: 'mood',    sub: '心情、睡眠与精力', ready: false },
-    { id: 'books',   name: '读书收获', icon: 'books',   sub: '年度目标与读书笔记', ready: false },
-    { id: 'travel',  name: '旅行计划', icon: 'travel',  sub: '目的地、清单与行程', ready: false },
-    { id: 'memo',    name: '备忘录',   icon: 'memo',    sub: '学习与生活两栏', ready: false },
-    { id: 'idea',    name: '灵感积累', icon: 'idea',    sub: '闪念、素材与看板', ready: false },
-    { id: 'habit',   name: '习惯打卡', icon: 'habit',   sub: '每日习惯与热力图', ready: false }
+    { id: 'plan',    name: '每日计划', icon: 'plan',    sub: '今天、本周与长期目标', module: 'plan' },
+    { id: 'ledger',  name: '我的记账', icon: 'ledger',  sub: '记录每一笔，看清钱去哪了', module: 'ledger' },
+    { id: 'sport',   name: '运动打卡', icon: 'sport',   sub: '六种运动 · 连续天数', module: 'sport' },
+    { id: 'mood',    name: '心情日记', icon: 'mood',    sub: '心情、睡眠与精力', module: 'mood' },
+    { id: 'books',   name: '读书收获', icon: 'books',   sub: '年度目标与读书笔记', module: 'books' },
+    { id: 'travel',  name: '旅行计划', icon: 'travel',  sub: '目的地、清单与行程', module: 'travel' },
+    { id: 'memo',    name: '备忘录',   icon: 'memo',    sub: '学习与生活两栏', module: 'memo' },
+    { id: 'idea',    name: '灵感积累', icon: 'idea',    sub: '闪念、素材与看板', module: 'ideas' },
+    { id: 'habit',   name: '习惯打卡', icon: 'habit',   sub: '每日习惯与热力图', module: 'habits' }
   ];
-
-  // 占位页文案（W2 实现对应模块后删掉即可）
-  var SOON = {
-    sport: ['6 种运动：跑步、帕梅拉、体态、篮球、羽毛球、散步', '连续打卡天数与本周 7 格热力图', 'W3 起并入 AI 数据教练的统计口径'],
-    mood: ['6 种心情 + 睡眠时长 + 精力值（1–10）+ 日记正文', '月历双色标记、本周心情折线图', '睡眠 × 精力 × 心情的交叉分析，是 AI 教练最有说服力的洞察'],
-    books: ['年度读书目标与完成度进度条', '想读 / 在读 / 读完三态，读完可打分写短评', 'W3：AI 按你的在读与已读记录推荐 3 本候选'],
-    travel: ['目的地、起止日期、人数、预算、偏好', '打包清单与按天行程，都可勾选', 'W3：AI 生成行程卡片，逐条勾选后写入'],
-    memo: ['学习 / 生活两个分页', '标签筛选与自动时间戳', '本模块不接 AI，保持安静'],
-    idea: ['闪念笔记 / 创作素材 / 灵感看板三个分页', '月历显示每天条数，底部近 7 天趋势', '后期可选"把灵感变成任务"'],
-    habit: ['名称 + emoji + 频率（每日 / 每周）', '每个习惯独立连续天数', '月度热力图，按当日完成率分四档']
-  };
 
   var routes = {};
 
   /* ---------------------------- 路由注册 ---------------------------- */
 
   function buildRoutes() {
-    routes.plan = { title: '每日计划', sub: '今天、本周与长期目标', mount: PP.modules.plan.mount, unmount: PP.modules.plan.unmount };
-    routes.ledger = { title: '我的记账', sub: '记录每一笔，看清钱去哪了', mount: PP.modules.ledger.mount, unmount: PP.modules.ledger.unmount };
     routes.settings = { title: '设置', sub: '数据备份与说明', mount: PP.modules.settings.mount, unmount: PP.modules.settings.unmount };
 
     NAV.forEach(function (item) {
-      if (item.ready) return;
-      var mod = PP.modules.soon.make(item.name, item.sub, SOON[item.id] || []);
+      var mod = PP.modules[item.module];
       routes[item.id] = { title: item.name, sub: item.sub, mount: mod.mount, unmount: mod.unmount };
     });
   }
@@ -2796,7 +5053,6 @@ PP.app = (function () {
     });
     btn.innerHTML = U.icon(item.icon, mobile ? 20 : 17);
     btn.appendChild(U.el('span', { text: mobile ? item.name.slice(0, 4) : item.name }));
-    if (!item.ready) btn.appendChild(U.el('span', { class: 'soon', text: 'W2' }));
     return btn;
   }
 

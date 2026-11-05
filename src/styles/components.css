@@ -310,3 +310,220 @@
   font-size: 13px;
 }
 .milestone.done { color: var(--muted); text-decoration: line-through; }
+
+/* ==========================================================================
+   以下为 W2 新增模块共用的组件
+   ========================================================================== */
+
+.hint { color: var(--muted); font-size: 12px; }
+.grow { flex: 1 1 220px; min-width: 0; }
+.row-actions { display: flex; gap: 2px; }
+
+/* 字段数量不固定的录入行：换行而不是留空列 */
+.form-row-free {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.form-row-free > .input,
+.form-row-free > .select { flex: 0 1 150px; }
+.form-row-free > .field { flex: 0 1 140px; }
+.form-row-free > .field.grow { flex: 1 1 200px; }
+.form-row-free > .input.grow { flex: 1 1 220px; }
+@media (max-width: 720px) {
+  .form-row-free > .input,
+  .form-row-free > .field,
+  .form-row-free > .select,
+  .form-row-free > .btn { flex: 1 1 100%; }
+}
+
+/* 表单里的控件铺满自己那一格；.grow 在纵向 flex 里不能当高度用 */
+.field > .input, .field > .select, .field > .textarea { flex: none; width: 100%; }
+
+/* ------------------------------ 分组标题 ------------------------------ */
+.group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.group-title .hint { font-weight: 400; }
+.group-title::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(216, 224, 220, 0.1);
+}
+
+/* ------------------------------ 子区块 ------------------------------ */
+.sub-block {
+  border-top: 1px solid rgba(216, 224, 220, 0.1);
+  margin-top: 14px;
+  padding-top: 12px;
+}
+.sub-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.sub-head h3 { font-size: 13px; }
+.sub-head .hint { margin-left: auto; }
+
+/* ------------------------------ 勾选行 ------------------------------ */
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  background: var(--panel-2);
+  border: 1px solid transparent;
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+.check-row.done { opacity: 0.55; text-decoration: line-through; }
+.check-row.done .task-check { text-decoration: none; }
+
+/* 习惯行：不整行划线，只把按钮换成"已打卡"的样式 */
+.check-row.is-done .habit-emoji { opacity: 0.75; }
+.btn-done {
+  border-color: rgba(76, 175, 125, 0.35);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* ------------------------------ 标签选择 ------------------------------ */
+.chip-pick { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-btn { height: 26px; padding: 0 12px; cursor: pointer; border: 1px solid transparent; }
+.chip-btn:hover { color: var(--text); }
+.chip-btn.on {
+  background: var(--accent-soft);
+  border-color: rgba(76, 175, 125, 0.45);
+  color: var(--accent);
+}
+
+/* ------------------------------ 运动：本周 7 格 ------------------------------ */
+.week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+.week-cell {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 6px;
+  text-align: center;
+  background: rgba(76, 175, 125, 0.06);
+}
+.week-cell.today { border-color: var(--accent); }
+.week-cell .wd { font-size: 11px; color: var(--muted); }
+.week-cell .mins { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.week-cell .unit { font-size: 10px; color: var(--muted); }
+
+/* ------------------------------ 日历（心情 / 灵感 / 习惯共用） ------------------------------ */
+.cal {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.cal-head {
+  text-align: center;
+  font-size: 11px;
+  color: #93A49C;
+  padding-bottom: 2px;
+}
+.cal-blank { min-height: 44px; }
+.cal-cell {
+  position: relative;
+  min-height: 44px;
+  border: 1px solid rgba(216, 224, 220, 0.1);
+  border-radius: var(--radius);
+  padding: 4px 6px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+.cal-cell:hover { border-color: rgba(216, 224, 220, 0.32); }
+.cal-cell.today { border-color: var(--accent); }
+.cal-cell.picked { box-shadow: inset 0 0 0 1px var(--gold); }
+.cal-cell.future { opacity: 0.6; }
+.cal-cell.on { background: var(--accent-soft); border-color: rgba(76, 175, 125, 0.55); }
+.cal-num { font-variant-numeric: tabular-nums; color: #B7C4BD; }
+.cal-cell.on .cal-num { color: var(--text); }
+.cal-dot {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--accent);
+}
+
+/* ------------------------------ 心情 ------------------------------ */
+.mood-picker { display: flex; flex-wrap: wrap; gap: 8px; }
+.mood-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 64px;
+  padding: 8px 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+.mood-btn .mood-emoji { font-size: 20px; line-height: 1.2; }
+.mood-btn.on { border-color: currentColor; background: rgba(216, 224, 220, 0.06); }
+.mood-btn.on .mood-name { color: var(--text); }
+
+.mood-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(216, 224, 220, 0.07); }
+.mood-row:last-child { border-bottom: 0; }
+.mood-emoji { font-size: 18px; }
+.mood-text { flex: 1; min-width: 0; font-size: 13px; word-break: break-word; }
+
+/* ------------------------------ 星级评分 ------------------------------ */
+.stars { color: var(--gold); letter-spacing: 2px; font-size: 13px; }
+
+/* ------------------------------ 备忘 / 闪念条目 ------------------------------ */
+.memo-item {
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(216, 224, 220, 0.07);
+}
+.memo-item:last-child { border-bottom: 0; }
+.memo-text { font-size: 13px; word-break: break-word; white-space: pre-wrap; }
+.memo-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.material-card { border-top: 0; margin-top: 0; padding-top: 0; }
+.material-card .link-title { display: block; font-size: 13px; margin-top: 2px; word-break: break-word; }
+a.link-title:hover { text-decoration: underline; }
+
+/* ------------------------------ AI 占位槽 ------------------------------ */
+.ai-slot {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 1px dashed rgba(76, 175, 125, 0.45);
+  border-radius: var(--radius);
+  background: rgba(76, 175, 125, 0.05);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* 习惯今日行里的 emoji */
+.habit-emoji { font-size: 18px; line-height: 1; }

@@ -1,0 +1,276 @@
+/* ==========================================================================
+   books.js —— 模块五：读书收获
+   一本书从"想读 → 在读 → 读完"走一遍，读完可以打分写短评。
+   上面是年度目标进度，下面是最近半年每月读完几本的柱状图。
+   ========================================================================== */
+
+window.PP = window.PP || {};
+PP.modules = PP.modules || {};
+
+PP.modules.books = (function () {
+  var U = PP.utils;
+  var S = PP.store;
+  var UI = PP.ui;
+
+  var YEAR_GOAL = 24; // 一年读 24 本，平均每月两本
+
+  var STATUS = [
+    ['reading', '在读'],
+    ['wish', '想读'],
+    ['done', '读完']
+  ];
+
+  var root = null;
+  var unsub = null;
+
+  function mount(container) {
+    root = U.el('div', { class: 'page-inner' });
+    container.appendChild(root);
+    render();
+    unsub = S.subscribe(render);
+  }
+
+  function unmount() {
+    if (unsub) unsub();
+    unsub = null;
+    root = null;
+  }
+
+  function render() {
+    if (!root) return;
+    U.clear(root);
+    var s = S.get();
+    var year = U.todayISO().slice(0, 4);
+
+    var doneThisYear = s.books.filter(function (b) {
+      return b.status === 'done' && String(b.endDate || '').slice(0, 4) === year;
+    });
+    var reading = s.books.filter(function (b) { return b.status === 'reading'; });
+    var rated = s.books.filter(function (b) { return b.status === 'done' && b.rating > 0; });
+    var avgRating = rated.length
+      ? (rated.reduce(function (sum, b) { return sum + Number(b.rating || 0); }, 0) / rated.length).toFixed(1)
+      : '—';
+
+    root.appendChild(U.el('div', { class: 'stats' }, [
+      UI.stat(year + ' 年目标', doneThisYear.length + ' / ' + YEAR_GOAL + ' 本', 'accent'),
+      UI.stat('在读', String(reading.length), 'gold'),
+      UI.stat('平均评分', String(avgRating)),
+      UI.stat('书架总数', String(s.books.length))
+    ]));
+
+    root.appendChild(goalCard(doneThisYear.length));
+    root.appendChild(addCard());
+    root.appendChild(monthlyCard(s));
+    root.appendChild(listCard(s));
+  }
+
+  /* ---------------------------- 年度进度 ---------------------------- */
+
+  function goalCard(done) {
+    var card = U.el('div', { class: 'card', style: 'margin-top:16px' });
+    var pct = Math.min(100, Math.round((done / YEAR_GOAL) * 100));
+    card.appendChild(U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: '今年读完了 ' + done + ' 本' }),
+      U.el('div', { class: 'spacer' }),
+      U.el('span', { class: 'hint', text: '目标 ' + YEAR_GOAL + ' 本' })
+    ]));
+    card.appendChild(U.el('div', { class: 'progress-line' }, [
+      U.el('div', { class: 'progress', style: 'flex:1' }, [U.el('i', { style: 'width:' + pct + '%' })]),
+      U.el('span', { class: 'pct', text: pct + '%' })
+    ]));
+    return card;
+  }
+
+  /* ---------------------------- 添加一本书 ---------------------------- */
+
+  function addCard() {
+    var card = U.el('div', { class: 'card', style: 'margin-top:16px' });
+    card.appendChild(U.el('div', { class: 'card-head' }, [U.el('h2', { text: '加一本' })]));
+
+    var title = U.el('input', { class: 'input grow', placeholder: '书名', maxlength: '80' });
+    var author = U.el('input', { class: 'input', placeholder: '作者', maxlength: '40', style: 'width:150px' });
+    var status = U.el('select', { class: 'select', style: 'width:110px' }, [
+      U.el('option', { value: 'wish', text: '想读' }),
+      U.el('option', { value: 'reading', text: '在读' }),
+      U.el('option', { value: 'done', text: '读完' })
+    ]);
+
+    function submit() {
+      var t = U.limit(title.value, 80);
+      if (!t) { title.focus(); return; }
+      var st = status.value;
+      S.update(function (s) {
+        s.books.unshift({
+          id: U.uid('b'), title: t, author: U.limit(author.value, 40) || '佚名',
+          status: st,
+          startDate: st === 'wish' ? '' : U.todayISO(),
+          endDate: st === 'done' ? U.todayISO() : '',
+          minutes: 0, rating: 0, review: '', addedBy: 'manual', isDemo: false
+        });
+      });
+      title.value = ''; author.value = '';
+      UI.toast('已加入书架', 'accent');
+    }
+
+    card.appendChild(U.el('div', { class: 'form-row form-row-free' }, [
+      title, author, status,
+      U.el('button', { class: 'btn btn-primary', text: '添加', onclick: submit })
+    ]));
+    return card;
+  }
+
+  /* ---------------------------- 每月读完几本 ---------------------------- */
+
+  function monthlyCard(s) {
+    var card = U.el('div', { class: 'card', style: 'margin-top:16px' });
+    card.appendChild(U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: '每月读完' }),
+      U.el('div', { class: 'spacer' }),
+      U.el('span', { class: 'hint', text: '最近 6 个月' })
+    ]));
+
+    var today = U.todayISO();
+    var items = [];
+    for (var i = 5; i >= 0; i--) {
+      var d = U.parseDate(today.slice(0, 8) + '01');
+      d.setMonth(d.getMonth() - i);
+      var key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      var count = s.books.filter(function (b) {
+        return b.status === 'done' && U.monthKey(b.endDate || '') === key;
+      }).length;
+      items.push({ label: (d.getMonth() + 1) + '月', value: count });
+    }
+
+    card.appendChild(PP.charts.bars(items, { height: 170 }));
+    return card;
+  }
+
+  /* ---------------------------- 书架列表 ---------------------------- */
+
+  function listCard(s) {
+    var card = U.el('div', { class: 'card', style: 'margin-top:16px' });
+    card.appendChild(U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: '我的书架' }),
+      U.el('div', { class: 'spacer' }),
+      U.el('span', { class: 'hint', text: '共 ' + s.books.length + ' 本' })
+    ]));
+
+    if (!s.books.length) {
+      card.appendChild(UI.empty('书架还是空的', '把正在读的那本加进来吧'));
+      return card;
+    }
+
+    STATUS.forEach(function (pair) {
+      var key = pair[0];
+      var list = s.books.filter(function (b) { return b.status === key; });
+      if (!list.length) return;
+
+      card.appendChild(U.el('div', { class: 'group-title' }, [
+        U.el('span', { text: pair[1] }),
+        U.el('span', { class: 'hint', text: String(list.length) })
+      ]));
+
+      list.forEach(function (b) {
+        card.appendChild(bookRow(b));
+      });
+    });
+
+    return card;
+  }
+
+  function bookRow(b) {
+    var info = U.el('div', { class: 'row-main' }, [
+      U.el('div', { class: 'row-title', text: b.title }),
+      U.el('div', {
+        class: 'row-sub',
+        text: b.author + (b.startDate ? ' · ' + U.fmtShort(b.startDate) + ' 开始' : '') +
+          (b.endDate ? ' · ' + U.fmtShort(b.endDate) + ' 读完' : '')
+      }),
+      b.rating > 0 ? U.el('div', { class: 'stars', text: '★'.repeat(Math.round(b.rating / 2)) + ' ' + b.rating + '/10' }) : null,
+      b.review ? U.el('div', { class: 'mood-text', text: b.review }) : null
+    ]);
+
+    var actions = [];
+    if (b.status === 'wish') {
+      actions.push(U.el('button', {
+        class: 'btn btn-sm', text: '开始读',
+        onclick: function () { setStatus(b, 'reading'); }
+      }));
+    } else if (b.status === 'reading') {
+      actions.push(U.el('button', {
+        class: 'btn btn-sm btn-primary', text: '读完了',
+        onclick: function () { finish(b); }
+      }));
+    } else {
+      actions.push(U.el('button', {
+        class: 'btn btn-sm', text: '改评分',
+        onclick: function () { finish(b); }
+      }));
+    }
+    actions.push(U.el('button', {
+      class: 'btn btn-icon', 'aria-label': '删除这本书', html: U.icon('trash', 15),
+      onclick: function () {
+        UI.confirm({ title: '删除', text: '把《' + b.title + '》从书架移除？', danger: true, okText: '删除' })
+          .then(function (ok) {
+            if (!ok) return;
+            S.update(function (s) { s.books = s.books.filter(function (x) { return x.id !== b.id; }); });
+          });
+      }
+    }));
+
+    return U.el('div', { class: 'row' }, [
+      U.el('div', { class: 'row-emoji', text: b.status === 'done' ? '📗' : (b.status === 'reading' ? '📖' : '📕') }),
+      info,
+      U.el('div', { class: 'row-actions' }, actions)
+    ]);
+  }
+
+  function setStatus(b, status) {
+    S.update(function (s) {
+      var t = s.books.filter(function (x) { return x.id === b.id; })[0];
+      if (!t) return;
+      t.status = status;
+      if (status === 'reading' && !t.startDate) t.startDate = U.todayISO();
+      if (status === 'done') t.endDate = U.todayISO();
+    });
+  }
+
+  // 读完/改评分：弹一个小表单，评分 + 短评
+  function finish(b) {
+    var rating = U.el('input', { class: 'input', type: 'number', min: '1', max: '10', value: String(b.rating || 8), style: 'width:90px' });
+    var review = U.el('textarea', { class: 'input textarea', rows: '3', maxlength: '200', placeholder: '一句话短评（可空）' });
+    review.value = b.review || '';
+
+    UI.openModal({
+      title: '给《' + b.title + '》打个分',
+      body: U.el('div', {}, [
+        U.el('div', { class: 'field' }, [U.el('label', { text: '评分（1-10）' }), rating]),
+        U.el('div', { class: 'field' }, [U.el('label', { text: '短评' }), review])
+      ]),
+      actions: [
+        { label: '取消', value: null },
+        {
+          label: '保存', value: 'ok', primary: true,
+          onClick: function () {
+            var n = Number(rating.value);
+            if (!n || n < 1 || n > 10) { rating.focus(); return false; }
+            return true;
+          }
+        }
+      ]
+    }).then(function (v) {
+      if (v !== 'ok') return;
+      S.update(function (s) {
+        var t = s.books.filter(function (x) { return x.id === b.id; })[0];
+        if (!t) return;
+        t.status = 'done';
+        t.rating = Number(rating.value);
+        t.review = U.limit(review.value, 200);
+        if (!t.endDate) t.endDate = U.todayISO();
+      });
+      UI.toast('已标记读完', 'gold');
+    });
+  }
+
+  return { mount: mount, unmount: unmount };
+})();

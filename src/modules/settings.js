@@ -183,7 +183,7 @@ PP.modules.settings = (function () {
     card.appendChild(U.el('div', { class: 'card-head' }, [U.el('h2', { text: '关于' })]));
     card.appendChild(U.el('p', {
       style: 'font-size:13px;color:var(--muted);line-height:1.8',
-      text: '个人规划 Agent · W1 版本。九个模块的数据结构已就位，本周完成"每日计划"与"我的记账"，其余模块在 W2 补齐；W3 接入 AI（输入即安排、数据教练、读书推荐、旅行行程）。'
+      text: '个人规划 Agent · W2 版本。九个模块全部可用（计划、记账、运动、心情、读书、旅行、备忘、灵感、习惯）。下一步 W3 接入 AI：输入即安排、数据教练、读书推荐、旅行行程。'
     }));
     card.appendChild(U.el('p', {
       style: 'font-size:12px;color:var(--muted);margin-top:10px',

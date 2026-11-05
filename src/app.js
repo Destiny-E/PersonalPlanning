@@ -9,42 +9,28 @@ PP.app = (function () {
   var U = PP.utils;
   var S = PP.store;
 
-  // 九个模块 + 设置。ready:false 的先用占位页顶着。
+  // 九个模块 + 设置。module 是 PP.modules 里的键名（idea → ideas，habit → habits）。
   var NAV = [
-    { id: 'plan',    name: '每日计划', icon: 'plan',    sub: '今天、本周与长期目标', ready: true },
-    { id: 'ledger',  name: '我的记账', icon: 'ledger',  sub: '记录每一笔，看清钱去哪了', ready: true },
-    { id: 'sport',   name: '运动打卡', icon: 'sport',   sub: '六种运动 · 连续天数', ready: false },
-    { id: 'mood',    name: '心情日记', icon: 'mood',    sub: '心情、睡眠与精力', ready: false },
-    { id: 'books',   name: '读书收获', icon: 'books',   sub: '年度目标与读书笔记', ready: false },
-    { id: 'travel',  name: '旅行计划', icon: 'travel',  sub: '目的地、清单与行程', ready: false },
-    { id: 'memo',    name: '备忘录',   icon: 'memo',    sub: '学习与生活两栏', ready: false },
-    { id: 'idea',    name: '灵感积累', icon: 'idea',    sub: '闪念、素材与看板', ready: false },
-    { id: 'habit',   name: '习惯打卡', icon: 'habit',   sub: '每日习惯与热力图', ready: false }
+    { id: 'plan',    name: '每日计划', icon: 'plan',    sub: '今天、本周与长期目标', module: 'plan' },
+    { id: 'ledger',  name: '我的记账', icon: 'ledger',  sub: '记录每一笔，看清钱去哪了', module: 'ledger' },
+    { id: 'sport',   name: '运动打卡', icon: 'sport',   sub: '六种运动 · 连续天数', module: 'sport' },
+    { id: 'mood',    name: '心情日记', icon: 'mood',    sub: '心情、睡眠与精力', module: 'mood' },
+    { id: 'books',   name: '读书收获', icon: 'books',   sub: '年度目标与读书笔记', module: 'books' },
+    { id: 'travel',  name: '旅行计划', icon: 'travel',  sub: '目的地、清单与行程', module: 'travel' },
+    { id: 'memo',    name: '备忘录',   icon: 'memo',    sub: '学习与生活两栏', module: 'memo' },
+    { id: 'idea',    name: '灵感积累', icon: 'idea',    sub: '闪念、素材与看板', module: 'ideas' },
+    { id: 'habit',   name: '习惯打卡', icon: 'habit',   sub: '每日习惯与热力图', module: 'habits' }
   ];
-
-  // 占位页文案（W2 实现对应模块后删掉即可）
-  var SOON = {
-    sport: ['6 种运动：跑步、帕梅拉、体态、篮球、羽毛球、散步', '连续打卡天数与本周 7 格热力图', 'W3 起并入 AI 数据教练的统计口径'],
-    mood: ['6 种心情 + 睡眠时长 + 精力值（1–10）+ 日记正文', '月历双色标记、本周心情折线图', '睡眠 × 精力 × 心情的交叉分析，是 AI 教练最有说服力的洞察'],
-    books: ['年度读书目标与完成度进度条', '想读 / 在读 / 读完三态，读完可打分写短评', 'W3：AI 按你的在读与已读记录推荐 3 本候选'],
-    travel: ['目的地、起止日期、人数、预算、偏好', '打包清单与按天行程，都可勾选', 'W3：AI 生成行程卡片，逐条勾选后写入'],
-    memo: ['学习 / 生活两个分页', '标签筛选与自动时间戳', '本模块不接 AI，保持安静'],
-    idea: ['闪念笔记 / 创作素材 / 灵感看板三个分页', '月历显示每天条数，底部近 7 天趋势', '后期可选"把灵感变成任务"'],
-    habit: ['名称 + emoji + 频率（每日 / 每周）', '每个习惯独立连续天数', '月度热力图，按当日完成率分四档']
-  };
 
   var routes = {};
 
   /* ---------------------------- 路由注册 ---------------------------- */
 
   function buildRoutes() {
-    routes.plan = { title: '每日计划', sub: '今天、本周与长期目标', mount: PP.modules.plan.mount, unmount: PP.modules.plan.unmount };
-    routes.ledger = { title: '我的记账', sub: '记录每一笔，看清钱去哪了', mount: PP.modules.ledger.mount, unmount: PP.modules.ledger.unmount };
     routes.settings = { title: '设置', sub: '数据备份与说明', mount: PP.modules.settings.mount, unmount: PP.modules.settings.unmount };
 
     NAV.forEach(function (item) {
-      if (item.ready) return;
-      var mod = PP.modules.soon.make(item.name, item.sub, SOON[item.id] || []);
+      var mod = PP.modules[item.module];
       routes[item.id] = { title: item.name, sub: item.sub, mount: mod.mount, unmount: mod.unmount };
     });
   }
@@ -92,7 +78,6 @@ PP.app = (function () {
     });
     btn.innerHTML = U.icon(item.icon, mobile ? 20 : 17);
     btn.appendChild(U.el('span', { text: mobile ? item.name.slice(0, 4) : item.name }));
-    if (!item.ready) btn.appendChild(U.el('span', { class: 'soon', text: 'W2' }));
     return btn;
   }
 

@@ -130,10 +130,30 @@ PP.ui = (function () {
     });
   }
 
+  /* ---------------------------- 常用小积木 ---------------------------- */
+
+  // 统计块：上面小字标题，下面数字
+  function stat(label, value, color) {
+    return U.el('div', { class: 'stat' }, [
+      U.el('div', { class: 'k', text: label }),
+      U.el('div', { class: 'v ' + (color || ''), text: value })
+    ]);
+  }
+
+  // 空状态占位
+  function empty(title, hint) {
+    return U.el('div', { class: 'empty' }, [
+      U.el('strong', { text: title }),
+      U.el('span', { text: hint })
+    ]);
+  }
+
   return {
     toast: toast,
     openModal: openModal,
     confirm: confirm,
-    prompt: prompt
+    prompt: prompt,
+    stat: stat,
+    empty: empty
   };
 })();

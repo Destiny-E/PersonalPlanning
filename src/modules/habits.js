@@ -1,0 +1,198 @@
+/* ==========================================================================
+   habits.js —— 模块九：习惯打卡
+   每个习惯有一张"今日卡片"（点了就打勾）和一张月度热力图。
+   连续天数从今天往回数，今天还没打卡就从昨天开始数——避免"早上打开显示 0 天"。
+   ========================================================================== */
+
+window.PP = window.PP || {};
+PP.modules = PP.modules || {};
+
+PP.modules.habits = (function () {
+  var U = PP.utils;
+  var S = PP.store;
+  var UI = PP.ui;
+
+  var EMOJIS = ['💧', '📖', '🏃', '🧘', '🌙', '✍️', '🥗', '🎧'];
+
+  var root = null;
+  var unsub = null;
+
+  function mount(container) {
+    root = U.el('div', { class: 'page-inner' });
+    container.appendChild(root);
+    render();
+    unsub = S.subscribe(render);
+  }
+
+  function unmount() {
+    if (unsub) unsub();
+    unsub = null;
+    root = null;
+  }
+
+  function render() {
+    if (!root) return;
+    U.clear(root);
+    var s = S.get();
+    var today = U.todayISO();
+
+    root.appendChild(addCard());
+
+    if (!s.habits.length) {
+      root.appendChild(U.el('div', { class: 'card', style: 'margin-top:16px' }, [
+        UI.empty('还没有习惯', '从一件小到不可能失败的事开始，比如「每天喝 8 杯水」')
+      ]));
+      return;
+    }
+
+    // 今日进度
+    var doneToday = s.habits.filter(function (h) { return h.records && h.records[today]; }).length;
+    var statCard = U.el('div', { class: 'stats', style: 'margin-top:16px' }, [
+      UI.stat('今日完成', doneToday + ' / ' + s.habits.length),
+      UI.stat('完成率', Math.round(doneToday / s.habits.length * 100) + '%', 'var(--accent)'),
+      UI.stat('习惯数', String(s.habits.length))
+    ]);
+    root.appendChild(statCard);
+
+    // 今日打卡
+    var todayCard = U.el('div', { class: 'card', style: 'margin-top:16px' });
+    todayCard.appendChild(U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: '今天' }),
+      U.el('span', { class: 'hint', text: U.fmtDate(today) })
+    ]));
+    s.habits.forEach(function (h) {
+      todayCard.appendChild(habitRow(h, today));
+    });
+    root.appendChild(todayCard);
+
+    // 每习惯一个月热力图
+    s.habits.forEach(function (h) {
+      root.appendChild(heatmapCard(h));
+    });
+  }
+
+  function addCard() {
+    var card = U.el('div', { class: 'card' });
+    var emoji = U.el('select', { class: 'select', style: 'width:88px' }, EMOJIS.map(function (e) {
+      return U.el('option', { value: e, text: e });
+    }));
+    var name = U.el('input', {
+      class: 'input grow', placeholder: '习惯名称，例如：每天喝 8 杯水', maxlength: '30',
+      onkeydown: function (e) { if (e.key === 'Enter') submit(); }
+    });
+
+    function submit() {
+      var n = U.limit(name.value, 30);
+      if (!n) { name.focus(); return; }
+      S.update(function (st) {
+        st.habits.push({
+          id: U.uid('h'), name: n, emoji: emoji.value, freq: 'daily',
+          records: {}, createdAt: U.nowISO(), isDemo: false
+        });
+      });
+      name.value = '';
+      UI.toast('习惯已添加', 'accent');
+    }
+
+    card.appendChild(U.el('div', { class: 'form-row form-row-free' }, [
+      emoji, name,
+      U.el('button', { class: 'btn btn-primary', text: '添加', onclick: submit })
+    ]));
+    return card;
+  }
+
+  function habitRow(h, today) {
+    var done = !!(h.records && h.records[today]);
+    var st = streak(h, today);
+
+    return U.el('div', { class: 'check-row' + (done ? ' is-done' : '') }, [
+      U.el('span', { text: h.emoji, class: 'habit-emoji' }),
+      U.el('div', { style: 'flex:1' }, [
+        U.el('div', { text: h.name }),
+        U.el('div', { class: 'hint', text: st ? '连续 ' + st + ' 天' : '今天开始' })
+      ]),
+      U.el('button', {
+        class: 'btn ' + (done ? 'btn-sm btn-done' : 'btn-sm btn-primary'),
+        text: done ? '✓ 已打卡' : '打卡',
+        onclick: function () {
+          S.update(function (st2) {
+            var x = st2.habits.filter(function (y) { return y.id === h.id; })[0];
+            if (!x) return;
+            x.records = x.records || {};
+            if (x.records[today]) delete x.records[today];
+            else x.records[today] = true;
+          });
+        }
+      }),
+      U.el('button', {
+        class: 'btn btn-icon', 'aria-label': '删除这个习惯', html: U.icon('trash', 14),
+        onclick: function () {
+          UI.confirm({ title: '删除习惯', text: '「' + h.name + '」的记录会一起删除。', danger: true, okText: '删除' })
+            .then(function (ok) {
+              if (!ok) return;
+              S.update(function (st2) {
+                st2.habits = st2.habits.filter(function (x) { return x.id !== h.id; });
+              });
+            });
+        }
+      })
+    ]);
+  }
+
+  /* ---------------------------- 热力图 ---------------------------- */
+
+  function heatmapCard(h) {
+    var card = U.el('div', { class: 'card', style: 'margin-top:16px' });
+    var today = U.todayISO();
+    var mKey = U.monthKey(today);
+    var n = U.daysInMonth(mKey);
+
+    var doneCount = 0;
+    for (var i = 1; i <= n; i++) {
+      var iso = mKey + '-' + String(i).padStart(2, '0');
+      if (h.records && h.records[iso]) doneCount++;
+    }
+
+    card.appendChild(U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: h.emoji + ' ' + h.name }),
+      U.el('div', { class: 'spacer' }),
+      U.el('span', { class: 'hint', text: '本月 ' + doneCount + ' / ' + n + ' 天 · 连续 ' + streak(h, today) + ' 天' })
+    ]));
+
+    var cal = U.el('div', { class: 'cal' });
+    ['一', '二', '三', '四', '五', '六', '日'].forEach(function (w) {
+      cal.appendChild(U.el('div', { class: 'cal-head', text: w }));
+    });
+
+    var lead = (U.parseDate(mKey + '-01').getDay() + 6) % 7;
+    for (var b = 0; b < lead; b++) cal.appendChild(U.el('div', { class: 'cal-blank' }));
+
+    for (var d = 1; d <= n; d++) {
+      var iso2 = mKey + '-' + String(d).padStart(2, '0');
+      var on = !!(h.records && h.records[iso2]);
+      cal.appendChild(U.el('div', {
+        class: 'cal-cell' + (on ? ' on' : '') + (iso2 === today ? ' today' : '') + (iso2 > today ? ' future' : ''),
+        title: iso2 + (on ? ' 已打卡' : ' 未打卡')
+      }, [
+        U.el('span', { class: 'cal-num', text: String(d) })
+      ]));
+    }
+
+    card.appendChild(cal);
+    return card;
+  }
+
+  // 连续天数：今天没打就从昨天算，昨天也没有就 0
+  function streak(h, today) {
+    var rec = h.records || {};
+    var cur = rec[today] ? today : U.addDays(today, -1);
+    var count = 0;
+    while (rec[cur] && count < 999) {
+      count++;
+      cur = U.addDays(cur, -1);
+    }
+    return count;
+  }
+
+  return { mount: mount, unmount: unmount };
+})();
