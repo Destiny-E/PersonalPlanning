@@ -197,7 +197,14 @@ def main():
     except Exception:
         pass
 
-    server = ThreadingHTTPServer((HOST, PORT), Handler)
+    try:
+        server = ThreadingHTTPServer((HOST, PORT), Handler)
+    except OSError as exc:
+        # 常见场景：上次的窗口没关，或者另一个程序占了 8080
+        print("启动失败：%s:%d 端口被占用（%s）" % (HOST, PORT, exc))
+        print("可能已经开着一个服务窗口了，直接浏览器打开 http://%s:%d/ 看看；" % (HOST, PORT))
+        print("如果不是，就先把占着这个端口的程序关掉再运行。")
+        sys.exit(1)
     print("=" * 56)
     print(" 个人规划 Agent · 本地服务器")
     print(" 静态目录: %s" % DOC_ROOT)
