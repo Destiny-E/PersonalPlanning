@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<!-- 由 build.py 于 2026-11-05 15:45:41 生成：单文件版本，源码见 src/ -->
+<!-- 由 build.py 于 2026-11-05 15:52:56 生成：单文件版本，源码见 src/ -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
@@ -319,7 +319,7 @@ button, input, select, textarea {
   overflow-y: auto;
   /* 内容高度变化时（比如切到某一天、多了几条记录）滚动条不会挤动版面 */
   scrollbar-gutter: stable;
-  padding: 20px 24px 48px;
+  padding: 20px 24px 96px;
 }
 .page-inner { max-width: 1080px; margin: 0 auto; }
 
@@ -1008,6 +1008,183 @@ a.link-title:hover { text-decoration: underline; }
 
 /* 习惯今日行里的 emoji */
 .habit-emoji { font-size: 18px; line-height: 1; }
+
+/* ==========================================================================
+   AI 助手抽屉
+   ========================================================================== */
+.ai-fab {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border: 1px solid rgba(76, 175, 125, 0.5);
+  border-radius: 99px;
+  background: linear-gradient(180deg, rgba(76, 175, 125, 0.22), rgba(76, 175, 125, 0.12));
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.ai-fab:hover { transform: translateY(-2px); border-color: var(--accent); }
+.ai-fab .ai-dot {
+  width: 8px; height: 8px; border-radius: 99px;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px rgba(76, 175, 125, 0.15);
+}
+
+.ai-drawer {
+  position: fixed;
+  top: 0; right: 0; bottom: 0;
+  width: 392px;
+  max-width: 100vw;
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+  transform: translateX(102%);
+  transition: transform 0.24s cubic-bezier(0.22, 0.61, 0.36, 1);
+  box-shadow: -20px 0 40px rgba(0, 0, 0, 0.35);
+}
+.ai-drawer.show { transform: translateX(0); }
+
+.ai-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.ai-head-title { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.ai-head .ai-dot {
+  width: 8px; height: 8px; border-radius: 99px; background: var(--accent);
+  box-shadow: 0 0 0 4px rgba(76, 175, 125, 0.15);
+}
+
+.ai-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ai-msg { max-width: 100%; font-size: 13px; line-height: 1.6; }
+.ai-msg-user {
+  align-self: flex-end;
+  background: rgba(76, 175, 125, 0.16);
+  border: 1px solid rgba(76, 175, 125, 0.28);
+  border-radius: 12px 12px 4px 12px;
+  padding: 8px 12px;
+  max-width: 85%;
+}
+.ai-msg-ai {
+  align-self: flex-start;
+  background: rgba(216, 224, 220, 0.045);
+  border: 1px solid var(--line);
+  border-radius: 12px 12px 12px 4px;
+  padding: 10px 12px;
+  max-width: 95%;
+}
+.ai-msg-ai.ai-error {
+  border-color: rgba(217, 108, 108, 0.45);
+  background: rgba(217, 108, 108, 0.08);
+  color: #F0C9C9;
+}
+.ai-thinking { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.ai-spin {
+  width: 12px; height: 12px; border-radius: 99px;
+  border: 2px solid rgba(76, 175, 125, 0.25);
+  border-top-color: var(--accent);
+  animation: ai-spin 0.8s linear infinite;
+}
+@keyframes ai-spin { to { transform: rotate(360deg); } }
+
+.ai-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ai-chip { font-size: 12px; }
+
+.ai-composer {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--line);
+}
+.ai-input { flex: 1; min-height: 44px; max-height: 120px; resize: none; font-size: 13px; }
+.ai-send { height: 40px; flex: 0 0 68px; }
+
+/* 提案卡片 */
+.proposal {
+  margin-top: 10px;
+  border: 1px solid rgba(76, 175, 125, 0.35);
+  border-radius: var(--radius);
+  background: rgba(16, 24, 21, 0.5);
+  overflow: hidden;
+}
+.proposal-list { display: flex; flex-direction: column; }
+.proposal-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 12px;
+  border-bottom: 1px solid rgba(216, 224, 220, 0.06);
+  cursor: pointer;
+}
+.proposal-item:last-child { border-bottom: 0; }
+.proposal-item:hover { background: rgba(216, 224, 220, 0.03); }
+.proposal-check { margin-top: 3px; accent-color: #4CAF7D; }
+.proposal-ico { color: var(--accent); margin-top: 1px; display: flex; }
+.proposal-txt { flex: 1; min-width: 0; }
+.proposal-title { font-size: 13px; word-break: break-word; }
+.proposal-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 9px 12px;
+  border-top: 1px solid rgba(216, 224, 220, 0.08);
+  background: rgba(216, 224, 220, 0.02);
+}
+
+/* 教练结果 */
+.coach-overview { margin: 0 0 10px; font-size: 13px; line-height: 1.7; }
+.insight {
+  border-left: 2px solid rgba(76, 175, 125, 0.45);
+  padding: 2px 0 2px 10px;
+  margin: 10px 0;
+}
+.insight-title {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.insight-conf { color: var(--gold); font-size: 11px; font-weight: 400; white-space: nowrap; }
+.insight-tip { font-size: 12px; color: var(--accent); margin-top: 4px; }
+
+@media (max-width: 860px) {
+  .ai-fab { right: 16px; bottom: 84px; height: 42px; padding: 0 14px; }
+  .ai-drawer {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 82vh;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 16px 16px 0 0;
+    transform: translateY(102%);
+  }
+  .ai-drawer.show { transform: translateY(0); }
+}
 
 </style>
 </head>
@@ -2240,6 +2417,1076 @@ PP.router = (function () {
     register: register,
     currentId: currentId
   };
+})();
+
+</script>
+<script>
+/* ==== core/stats.js ==== */
+/* ==========================================================================
+   stats.js —— 把九个模块的数据压成一份"小抄"，给 AI 当上下文用
+   原则：只给数字和短文本，别把整份日记塞进去（又贵又没用，还容易跑题）
+   ========================================================================== */
+
+window.PP = window.PP || {};
+
+PP.stats = (function () {
+  var U = PP.utils;
+  var S = PP.store;
+
+  function inRange(date, from, to) {
+    return date && date >= from && date <= to;
+  }
+
+  // 近 n 天（含今天）的日期键
+  function lastDays(n) {
+    var out = [];
+    var today = U.todayISO();
+    for (var i = n - 1; i >= 0; i--) out.push(U.addDays(today, -i));
+    return out;
+  }
+
+  function sum(list, key) {
+    return list.reduce(function (a, x) { return a + (Number(x[key]) || 0); }, 0);
+  }
+
+  /* ---------------------------- 分模块统计 ---------------------------- */
+
+  function taskStats(s, days) {
+    var from = days[0], to = days[days.length - 1];
+    var list = s.tasks.filter(function (t) { return inRange(t.due, from, to); });
+    var done = list.filter(function (t) { return t.done; });
+    var today = U.todayISO();
+    var overdue = s.tasks.filter(function (t) { return !t.done && t.due && t.due < today; });
+    return {
+      range: list.length,
+      done: done.length,
+      rate: list.length ? Math.round(done.length / list.length * 100) : null,
+      overdue: overdue.length,
+      overdueTitles: overdue.slice(0, 5).map(function (t) { return t.title; })
+    };
+  }
+
+  function ledgerStats(s, days) {
+    var from = days[0], to = days[days.length - 1];
+    var list = s.ledger.filter(function (r) { return inRange(r.date, from, to); });
+    var expense = list.filter(function (r) { return r.type === 'expense'; });
+    var income = list.filter(function (r) { return r.type === 'income'; });
+    var byCat = {};
+    expense.forEach(function (r) {
+      byCat[r.category] = (byCat[r.category] || 0) + (Number(r.amount) || 0);
+    });
+    var top = Object.keys(byCat).sort(function (a, b) { return byCat[b] - byCat[a]; }).slice(0, 4)
+      .map(function (k) { return { cat: k, amount: Math.round(byCat[k]) }; });
+    return {
+      expense: Math.round(sum(expense, 'amount')),
+      income: Math.round(sum(income, 'amount')),
+      topCategories: top
+    };
+  }
+
+  function sportStats(s, days) {
+    var list = s.sports.filter(function (r) { return inRange(r.date, days[0], days[days.length - 1]); });
+    return {
+      times: list.length,
+      minutes: sum(list, 'minutes'),
+      detail: list.slice(-6).map(function (r) { return r.date.slice(5) + ' ' + r.sport + r.minutes + '分'; })
+    };
+  }
+
+  function moodStats(s, days) {
+    var list = s.moods.filter(function (m) { return inRange(m.date, days[0], days[days.length - 1]); });
+    if (!list.length) return { count: 0 };
+    var sleep = list.filter(function (m) { return m.sleep; });
+    var energy = list.filter(function (m) { return m.energy; });
+    var dist = {};
+    list.forEach(function (m) { dist[m.mood] = (dist[m.mood] || 0) + 1; });
+    // 睡不够 6 小时的那几天，第二天精力多少
+    var lowSleep = list.filter(function (m) { return Number(m.sleep) > 0 && Number(m.sleep) < 6; });
+    var goodSleep = list.filter(function (m) { return Number(m.sleep) >= 6; });
+    var avgE = function (arr) {
+      var v = arr.filter(function (m) { return m.energy; });
+      return v.length ? +(v.reduce(function (a, m) { return a + Number(m.energy); }, 0) / v.length).toFixed(1) : null;
+    };
+    return {
+      count: list.length,
+      avgSleep: sleep.length ? +(sum(sleep, 'sleep') / sleep.length).toFixed(1) : null,
+      avgEnergy: energy.length ? +(sum(energy, 'energy') / energy.length).toFixed(1) : null,
+      moodDist: dist,
+      lowSleepDays: lowSleep.length,
+      energyLowSleep: avgE(lowSleep),
+      energyGoodSleep: avgE(goodSleep)
+    };
+  }
+
+  function habitStats(s, days) {
+    return s.habits.map(function (h) {
+      var rec = h.records || {};
+      var hit = days.filter(function (d) { return rec[d]; }).length;
+      var cur = 0;
+      var today = U.todayISO();
+      var cursor = rec[today] ? today : U.addDays(today, -1);
+      while (rec[cursor] && cur < 400) { cur++; cursor = U.addDays(cursor, -1); }
+      return { name: h.name, hitDays: hit, streak: cur };
+    });
+  }
+
+  function bookStats(s) {
+    var reading = s.books.filter(function (b) { return b.status === 'reading'; });
+    var done = s.books.filter(function (b) { return b.status === 'done'; });
+    var rated = done.filter(function (b) { return b.rating; });
+    return {
+      reading: reading.map(function (b) { return { title: b.title, author: b.author }; }),
+      readingCount: reading.length,
+      doneCount: done.length,
+      recentDone: done.slice(-4).map(function (b) {
+        return { title: b.title, author: b.author, rating: b.rating || null, comment: b.comment || '' };
+      }),
+      avgRating: rated.length
+        ? +(rated.reduce(function (a, b) { return a + Number(b.rating); }, 0) / rated.length).toFixed(1)
+        : null,
+      goal: s.settings.bookGoal || 24
+    };
+  }
+
+  /* ---------------------------- 对外 ---------------------------- */
+
+  // days=7 或 30
+  function snapshot(range) {
+    var s = S.get();
+    var days = lastDays(range || 7);
+    return {
+      today: U.todayISO(),
+      weekday: U.weekdayCN(U.todayISO()),
+      range: range || 7,
+      tasks: taskStats(s, days),
+      ledger: ledgerStats(s, days),
+      sport: sportStats(s, days),
+      mood: moodStats(s, days),
+      habits: habitStats(s, days),
+      books: bookStats(s),
+      goals: s.goals.map(function (g) {
+        return { name: g.name, progress: g.progress, deadline: g.deadline };
+      })
+    };
+  }
+
+  // 一句话摘要，给"输入即安排"当背景（不用太大）
+  function miniContext() {
+    var s = S.get();
+    var today = U.todayISO();
+    var todayTasks = s.tasks.filter(function (t) { return t.due === today; });
+    return {
+      today: today,
+      weekday: U.weekdayCN(today),
+      todayTaskCount: todayTasks.length,
+      todayDoneCount: todayTasks.filter(function (t) { return t.done; }).length,
+      upcoming: s.tasks
+        .filter(function (t) { return !t.done && t.due && t.due >= today; })
+        .sort(function (a, b) { return a.due < b.due ? -1 : 1; })
+        .slice(0, 6)
+        .map(function (t) { return { title: t.title, due: t.due, priority: t.priority }; }),
+      goals: s.goals.slice(0, 4).map(function (g) { return { name: g.name, deadline: g.deadline, progress: g.progress }; }),
+      taskCategories: PP.state.TASK_CATEGORIES || []
+    };
+  }
+
+  return {
+    snapshot: snapshot,
+    miniContext: miniContext,
+    lastDays: lastDays
+  };
+})();
+
+</script>
+<script>
+/* ==== core/ai.js ==== */
+/* ==========================================================================
+   ai.js —— 大模型调用层（所有网络请求只在这里发）
+   1. 一个函数味儿的接口：PP.ai.chat(messages) / PP.ai.chatJSON(messages)
+   2. Key 默认只放内存（关掉页面就没了），勾"记住"才写进 localStorage
+   3. 两种通道：
+      - 直连：浏览器直接请求服务商（DeepSeek、通义支持，W0 实测通过）
+      - 代理：请求本地 serve.py 的 /api/chat，由它转发（智谱、豆包被 CORS 拦，必须走这个）
+   4. 报错都翻译成人话，避免页面上出现 "Failed to fetch"
+   ========================================================================== */
+
+window.PP = window.PP || {};
+
+PP.ai = (function () {
+  var S = PP.store;
+
+  // 服务商预设。direct = 浏览器能否直连（W0 实测结论见 docs/W0-验证报告.md）
+  var PRESETS = {
+    deepseek: {
+      name: 'DeepSeek', baseURL: 'https://api.deepseek.com/v1', model: 'deepseek-chat', direct: true,
+      hint: '便宜、中文好，推荐'
+    },
+    qwen: {
+      name: '通义千问', baseURL: 'https://dashscope.aliyuncs.com/compatible-mode/v1', model: 'qwen-plus', direct: true,
+      hint: '阿里云百炼，兼容 OpenAI 接口'
+    },
+    zhipu: {
+      name: '智谱 GLM', baseURL: 'https://open.bigmodel.cn/api/paas/v4', model: 'glm-4-flash', direct: false,
+      hint: '浏览器直连会被拦，必须开代理'
+    },
+    doubao: {
+      name: '豆包（火山方舟）', baseURL: 'https://ark.cn-beijing.volces.com/api/v3', model: '', direct: false,
+      hint: '模型 ID 要填控制台里的接入点 ID，且必须开代理'
+    }
+  };
+
+  var PROXY_PATH = '/api/chat';
+  var KEY_STORE = 'pp.v1.ai.key';   // 只有勾了"记住"才会写这里
+  var TIMEOUT = 45000;
+
+  // 内存里的 Key：页面关掉就没了，比 localStorage 安全
+  var memKey = '';
+
+  function config() {
+    return S.get().settings.ai;
+  }
+
+  function preset() {
+    return PRESETS[config().provider] || PRESETS.deepseek;
+  }
+
+  /* ------------------------------ Key ------------------------------ */
+
+  function getKey() {
+    if (memKey) return memKey;
+    try { return localStorage.getItem(KEY_STORE) || ''; } catch (e) { return ''; }
+  }
+
+  function setKey(key, remember) {
+    memKey = String(key || '').trim();
+    try {
+      if (remember && memKey) localStorage.setItem(KEY_STORE, memKey);
+      else localStorage.removeItem(KEY_STORE);
+    } catch (e) { /* 隐私模式下写不进去就算了 */ }
+  }
+
+  function clearKey() {
+    memKey = '';
+    try { localStorage.removeItem(KEY_STORE); } catch (e) {}
+  }
+
+  function hasKey() {
+    return !!getKey();
+  }
+
+  /* ---------------------------- 配置读写 ---------------------------- */
+
+  function saveConfig(patch) {
+    S.update(function (st) {
+      st.settings.ai = Object.assign({}, st.settings.ai, patch);
+    });
+  }
+
+  function useProxy() {
+    var c = config();
+    // 用户手动开了代理，或者这个服务商本来就不能直连
+    return !!c.useProxy || !preset().direct;
+  }
+
+  /* ------------------------------ 调用 ------------------------------ */
+
+  function endpoint() {
+    var c = config();
+    return String(c.baseURL || preset().baseURL).replace(/\/+$/, '');
+  }
+
+  function buildPayload(messages, opts) {
+    var c = config();
+    var p = {
+      model: c.model || preset().model,
+      messages: messages,
+      temperature: opts.temperature == null ? 0.3 : opts.temperature,
+      stream: false
+    };
+    if (opts.json) p.response_format = { type: 'json_object' };
+    if (opts.maxTokens) p.max_tokens = opts.maxTokens;
+    return p;
+  }
+
+  // 把 fetch 的各种失败翻译成用户能看懂的话
+  function normalizeError(e, viaProxy) {
+    // 已经是"人话"的错误（缺 Key、HTTP 状态码）就原样抛
+    if (e && (e.code === 'no_key' || String(e.code || '').indexOf('http_') === 0)) return e;
+    var msg = (e && e.message) || String(e);
+    if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) {
+      msg = viaProxy
+        ? '连不上本地代理。确认 python serve.py 正在运行，且地址是 127.0.0.1:8080'
+        : '浏览器直连被拦住了（服务商不允许跨域）。到「设置 → AI」打开代理，再用 run.bat 启动本地服务后重试';
+    } else if (/aborted|timeout/i.test(msg)) {
+      msg = '请求超时了（45 秒）。可能是网络慢，也可能是模型在生成很长的内容';
+    }
+    var err = new Error(msg);
+    err.code = 'network';
+    return err;
+  }
+
+  function httpError(status, bodyText) {
+    var detail = '';
+    try {
+      var j = JSON.parse(bodyText);
+      detail = (j.error && (j.error.message || j.error)) || j.message || '';
+    } catch (e) {
+      detail = String(bodyText || '').slice(0, 120);
+    }
+    var map = {
+      401: 'Key 不对或已失效（401）。到设置里重新填一次',
+      402: '账户余额不足（402），去服务商控制台充值',
+      403: '这个 Key 没有调用权限（403）',
+      404: '接口地址或模型名不对（404）。检查 baseURL 和模型名',
+      429: '请求太频繁（429），等几秒再试',
+      500: '服务商那边出错了（500），过一会儿再试',
+      503: '服务商繁忙（503），过一会儿再试'
+    };
+    var err = new Error((map[status] || ('请求失败（' + status + '）')) + (detail ? '：' + detail : ''));
+    err.code = 'http_' + status;
+    return err;
+  }
+
+  // 真正发请求。返回模型回复的文本
+  function chat(messages, opts) {
+    opts = opts || {};
+    var key = getKey();
+    if (!key) {
+      var e = new Error('还没有填 API Key，去「设置 → AI」填一个');
+      e.code = 'no_key';
+      return Promise.reject(e);
+    }
+
+    var payload = buildPayload(messages, opts);
+    var viaProxy = useProxy();
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, TIMEOUT);
+
+    var req;
+    if (viaProxy) {
+      req = fetch(PROXY_PATH, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          baseUrl: endpoint(), apiKey: key, payload: payload, timeoutMs: TIMEOUT
+        }),
+        signal: controller.signal
+      });
+    } else {
+      req = fetch(endpoint() + '/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + key
+        },
+        body: JSON.stringify(payload),
+        signal: controller.signal
+      });
+    }
+
+    return req.then(function (res) {
+      return res.text().then(function (text) {
+        if (!res.ok) throw httpError(res.status, text);
+        var data;
+        try { data = JSON.parse(text); } catch (e2) { throw new Error('服务商返回的不是 JSON：' + text.slice(0, 120)); }
+        var choice = data.choices && data.choices[0];
+        var content = choice && choice.message && choice.message.content;
+        if (!content) throw new Error('模型没有返回内容，换个说法再试一次');
+        return content;
+      });
+    }).catch(function (err) {
+      throw normalizeError(err, viaProxy);
+    }).then(function (v) {
+      clearTimeout(timer);
+      return v;
+    }, function (err) {
+      clearTimeout(timer);
+      throw err;
+    });
+  }
+
+  /* ---------------------------- JSON 解析 ---------------------------- */
+
+  // 模型有时会包一层 ```json，这里剥掉再找第一个完整的对象
+  function parseJSON(text) {
+    var s = String(text || '').trim();
+    s = s.replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
+
+    var start = s.indexOf('{');
+    var end = s.lastIndexOf('}');
+    if (start >= 0 && end > start) s = s.slice(start, end + 1);
+    return JSON.parse(s);
+  }
+
+  // 要求返回 JSON；解析失败自动补一句"只输出 JSON"重试一次
+  function chatJSON(messages, opts) {
+    var withRule = messages.concat([{
+      role: 'system',
+      content: '再提醒一次：只输出一个合法的 JSON 对象，不要 markdown 代码块，不要任何解释文字。'
+    }]);
+    return chat(messages, Object.assign({}, opts, { json: true })).then(function (text) {
+      try {
+        return parseJSON(text);
+      } catch (e) {
+        return chat(withRule, Object.assign({}, opts, { json: true, temperature: 0 })).then(function (t2) {
+          try {
+            return parseJSON(t2);
+          } catch (e2) {
+            var err = new Error('模型返回的内容不是合法 JSON，已经重试过一次了');
+            err.code = 'bad_json';
+            err.raw = String(t2).slice(0, 300);
+            throw err;
+          }
+        });
+      }
+    });
+  }
+
+  /* ---------------------------- 连接测试 ---------------------------- */
+
+  function test() {
+    var t0 = Date.now();
+    return chat([
+      { role: 'system', content: '你是一个测试助手，只回复两个字。' },
+      { role: 'user', content: '请回复：正常' }
+    ], { temperature: 0, maxTokens: 16 }).then(function (text) {
+      return { ok: true, ms: Date.now() - t0, text: String(text).trim().slice(0, 20) };
+    }).catch(function (err) {
+      return { ok: false, ms: Date.now() - t0, error: err.message, code: err.code };
+    });
+  }
+
+  return {
+    PRESETS: PRESETS,
+    config: config,
+    preset: preset,
+    getKey: getKey,
+    setKey: setKey,
+    clearKey: clearKey,
+    hasKey: hasKey,
+    saveConfig: saveConfig,
+    useProxy: useProxy,
+    chat: chat,
+    chatJSON: chatJSON,
+    parseJSON: parseJSON,
+    test: test,
+    endpoint: endpoint
+  };
+})();
+
+</script>
+<script>
+/* ==== core/agent.js ==== */
+/* ==========================================================================
+   agent.js —— 四个 AI 落点的"大脑"
+   固定套路：准备上下文 → 让模型吐 JSON → 校验/清洗 → 变成提案 → 用户确认 → 落地
+   这里只负责"想"和"写库"，界面在 ai/panel.js 和各模块里
+   ========================================================================== */
+
+window.PP = window.PP || {};
+
+PP.agent = (function () {
+  var U = PP.utils;
+  var S = PP.store;
+  var AI = PP.ai;
+  var ST = PP.stats;
+
+  var TASK_CATEGORIES = ['学习', '工作', '生活', '健康', '社交', '其他'];
+  var LEDGER_CATEGORIES = ['餐饮', '交通', '购物', '娱乐', '住房', '教育', '医疗', '通讯', '人情', '工资', '理财', '其他'];
+
+  function clamp(n, lo, hi, dflt) {
+    var v = Number(n);
+    if (!isFinite(v)) return dflt;
+    return Math.min(hi, Math.max(lo, v));
+  }
+
+  function txt(v, max) {
+    return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max);
+  }
+
+  function isoDate(v, fallback) {
+    var s = String(v || '').slice(0, 10);
+    return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : fallback;
+  }
+
+  function oneOf(v, list, dflt) {
+    return list.indexOf(v) >= 0 ? v : dflt;
+  }
+
+  /* ==========================================================================
+     一、输入即安排（A）
+     ========================================================================== */
+
+  var PLAN_SYSTEM =
+    '你是一个个人计划助手，负责把用户随口说的一句话，变成可以执行的任务。\n' +
+    '只输出 JSON，格式：{"tasks":[{"title":"任务标题","category":"学习|工作|生活|健康|社交|其他",' +
+    '"priority":1,"due":"YYYY-MM-DD","estimate":60}],"reply":"一句自然的回话"}\n' +
+    '规则：\n' +
+    '1. 一句话里有多件事就拆成多条任务；只有一件就只给一条。\n' +
+    '2. priority 只能是 1（重要且急）、2（一般）、3（不急）；用户说"重要/必须/急/ddl"给 1。\n' +
+    '3. due 是截止日期，用 YYYY-MM-DD。用户说"今天/明天/后天/下周三/月底"，都换算成具体日期。\n' +
+    '4. estimate 是预计分钟数，用户没说就按事情大小估一个（30/60/120 这种）。\n' +
+    '5. title 用动词开头、不超过 20 字，不要带日期和优先级（那些有单独字段）。\n' +
+    '6. 如果这句话根本不是任务（比如只是打招呼），tasks 给空数组，reply 正常回话。\n' +
+    '7. reply 不超过 40 字，用中文，不要重复任务清单。';
+
+  function plan(text) {
+    var ctx = ST.miniContext();
+    var user =
+      '今天是 ' + ctx.today + '（' + ctx.weekday + '）。\n' +
+      '今天已有 ' + ctx.todayTaskCount + ' 个任务，完成 ' + ctx.todayDoneCount + ' 个。\n' +
+      '最近要做的：' + JSON.stringify(ctx.upcoming) + '\n' +
+      '长期目标：' + JSON.stringify(ctx.goals) + '\n\n' +
+      '用户说：' + text;
+
+    return AI.chatJSON([
+      { role: 'system', content: PLAN_SYSTEM },
+      { role: 'user', content: user }
+    ], { temperature: 0.2 }).then(function (data) {
+      var today = U.todayISO();
+      var tasks = (data.tasks || []).slice(0, 8).map(function (t) {
+        return {
+          type: 'add_task',
+          title: txt(t.title, 40) || '未命名任务',
+          category: oneOf(t.category, TASK_CATEGORIES, '其他'),
+          priority: clamp(t.priority, 1, 3, 2),
+          due: isoDate(t.due, today),
+          estimate: clamp(t.estimate, 0, 1440, 30)
+        };
+      }).filter(function (t) { return t.title; });
+
+      return { reply: txt(data.reply, 80) || (tasks.length ? '整理好了，确认一下？' : '这句话里没听出要做的事。'), actions: tasks };
+    });
+  }
+
+  /* ==========================================================================
+     二、数据教练（B）
+     ========================================================================== */
+
+  var COACH_SYSTEM =
+    '你是一个克制的个人数据教练。用户记录了自己的任务、记账、运动、心情、习惯、读书。\n' +
+    '你要从数据里找出"看得见的规律"，而不是泛泛给建议。\n' +
+    '只输出 JSON：\n' +
+    '{"overview":"两三句话总结这段时间的状态",' +
+    '"insights":[{"title":"洞察标题","evidence":"具体数字证据","suggestion":"可执行建议","confidence":0.7}],' +
+    '"actions":[{"type":"add_task|add_habit|add_memo","...":"同对应类型字段"}]}\n' +
+    '规则：\n' +
+    '1. insights 给 2–3 条，必须引用输入里的真实数字（比如"睡眠<6h 的 3 天，精力均值 3.2"）。\n' +
+    '2. 没有数据支撑的话不要说；数据太少就直说"记录还少，先记一周"。\n' +
+    '3. confidence 是 0–1 的小数，代表你对这条洞察的把握。\n' +
+    '4. actions 最多 2 条，只在真的有用时给；没有就给空数组。\n' +
+    '5. 语气像一个了解你的朋友，不说教，不用"您"。';
+
+  function coach(range) {
+    var snap = ST.snapshot(range || 7);
+    return AI.chatJSON([
+      { role: 'system', content: COACH_SYSTEM },
+      { role: 'user', content: '这是近 ' + snap.range + ' 天的数据：\n' + JSON.stringify(snap) }
+    ], { temperature: 0.4 }).then(function (data) {
+      var insights = (data.insights || []).slice(0, 4).map(function (it) {
+        return {
+          title: txt(it.title, 60) || '洞察',
+          evidence: txt(it.evidence, 160),
+          suggestion: txt(it.suggestion, 120),
+          confidence: clamp(it.confidence, 0, 1, 0.5)
+        };
+      });
+      return {
+        overview: txt(data.overview, 220),
+        insights: insights,
+        actions: normalizeActions(data.actions)
+      };
+    });
+  }
+
+  /* ==========================================================================
+     三、读书推荐（C）
+     ========================================================================== */
+
+  var BOOK_SYSTEM =
+    '你是一个懂行的读书顾问。根据用户书架（在读、读完、评分、短评），推荐 3 本他可能喜欢的书。\n' +
+    '只输出 JSON：{"books":[{"title":"书名","author":"作者","reason":"为什么推荐给他（要引用他读过的书或评分）","tags":["标签1","标签2"]}]}\n' +
+    '规则：不要推荐他书架上已有的书；不要推荐同一本书的重复版本；reason 每条 40 字以内，说人话，不要营销腔。';
+
+  function books() {
+    var snap = ST.snapshot(7);
+    return AI.chatJSON([
+      { role: 'system', content: BOOK_SYSTEM },
+      { role: 'user', content: '我的书架：' + JSON.stringify(snap.books) + '\n我今年想读 ' + (snap.books.goal - snap.books.doneCount) + ' 本。' }
+    ], { temperature: 0.7 }).then(function (data) {
+      return (data.books || []).slice(0, 3).map(function (b) {
+        return {
+          type: 'add_book',
+          title: txt(b.title, 60),
+          author: txt(b.author, 40),
+          reason: txt(b.reason, 80),
+          tags: (b.tags || []).slice(0, 3).map(function (t) { return txt(t, 10); }),
+          status: 'want'
+        };
+      }).filter(function (b) { return b.title; });
+    });
+  }
+
+  /* ==========================================================================
+     四、旅行行程（D）
+     ========================================================================== */
+
+  var TRIP_SYSTEM =
+    '你是一个务实的旅行规划助手。根据目的地、日期、人数、预算、偏好，排一份能直接用的行程。\n' +
+    '只输出 JSON：\n' +
+    '{"days":[{"day":1,"date":"YYYY-MM-DD","items":[{"slot":"上午","text":"做什么"}]}],' +
+    '"packing":["要带的东西"],' +
+    '"budget":{"total":2400,"breakdown":{"交通":800,"住宿":900,"餐饮":500,"门票":200}},' +
+    '"notes":["需要注意的事"]}\n' +
+    '规则：\n' +
+    '1. 天数必须和日期区间一致，每天 3–4 个安排（上午/下午/晚上）。\n' +
+    '2. 行程要具体到地点和顺序，不要写"自由活动"这种废话；同一天别把城市两头排在一起。\n' +
+    '3. packing 给 6–10 条，结合目的地和季节。\n' +
+    '4. budget 的总分项加起来要接近 total，不能超出用户预算太多。\n' +
+    '5. notes 给 1–3 条真实有用的提醒（预约、闭馆日、交通）。';
+
+  function trip(t) {
+    var days = Math.max(1, Math.min(15, Math.round((U.parseDate(t.end) - U.parseDate(t.start)) / 86400000) + 1));
+    var user = JSON.stringify({
+      destination: t.destination,
+      start: t.start,
+      end: t.end,
+      days: days,
+      people: t.people,
+      budget: t.budget,
+      prefs: t.prefs || []
+    });
+    return AI.chatJSON([
+      { role: 'system', content: TRIP_SYSTEM },
+      { role: 'user', content: user }
+    ], { temperature: 0.6, maxTokens: 1600 }).then(function (data) {
+      var out = {
+        days: (data.days || []).slice(0, days).map(function (d, i) {
+          return {
+            day: i + 1,
+            date: isoDate(d.date, U.addDays(t.start, i)),
+            items: (d.items || []).slice(0, 6).map(function (it) {
+              return { slot: oneOf(it.slot, ['上午', '下午', '晚上'], '上午'), text: txt(it.text, 60) };
+            }).filter(function (it) { return it.text; })
+          };
+        }),
+        packing: (data.packing || []).slice(0, 12).map(function (p) { return txt(p, 20); }).filter(Boolean),
+        budget: {
+          total: clamp(data.budget && data.budget.total, 0, 1000000, t.budget || 0),
+          breakdown: {}
+        },
+        notes: (data.notes || []).slice(0, 3).map(function (n) { return txt(n, 80); })
+      };
+      var bd = (data.budget && data.budget.breakdown) || {};
+      Object.keys(bd).slice(0, 6).forEach(function (k) {
+        out.budget.breakdown[txt(k, 8)] = clamp(bd[k], 0, 1000000, 0);
+      });
+      return out;
+    });
+  }
+
+  /* ==========================================================================
+     五、提案清洗 + 落地
+     ========================================================================== */
+
+  function normalizeActions(list) {
+    return (list || []).slice(0, 6).map(function (a) {
+      if (!a || !a.type) return null;
+      var today = U.todayISO();
+      switch (a.type) {
+        case 'add_task':
+          return {
+            type: 'add_task',
+            title: txt(a.title, 40),
+            category: oneOf(a.category, TASK_CATEGORIES, '其他'),
+            priority: clamp(a.priority, 1, 3, 2),
+            due: isoDate(a.due, today),
+            estimate: clamp(a.estimate, 0, 1440, 30)
+          };
+        case 'add_habit':
+          return {
+            type: 'add_habit',
+            name: txt(a.name, 30),
+            emoji: txt(a.emoji, 4) || '✅'
+          };
+        case 'add_memo':
+          return {
+            type: 'add_memo',
+            tab: oneOf(a.tab, ['study', 'life'], 'life'),
+            content: txt(a.content || a.text, 500),
+            tags: (a.tags || []).slice(0, 5).map(function (t) { return txt(t, 10); })
+          };
+        case 'add_idea':
+          return {
+            type: 'add_idea',
+            text: txt(a.text || a.content, 200),
+            tags: (a.tags || []).slice(0, 5).map(function (t) { return txt(t, 10); })
+          };
+        default:
+          return null;   // 未知类型直接丢弃（设计文档 §4.4）
+      }
+    }).filter(function (a) {
+      if (!a) return false;
+      if (a.type === 'add_task') return !!a.title;
+      if (a.type === 'add_habit') return !!a.name;
+      if (a.type === 'add_memo') return !!a.content;
+      if (a.type === 'add_idea') return !!a.text;
+      return false;
+    });
+  }
+
+  // 提案卡片上显示的那句话
+  function describe(a) {
+    switch (a.type) {
+      case 'add_task':
+        return {
+          icon: 'plan',
+          title: a.title,
+          meta: a.category + ' · ' + ['', '高', '中', '低'][a.priority] + '优先级 · ' +
+            (a.due === U.todayISO() ? '今天' : U.fmtShort(a.due)) + ' · ' + a.estimate + ' 分钟'
+        };
+      case 'add_habit':
+        return { icon: 'habit', title: a.name, meta: '新习惯 · 每天' };
+      case 'add_memo':
+        return { icon: 'memo', title: a.content, meta: (a.tab === 'study' ? '学习' : '生活') + '备忘' + (a.tags.length ? ' · #' + a.tags.join(' #') : '') };
+      case 'add_idea':
+        return { icon: 'idea', title: a.text, meta: '收进闪念' + (a.tags.length ? ' · #' + a.tags.join(' #') : '') };
+      case 'add_book':
+        return { icon: 'books', title: a.title + (a.author ? ' · ' + a.author : ''), meta: a.reason || '加入想读' };
+      default:
+        return { icon: 'plus', title: '未知操作', meta: '' };
+    }
+  }
+
+  // 真正写库。返回写了几条
+  function apply(actions) {
+    var n = 0;
+    S.update(function (st) {
+      actions.forEach(function (a) {
+        switch (a.type) {
+          case 'add_task':
+            st.tasks.push({
+              id: U.uid('t'), title: a.title, category: a.category, priority: a.priority,
+              due: a.due, estimate: a.estimate, done: false,
+              createdAt: U.nowISO(), isDemo: false, fromAI: true
+            });
+            n++;
+            break;
+          case 'add_habit':
+            st.habits.push({
+              id: U.uid('h'), name: a.name, emoji: a.emoji, freq: 'daily',
+              records: {}, createdAt: U.nowISO(), isDemo: false, fromAI: true
+            });
+            n++;
+            break;
+          case 'add_memo':
+            st.memos.push({
+              id: U.uid('m'), tab: a.tab, content: a.content, tags: a.tags,
+              createdAt: U.nowISO(), isDemo: false, fromAI: true
+            });
+            n++;
+            break;
+          case 'add_idea':
+            st.ideas.push({
+              id: U.uid('i'), kind: 'flash', text: a.text, tags: a.tags,
+              createdAt: U.nowISO(), isDemo: false, fromAI: true
+            });
+            n++;
+            break;
+          case 'add_book':
+            if (!st.books.some(function (b) { return b.title === a.title; })) {
+              st.books.push({
+                id: U.uid('b'), title: a.title, author: a.author, status: 'want',
+                rating: null, comment: a.reason || '', tags: a.tags || [],
+                startedAt: null, finishedAt: null,
+                createdAt: U.nowISO(), isDemo: false, fromAI: true
+              });
+              n++;
+            }
+            break;
+        }
+      });
+      st.aiHistory = st.aiHistory || [];
+      st.aiHistory.push({ at: U.nowISO(), count: n, types: actions.map(function (a) { return a.type; }) });
+      if (st.aiHistory.length > 50) st.aiHistory = st.aiHistory.slice(-50);
+    });
+    return n;
+  }
+
+  return {
+    plan: plan,
+    coach: coach,
+    books: books,
+    trip: trip,
+    apply: apply,
+    describe: describe,
+    normalizeActions: normalizeActions,
+    TASK_CATEGORIES: TASK_CATEGORIES,
+    LEDGER_CATEGORIES: LEDGER_CATEGORIES
+  };
+})();
+
+</script>
+
+<script>
+/* ==== ai/panel.js ==== */
+/* ==========================================================================
+   panel.js —— 右下角那个"AI"小助手
+   用得最多的两个入口（A 输入即安排、B 数据教练）都收在这里：
+   - 输入一句话 → 模型拆成任务 → 提案卡片 → 勾选 → 写进今日/本周
+   - 点"本周复盘" → 生成洞察 → 顺带给出可采纳的行动
+   ========================================================================== */
+
+window.PP = window.PP || {};
+
+PP.panel = (function () {
+  var U = PP.utils;
+  var UI = PP.ui;
+  var S = PP.store;
+  var AI = PP.ai;
+  var AG = PP.agent;
+
+  var root = null;      // 整个抽屉
+  var bodyEl = null;    // 消息区
+  var inputEl = null;   // 输入框
+  var busy = false;
+
+  function ensure() {
+    if (root) return;
+
+    root = U.el('div', { class: 'ai-drawer', 'aria-hidden': 'true' });
+
+    var head = U.el('div', { class: 'ai-head' }, [
+      U.el('div', { class: 'ai-head-title' }, [
+        U.el('span', { class: 'ai-dot' }),
+        U.el('strong', { text: 'AI 助手' })
+      ]),
+      U.el('button', {
+        class: 'btn btn-icon', 'aria-label': '关闭', html: U.icon('plus', 14),
+        style: 'transform:rotate(45deg)',
+        onclick: close
+      })
+    ]);
+
+    bodyEl = U.el('div', { class: 'ai-body' });
+
+    inputEl = U.el('textarea', {
+      class: 'textarea ai-input', rows: '2',
+      placeholder: '说一句，比如：下周三前交 AI 大作业，很重要，大概要 6 小时',
+      onkeydown: function (e) {
+        if ((e.key === 'Enter') && !e.shiftKey) { e.preventDefault(); send(); }
+      }
+    });
+
+    var composer = U.el('div', { class: 'ai-composer' }, [
+      inputEl,
+      U.el('button', { class: 'btn btn-primary ai-send', text: '发送', onclick: send })
+    ]);
+
+    root.appendChild(head);
+    root.appendChild(bodyEl);
+    root.appendChild(composer);
+    document.body.appendChild(root);
+
+    welcome();
+  }
+
+  /* ---------------------------- 消息渲染 ---------------------------- */
+
+  function scrollDown() {
+    bodyEl.scrollTop = bodyEl.scrollHeight;
+  }
+
+  function bubble(cls, children) {
+    var b = U.el('div', { class: 'ai-msg ' + cls }, children);
+    bodyEl.appendChild(b);
+    scrollDown();
+    return b;
+  }
+
+  function welcome() {
+    U.clear(bodyEl);
+    bubble('ai-msg-ai', [
+      U.el('div', { text: '你好，我可以把你说的一句话变成任务，也能帮你复盘这周的数据。' })
+    ]);
+    var chips = U.el('div', { class: 'ai-chips' }, [
+      chip('下周三前交 AI 大作业，很重要，大概 6 小时', '试试：拆一个任务'),
+      chip('__coach7', '本周复盘'),
+      chip('__coach30', '近 30 天看看')
+    ]);
+    bubble('ai-msg-ai', [U.el('div', { class: 'hint', text: '或者点一个：' }), chips]);
+  }
+
+  function chip(text, label) {
+    return U.el('button', {
+      class: 'chip-btn ai-chip', text: label,
+      onclick: function () {
+        if (text === '__coach7') return coach(7);
+        if (text === '__coach30') return coach(30);
+        inputEl.value = text;
+        inputEl.focus();
+      }
+    });
+  }
+
+  function thinking(text) {
+    var b = bubble('ai-msg-ai ai-thinking', [U.el('span', { class: 'ai-spin' }), U.el('span', { text: text || '想一下…' })]);
+    return b;
+  }
+
+  function errorMsg(err) {
+    bubble('ai-msg-ai ai-error', [
+      U.el('div', { text: err.message || String(err) }),
+      err.code === 'no_key' ? U.el('button', {
+        class: 'btn btn-sm', text: '去设置里填 Key', style: 'margin-top:8px',
+        onclick: function () { close(); PP.router.go('settings'); }
+      }) : null
+    ].filter(Boolean));
+  }
+
+  /* ---------------------------- 发送 ---------------------------- */
+
+  function setBusy(v) {
+    busy = v;
+    if (root) root.classList.toggle('is-busy', v);
+  }
+
+  function send() {
+    if (busy) return;
+    var text = U.limit(inputEl.value, 300).trim();
+    if (!text) { inputEl.focus(); return; }
+    inputEl.value = '';
+    bubble('ai-msg-user', [U.el('div', { text: text })]);
+
+    var t = thinking('正在拆成任务…');
+    setBusy(true);
+    AG.plan(text).then(function (res) {
+      t.remove();
+      setBusy(false);
+      if (!res.actions.length) {
+        bubble('ai-msg-ai', [U.el('div', { text: res.reply })]);
+        return;
+      }
+      bubble('ai-msg-ai', [
+        U.el('div', { text: res.reply }),
+        proposalCard(res.actions, '加入计划')
+      ]);
+    }).catch(function (err) {
+      t.remove();
+      setBusy(false);
+      errorMsg(err);
+    });
+  }
+
+  /* ---------------------------- 提案卡片 ---------------------------- */
+
+  function proposalCard(actions, okText, onDone) {
+    var picked = actions.map(function () { return true; });
+
+    var list = U.el('div', { class: 'proposal-list' });
+    actions.forEach(function (a, i) {
+      var d = AG.describe(a);
+      var box = U.el('input', {
+        type: 'checkbox', checked: 'checked', class: 'proposal-check',
+        onchange: function () { picked[i] = box.checked; refresh(); }
+      });
+      list.appendChild(U.el('label', { class: 'proposal-item' }, [
+        box,
+        U.el('span', { class: 'proposal-ico', html: U.icon(d.icon, 15) }),
+        U.el('span', { class: 'proposal-txt' }, [
+          U.el('div', { class: 'proposal-title', text: d.title }),
+          U.el('div', { class: 'hint', text: d.meta })
+        ])
+      ]));
+    });
+
+    var btn = U.el('button', { class: 'btn btn-primary btn-sm', text: okText });
+    var foot = U.el('div', { class: 'proposal-foot' }, [
+      U.el('button', { class: 'btn btn-ghost btn-sm', text: '都不要', onclick: function () { card.remove(); } }),
+      btn
+    ]);
+
+    var card = U.el('div', { class: 'proposal' }, [list, foot]);
+
+    function refresh() {
+      var n = picked.filter(Boolean).length;
+      btn.textContent = okText + '（' + n + '）';
+      btn.disabled = n === 0;
+    }
+
+    btn.addEventListener('click', function () {
+      var chosen = actions.filter(function (_, i) { return picked[i]; });
+      var n = AG.apply(chosen);
+      card.remove();
+      bubble('ai-msg-ai', [U.el('div', { text: '好，' + n + ' 条已经加进去了。' })]);
+      if (onDone) onDone(n);
+    });
+
+    refresh();
+    return card;
+  }
+
+  /* ---------------------------- 教练 ---------------------------- */
+
+  function coach(range) {
+    if (busy) return;
+    bubble('ai-msg-user', [U.el('div', { text: range === 30 ? '帮我看看近 30 天' : '帮我复盘这周' })]);
+    var t = thinking('正在翻你的记录…');
+    setBusy(true);
+
+    AG.coach(range).then(function (res) {
+      t.remove();
+      setBusy(false);
+
+      var wrap = U.el('div', { class: 'coach' });
+      if (res.overview) wrap.appendChild(U.el('p', { class: 'coach-overview', text: res.overview }));
+
+      res.insights.forEach(function (it) {
+        wrap.appendChild(U.el('div', { class: 'insight' }, [
+          U.el('div', { class: 'insight-title' }, [
+            U.el('span', { text: it.title }),
+            U.el('span', { class: 'insight-conf', text: Math.round(it.confidence * 100) + '%' })
+          ]),
+          it.evidence ? U.el('div', { class: 'hint', text: '依据：' + it.evidence }) : null,
+          it.suggestion ? U.el('div', { class: 'insight-tip', text: '→ ' + it.suggestion }) : null
+        ].filter(Boolean)));
+      });
+
+      if (res.actions && res.actions.length) {
+        wrap.appendChild(U.el('div', { class: 'hint', style: 'margin-top:10px', text: '顺手可以：' }));
+        wrap.appendChild(proposalCard(res.actions, '采纳'));
+      }
+      bubble('ai-msg-ai', [wrap]);
+    }).catch(function (err) {
+      t.remove();
+      setBusy(false);
+      errorMsg(err);
+    });
+  }
+
+  /* ---------------------------- 开关 ---------------------------- */
+
+  function open() {
+    ensure();
+    document.body.classList.add('ai-open');
+    root.classList.add('show');
+    root.setAttribute('aria-hidden', 'false');
+    setTimeout(function () { inputEl.focus(); }, 220);
+  }
+
+  function close() {
+    if (!root) return;
+    document.body.classList.remove('ai-open');
+    root.classList.remove('show');
+    root.setAttribute('aria-hidden', 'true');
+  }
+
+  function toggle() {
+    if (!root || !root.classList.contains('show')) open();
+    else close();
+  }
+
+  return { open: open, close: close, toggle: toggle };
 })();
 
 </script>
@@ -3650,8 +4897,92 @@ PP.modules.books = (function () {
 
     root.appendChild(goalCard(doneThisYear.length, goal));
     root.appendChild(addCard());
+    root.appendChild(aiCard());
     root.appendChild(monthlyCard(s));
     root.appendChild(listCard(s));
+  }
+
+  /* ---------------------------- AI 推荐 ---------------------------- */
+
+  // 推荐结果放在模块里，重绘（比如加了一本）之后还留着
+  var recs = null;
+
+  function aiCard() {
+    var card = U.el('div', { class: 'card', style: 'margin-top:16px' });
+    var head = U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: 'AI 推荐' }),
+      U.el('span', { class: 'hint', text: '按你读过和打的分来挑，不会推书架里已有的' })
+    ]);
+    card.appendChild(head);
+
+    var body = U.el('div', { style: 'margin-top:12px' });
+    card.appendChild(body);
+
+    var btn = U.el('button', {
+      class: 'btn', text: recs ? '换一批' : '让 AI 推荐 3 本',
+      onclick: function () { run(); }
+    });
+
+    function run() {
+      if (!PP.ai.hasKey()) {
+        UI.toast('先去「设置 → AI」填一个 Key', 'gold');
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = '正在挑书…';
+      PP.agent.books().then(function (list) {
+        recs = list;
+        btn.disabled = false;
+        btn.textContent = '换一批';
+        paint();
+      }).catch(function (err) {
+        btn.disabled = false;
+        btn.textContent = '让 AI 推荐 3 本';
+        UI.toast(err.message, 'gold');
+      });
+    }
+
+    function paint() {
+      U.clear(body);
+      if (!recs) {
+        body.appendChild(U.el('div', { class: 'hint', text: '点下面的按钮，AI 会参考你在读/读完的书和评分，给 3 本候选。' }));
+        body.appendChild(btn);
+        return;
+      }
+      recs.forEach(function (b, i) {
+        var row = U.el('div', { class: 'rec-row' }, [
+          U.el('div', { class: 'rec-main' }, [
+            U.el('div', { class: 'rec-title', text: (i + 1) + '. ' + b.title + (b.author ? ' · ' + b.author : '') }),
+            U.el('div', { class: 'hint', text: b.reason }),
+            b.tags && b.tags.length ? U.el('div', { class: 'chips', style: 'margin-top:6px' },
+              b.tags.map(function (t) { return U.el('span', { class: 'chip', text: '#' + t }); })) : null
+          ].filter(Boolean)),
+          U.el('button', {
+            class: 'btn btn-sm', text: '加入想读',
+            onclick: function () {
+              PP.agent.apply([{ type: 'add_book', title: b.title, author: b.author, reason: b.reason, tags: b.tags, status: 'want' }]);
+              UI.toast('已加入想读', 'accent');
+            }
+          })
+        ]);
+        body.appendChild(row);
+      });
+      body.appendChild(U.el('div', { class: 'row-actions', style: 'margin-top:10px' }, [
+        btn,
+        U.el('button', {
+          class: 'btn btn-sm', text: '全部加入想读',
+          onclick: function () {
+            var n = PP.agent.apply(recs.map(function (b) {
+              return { type: 'add_book', title: b.title, author: b.author, reason: b.reason, tags: b.tags, status: 'want' };
+            }));
+            UI.toast('加了 ' + n + ' 本', 'accent');
+          }
+        })
+      ]));
+    }
+
+    paint();
+    return card;
   }
 
   /* ---------------------------- 年度进度 ---------------------------- */
@@ -4047,6 +5378,7 @@ PP.modules.travel = (function () {
     }
 
     card.appendChild(packingBlock(trip));
+    card.appendChild(aiBlock(trip, days));
     card.appendChild(itineraryBlock(trip, days));
     return card;
   }
@@ -4194,13 +5526,153 @@ PP.modules.travel = (function () {
       U.el('button', { class: 'btn btn-sm btn-primary', text: '加入行程', onclick: add })
     ]));
 
-    // W3 的 AI 入口先占位，避免答辩时"这里怎么是空的"
-    box.appendChild(U.el('div', { class: 'ai-slot' }, [
-      U.el('span', { text: '🤖' }),
-      U.el('span', { text: 'AI 生成行程：说一句「杭州三天，想逛博物馆和吃小吃」，它会排好草案让你勾选（W3 接入）' })
+    // AI 规划：生成草案 → 勾选 → 写进行程和打包清单
+    return box;
+  }
+
+  /* ---------------------------- AI 行程草案 ---------------------------- */
+
+  // 草案按 trip.id 暂存，重绘后还在
+  var drafts = {};
+
+  function aiBlock(trip, days) {
+    var wrap = U.el('div', { class: 'sub-block' });
+
+    wrap.appendChild(U.el('div', { class: 'sub-head' }, [
+      U.el('h3', { text: 'AI 规划' }),
+      U.el('span', { class: 'hint', text: '根据目的地、天数、预算和偏好排' })
     ]));
 
-    return box;
+    var body = U.el('div');
+    wrap.appendChild(body);
+
+    var btn = U.el('button', {
+      class: 'btn btn-sm', text: '让 AI 排一份草案',
+      onclick: function () { run(); }
+    });
+
+    function run() {
+      if (!PP.ai.hasKey()) {
+        UI.toast('先去「设置 → AI」填一个 Key', 'gold');
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = '正在排…';
+      PP.agent.trip({
+        destination: trip.destination, start: trip.startDate, end: trip.endDate,
+        people: trip.people, budget: trip.budget, prefs: trip.prefs || []
+      }).then(function (draft) {
+        drafts[trip.id] = draft;
+        btn.disabled = false;
+        btn.textContent = '重新排一份';
+        paint();
+      }).catch(function (err) {
+        btn.disabled = false;
+        btn.textContent = '让 AI 排一份草案';
+        UI.toast(err.message, 'gold');
+      });
+    }
+
+    function paint() {
+      U.clear(body);
+      var draft = drafts[trip.id];
+
+      if (!draft) {
+        body.appendChild(U.el('div', { class: 'hint', text: '会给出每天上午/下午/晚上的安排、打包清单和预算粗估，你可以逐条勾选。' }));
+        body.appendChild(btn);
+        return;
+      }
+
+      var picked = [];
+      draft.days.forEach(function (d) {
+        body.appendChild(U.el('div', { class: 'group-title' }, [
+          U.el('span', { text: 'Day ' + d.day }),
+          U.el('span', { class: 'hint', text: U.fmtDate(d.date) })
+        ]));
+        d.items.forEach(function (it) {
+          var idx = picked.length;
+          picked.push({ on: true, day: d.day, slot: it.slot, text: it.text });
+          body.appendChild(U.el('label', { class: 'proposal-item' }, [
+            U.el('input', {
+              type: 'checkbox', class: 'proposal-check', checked: 'checked',
+              onchange: function (e) { picked[idx].on = e.target.checked; refresh(); }
+            }),
+            U.el('span', { class: 'chip', text: it.slot }),
+            U.el('span', { class: 'proposal-txt', text: it.text })
+          ]));
+        });
+      });
+
+      if (draft.budget && (draft.budget.total || Object.keys(draft.budget.breakdown).length)) {
+        var parts = Object.keys(draft.budget.breakdown).map(function (k) {
+          return k + ' ¥' + draft.budget.breakdown[k];
+        });
+        body.appendChild(U.el('div', { class: 'hint', style: 'margin-top:10px' },
+          '预算粗估：¥' + draft.budget.total + (parts.length ? '（' + parts.join(' / ') + '）' : '')));
+      }
+
+      var packPicked = draft.packing.map(function (p) { return { on: true, text: p }; });
+      if (packPicked.length) {
+        body.appendChild(U.el('div', { class: 'sub-head', style: 'margin-top:12px' }, [
+          U.el('h3', { text: '建议带' })
+        ]));
+        var chips = U.el('div', { class: 'chip-row' });
+        packPicked.forEach(function (p, i) {
+          var b = U.el('button', {
+            class: 'chip-btn on', text: p.text, type: 'button',
+            onclick: function () {
+              p.on = !p.on;
+              b.classList.toggle('on', p.on);
+              refresh();
+            }
+          });
+          chips.appendChild(b);
+        });
+        body.appendChild(chips);
+      }
+
+      (draft.notes || []).forEach(function (n) {
+        body.appendChild(U.el('div', { class: 'hint', style: 'margin-top:6px', text: '⚠ ' + n }));
+      });
+
+      var ok = U.el('button', { class: 'btn btn-primary btn-sm', text: '加入行程' });
+      function refresh() {
+        var n = picked.filter(function (p) { return p.on; }).length;
+        ok.textContent = '加入行程（' + n + ' 条）';
+      }
+      refresh();
+
+      ok.addEventListener('click', function () {
+        var items = picked.filter(function (p) { return p.on; });
+        var packs = packPicked.filter(function (p) { return p.on; });
+        S.update(function (st) {
+          var t = findTrip(st, trip.id);
+          if (!t) return;
+          items.forEach(function (p) {
+            t.itinerary.push({ id: U.uid('i'), day: p.day, slot: p.slot, text: p.text, done: false, fromAI: true });
+          });
+          packs.forEach(function (p) {
+            t.packing.push({ id: U.uid('p'), text: p.text, done: false, fromAI: true });
+          });
+        });
+        delete drafts[trip.id];
+        UI.toast('行程已加入，' + items.length + ' 条安排 / ' + packs.length + ' 项行李', 'accent');
+      });
+
+      body.appendChild(U.el('div', { class: 'row-actions', style: 'margin-top:12px' }, [
+        btn,
+        ok,
+        U.el('button', { class: 'btn btn-sm btn-ghost', text: '不要了', onclick: function () { delete drafts[trip.id]; paint(); } })
+      ]));
+
+      body.appendChild(U.el('div', {
+        class: 'hint', style: 'margin-top:8px',
+        text: 'AI 生成，开放时间与票价请以官方为准'
+      }));
+    }
+
+    paint();
+    return wrap;
   }
 
   function findTrip(st, id) {
@@ -5065,9 +6537,157 @@ PP.modules.settings = (function () {
 
   function render() {
     U.clear(root);
+    root.appendChild(aiCard());
     root.appendChild(dataCard());
     root.appendChild(storageCard());
     root.appendChild(aboutCard());
+  }
+
+  /* ---------------------------- AI 设置 ---------------------------- */
+
+  function aiCard() {
+    var AI = PP.ai;
+    var cfg = AI.config();
+    var card = U.el('div', { class: 'card' });
+    card.appendChild(U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: 'AI 助手' }),
+      U.el('span', { class: 'hint', text: AI.hasKey() ? '已配置' : '还没填 Key' })
+    ]));
+
+    // 服务商
+    var provSel = U.el('select', { class: 'select', style: 'width:180px' }, Object.keys(AI.PRESETS).map(function (k) {
+      return U.el('option', { value: k, text: AI.PRESETS[k].name, selected: cfg.provider === k ? 'selected' : null });
+    }));
+    provSel.addEventListener('change', function () {
+      var p = AI.PRESETS[provSel.value];
+      AI.saveConfig({
+        provider: provSel.value,
+        baseURL: p.baseURL,
+        model: p.model,
+        useProxy: !p.direct   // 不能直连的默认开代理
+      });
+      render();
+      UI.toast('已切换到 ' + p.name, 'accent');
+    });
+
+    var keyInput = U.el('input', {
+      class: 'input grow', type: 'password', placeholder: 'sk-...',
+      value: AI.getKey(), autocomplete: 'off', spellcheck: 'false'
+    });
+    var remember = U.el('input', {
+      type: 'checkbox', class: 'proposal-check', checked: cfg.rememberKey ? 'checked' : null
+    });
+
+    keyInput.addEventListener('input', function () {
+      AI.setKey(keyInput.value, remember.checked);
+    });
+    remember.addEventListener('change', function () {
+      AI.saveConfig({ rememberKey: remember.checked });
+      AI.setKey(keyInput.value, remember.checked);
+      UI.toast(remember.checked ? 'Key 会存在本机，下次打开不用重填' : 'Key 只保留在内存，关掉页面就没了', 'accent');
+    });
+
+    card.appendChild(U.el('div', { class: 'row' }, [
+      U.el('div', { class: 'row-main' }, [
+        U.el('div', { text: '服务商 / 模型', style: 'font-size:13px' }),
+        U.el('div', { class: 'row-sub', text: AI.preset().hint })
+      ]),
+      provSel
+    ]));
+
+    card.appendChild(U.el('div', { class: 'row' }, [
+      U.el('div', { class: 'row-main' }, [
+        U.el('div', { text: 'API Key', style: 'font-size:13px' }),
+        U.el('div', { class: 'row-sub', text: 'Key 只在你自己的浏览器里，不会上传到别的服务器' })
+      ]),
+      U.el('div', { style: 'display:flex;align-items:center;gap:8px;flex:1;max-width:420px' }, [keyInput])
+    ]));
+
+    card.appendChild(U.el('div', { class: 'row' }, [
+      U.el('div', { class: 'row-main' }, [
+        U.el('div', { text: '记住 Key', style: 'font-size:13px' }),
+        U.el('div', { class: 'row-sub', text: '不勾选时 Key 只放内存；勾了会存在本机 localStorage（同一台电脑的其他人可能看到）' })
+      ]),
+      U.el('label', { style: 'display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)' }, [
+        remember, U.el('span', { text: '记住' })
+      ])
+    ]));
+
+    // 模型名（豆包必须手填接入点 ID）
+    var modelInput = U.el('input', { class: 'input', value: cfg.model || '', placeholder: '模型名，如 deepseek-chat' });
+    modelInput.addEventListener('change', function () {
+      AI.saveConfig({ model: modelInput.value.trim() });
+    });
+
+    // 代理开关
+    var proxy = U.el('input', {
+      type: 'checkbox', class: 'proposal-check', checked: AI.useProxy() ? 'checked' : null
+    });
+    proxy.addEventListener('change', function () {
+      AI.saveConfig({ useProxy: proxy.checked });
+      UI.toast(proxy.checked ? '改走本地代理（需要 run.bat 开着）' : '改回浏览器直连', 'accent');
+    });
+
+    card.appendChild(U.el('div', { class: 'row' }, [
+      U.el('div', { class: 'row-main' }, [
+        U.el('div', { text: '模型名', style: 'font-size:13px' }),
+        U.el('div', { class: 'row-sub', text: '一般不用改；豆包要填控制台里的接入点 ID（ep-xxxx）' })
+      ]),
+      U.el('div', { style: 'flex:1;max-width:420px' }, [modelInput])
+    ]));
+
+    card.appendChild(U.el('div', { class: 'row' }, [
+      U.el('div', { class: 'row-main' }, [
+        U.el('div', { text: '走本地代理', style: 'font-size:13px' }),
+        U.el('div', { class: 'row-sub', text: AI.preset().direct
+          ? '可选。浏览器直连被拦时打开它，需要先跑 run.bat'
+          : '这个服务商不支持浏览器直连，必须打开' })
+      ]),
+      U.el('label', { style: 'display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)' }, [
+        proxy, U.el('span', { text: '开启' })
+      ])
+    ]));
+
+    // 测试 + 清除
+    var result = U.el('span', { class: 'hint' });
+    var testBtn = U.el('button', {
+      class: 'btn', text: '测试连接',
+      onclick: function () {
+        AI.setKey(keyInput.value, remember.checked);
+        testBtn.disabled = true;
+        testBtn.textContent = '测试中…';
+        result.textContent = '';
+        AI.test().then(function (r) {
+          testBtn.disabled = false;
+          testBtn.textContent = '测试连接';
+          if (r.ok) {
+            result.style.color = 'var(--accent)';
+            result.textContent = '通了（' + r.ms + 'ms，回复：' + r.text + '）';
+            UI.toast('连接正常', 'accent');
+          } else {
+            result.style.color = 'var(--danger)';
+            result.textContent = r.error;
+          }
+        });
+      }
+    });
+
+    card.appendChild(U.el('div', { class: 'row' }, [
+      U.el('div', { class: 'row-main' }, [
+        U.el('div', { text: '连接测试', style: 'font-size:13px' }),
+        U.el('div', { class: 'row-sub', text: '发一句最短的话，确认 Key 和网络都通' })
+      ]),
+      U.el('div', { style: 'display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end' }, [
+        result, testBtn
+      ])
+    ]));
+
+    card.appendChild(U.el('p', {
+      class: 'hint', style: 'margin-top:12px',
+      text: 'Key 只保存在当前浏览器；换电脑或清缓存后需要重新填。导出备份的 JSON 里不包含 Key。'
+    }));
+
+    return card;
   }
 
   /* ---------------------------- 数据管理 ---------------------------- */
@@ -5449,6 +7069,19 @@ PP.app = (function () {
     window.scrollTo(0, 0);
   }
 
+  /* ---------------------------- AI 悬浮按钮 ---------------------------- */
+
+  function buildAiFab() {
+    var fab = U.el('button', {
+      class: 'ai-fab', title: 'AI 助手：说一句话就能安排，也能复盘数据',
+      onclick: function () { PP.panel.toggle(); }
+    }, [
+      U.el('span', { class: 'ai-dot' }),
+      U.el('span', { text: 'AI 助手' })
+    ]);
+    document.body.appendChild(fab);
+  }
+
   /* ---------------------------- 启动 ---------------------------- */
 
   function init() {
@@ -5464,6 +7097,8 @@ PP.app = (function () {
       defaultId: 'plan',
       onChange: onChange
     });
+
+    buildAiFab();
 
     // 离开页面前把未落盘的改动写掉（防抖窗口内的数据不会丢）
     window.addEventListener('pagehide', function () { S.flush(); });

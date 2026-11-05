@@ -633,3 +633,180 @@ a.link-title:hover { text-decoration: underline; }
 
 /* 习惯今日行里的 emoji */
 .habit-emoji { font-size: 18px; line-height: 1; }
+
+/* ==========================================================================
+   AI 助手抽屉
+   ========================================================================== */
+.ai-fab {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border: 1px solid rgba(76, 175, 125, 0.5);
+  border-radius: 99px;
+  background: linear-gradient(180deg, rgba(76, 175, 125, 0.22), rgba(76, 175, 125, 0.12));
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.ai-fab:hover { transform: translateY(-2px); border-color: var(--accent); }
+.ai-fab .ai-dot {
+  width: 8px; height: 8px; border-radius: 99px;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px rgba(76, 175, 125, 0.15);
+}
+
+.ai-drawer {
+  position: fixed;
+  top: 0; right: 0; bottom: 0;
+  width: 392px;
+  max-width: 100vw;
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+  transform: translateX(102%);
+  transition: transform 0.24s cubic-bezier(0.22, 0.61, 0.36, 1);
+  box-shadow: -20px 0 40px rgba(0, 0, 0, 0.35);
+}
+.ai-drawer.show { transform: translateX(0); }
+
+.ai-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.ai-head-title { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.ai-head .ai-dot {
+  width: 8px; height: 8px; border-radius: 99px; background: var(--accent);
+  box-shadow: 0 0 0 4px rgba(76, 175, 125, 0.15);
+}
+
+.ai-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ai-msg { max-width: 100%; font-size: 13px; line-height: 1.6; }
+.ai-msg-user {
+  align-self: flex-end;
+  background: rgba(76, 175, 125, 0.16);
+  border: 1px solid rgba(76, 175, 125, 0.28);
+  border-radius: 12px 12px 4px 12px;
+  padding: 8px 12px;
+  max-width: 85%;
+}
+.ai-msg-ai {
+  align-self: flex-start;
+  background: rgba(216, 224, 220, 0.045);
+  border: 1px solid var(--line);
+  border-radius: 12px 12px 12px 4px;
+  padding: 10px 12px;
+  max-width: 95%;
+}
+.ai-msg-ai.ai-error {
+  border-color: rgba(217, 108, 108, 0.45);
+  background: rgba(217, 108, 108, 0.08);
+  color: #F0C9C9;
+}
+.ai-thinking { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.ai-spin {
+  width: 12px; height: 12px; border-radius: 99px;
+  border: 2px solid rgba(76, 175, 125, 0.25);
+  border-top-color: var(--accent);
+  animation: ai-spin 0.8s linear infinite;
+}
+@keyframes ai-spin { to { transform: rotate(360deg); } }
+
+.ai-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ai-chip { font-size: 12px; }
+
+.ai-composer {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--line);
+}
+.ai-input { flex: 1; min-height: 44px; max-height: 120px; resize: none; font-size: 13px; }
+.ai-send { height: 40px; flex: 0 0 68px; }
+
+/* 提案卡片 */
+.proposal {
+  margin-top: 10px;
+  border: 1px solid rgba(76, 175, 125, 0.35);
+  border-radius: var(--radius);
+  background: rgba(16, 24, 21, 0.5);
+  overflow: hidden;
+}
+.proposal-list { display: flex; flex-direction: column; }
+.proposal-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 12px;
+  border-bottom: 1px solid rgba(216, 224, 220, 0.06);
+  cursor: pointer;
+}
+.proposal-item:last-child { border-bottom: 0; }
+.proposal-item:hover { background: rgba(216, 224, 220, 0.03); }
+.proposal-check { margin-top: 3px; accent-color: #4CAF7D; }
+.proposal-ico { color: var(--accent); margin-top: 1px; display: flex; }
+.proposal-txt { flex: 1; min-width: 0; }
+.proposal-title { font-size: 13px; word-break: break-word; }
+.proposal-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 9px 12px;
+  border-top: 1px solid rgba(216, 224, 220, 0.08);
+  background: rgba(216, 224, 220, 0.02);
+}
+
+/* 教练结果 */
+.coach-overview { margin: 0 0 10px; font-size: 13px; line-height: 1.7; }
+.insight {
+  border-left: 2px solid rgba(76, 175, 125, 0.45);
+  padding: 2px 0 2px 10px;
+  margin: 10px 0;
+}
+.insight-title {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.insight-conf { color: var(--gold); font-size: 11px; font-weight: 400; white-space: nowrap; }
+.insight-tip { font-size: 12px; color: var(--accent); margin-top: 4px; }
+
+@media (max-width: 860px) {
+  .ai-fab { right: 16px; bottom: 84px; height: 42px; padding: 0 14px; }
+  .ai-drawer {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 82vh;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 16px 16px 0 0;
+    transform: translateY(102%);
+  }
+  .ai-drawer.show { transform: translateY(0); }
+}

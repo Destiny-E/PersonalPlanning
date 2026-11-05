@@ -62,8 +62,92 @@ PP.modules.books = (function () {
 
     root.appendChild(goalCard(doneThisYear.length, goal));
     root.appendChild(addCard());
+    root.appendChild(aiCard());
     root.appendChild(monthlyCard(s));
     root.appendChild(listCard(s));
+  }
+
+  /* ---------------------------- AI 推荐 ---------------------------- */
+
+  // 推荐结果放在模块里，重绘（比如加了一本）之后还留着
+  var recs = null;
+
+  function aiCard() {
+    var card = U.el('div', { class: 'card', style: 'margin-top:16px' });
+    var head = U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: 'AI 推荐' }),
+      U.el('span', { class: 'hint', text: '按你读过和打的分来挑，不会推书架里已有的' })
+    ]);
+    card.appendChild(head);
+
+    var body = U.el('div', { style: 'margin-top:12px' });
+    card.appendChild(body);
+
+    var btn = U.el('button', {
+      class: 'btn', text: recs ? '换一批' : '让 AI 推荐 3 本',
+      onclick: function () { run(); }
+    });
+
+    function run() {
+      if (!PP.ai.hasKey()) {
+        UI.toast('先去「设置 → AI」填一个 Key', 'gold');
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = '正在挑书…';
+      PP.agent.books().then(function (list) {
+        recs = list;
+        btn.disabled = false;
+        btn.textContent = '换一批';
+        paint();
+      }).catch(function (err) {
+        btn.disabled = false;
+        btn.textContent = '让 AI 推荐 3 本';
+        UI.toast(err.message, 'gold');
+      });
+    }
+
+    function paint() {
+      U.clear(body);
+      if (!recs) {
+        body.appendChild(U.el('div', { class: 'hint', text: '点下面的按钮，AI 会参考你在读/读完的书和评分，给 3 本候选。' }));
+        body.appendChild(btn);
+        return;
+      }
+      recs.forEach(function (b, i) {
+        var row = U.el('div', { class: 'rec-row' }, [
+          U.el('div', { class: 'rec-main' }, [
+            U.el('div', { class: 'rec-title', text: (i + 1) + '. ' + b.title + (b.author ? ' · ' + b.author : '') }),
+            U.el('div', { class: 'hint', text: b.reason }),
+            b.tags && b.tags.length ? U.el('div', { class: 'chips', style: 'margin-top:6px' },
+              b.tags.map(function (t) { return U.el('span', { class: 'chip', text: '#' + t }); })) : null
+          ].filter(Boolean)),
+          U.el('button', {
+            class: 'btn btn-sm', text: '加入想读',
+            onclick: function () {
+              PP.agent.apply([{ type: 'add_book', title: b.title, author: b.author, reason: b.reason, tags: b.tags, status: 'want' }]);
+              UI.toast('已加入想读', 'accent');
+            }
+          })
+        ]);
+        body.appendChild(row);
+      });
+      body.appendChild(U.el('div', { class: 'row-actions', style: 'margin-top:10px' }, [
+        btn,
+        U.el('button', {
+          class: 'btn btn-sm', text: '全部加入想读',
+          onclick: function () {
+            var n = PP.agent.apply(recs.map(function (b) {
+              return { type: 'add_book', title: b.title, author: b.author, reason: b.reason, tags: b.tags, status: 'want' };
+            }));
+            UI.toast('加了 ' + n + ' 本', 'accent');
+          }
+        })
+      ]));
+    }
+
+    paint();
+    return card;
   }
 
   /* ---------------------------- 年度进度 ---------------------------- */

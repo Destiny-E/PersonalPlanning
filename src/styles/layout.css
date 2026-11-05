@@ -103,7 +103,7 @@
   overflow-y: auto;
   /* 内容高度变化时（比如切到某一天、多了几条记录）滚动条不会挤动版面 */
   scrollbar-gutter: stable;
-  padding: 20px 24px 48px;
+  padding: 20px 24px 96px;
 }
 .page-inner { max-width: 1080px; margin: 0 auto; }
 

@@ -194,6 +194,19 @@ PP.app = (function () {
     window.scrollTo(0, 0);
   }
 
+  /* ---------------------------- AI 悬浮按钮 ---------------------------- */
+
+  function buildAiFab() {
+    var fab = U.el('button', {
+      class: 'ai-fab', title: 'AI 助手：说一句话就能安排，也能复盘数据',
+      onclick: function () { PP.panel.toggle(); }
+    }, [
+      U.el('span', { class: 'ai-dot' }),
+      U.el('span', { text: 'AI 助手' })
+    ]);
+    document.body.appendChild(fab);
+  }
+
   /* ---------------------------- 启动 ---------------------------- */
 
   function init() {
@@ -209,6 +222,8 @@ PP.app = (function () {
       defaultId: 'plan',
       onChange: onChange
     });
+
+    buildAiFab();
 
     // 离开页面前把未落盘的改动写掉（防抖窗口内的数据不会丢）
     window.addEventListener('pagehide', function () { S.flush(); });

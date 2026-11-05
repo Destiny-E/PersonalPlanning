@@ -150,6 +150,7 @@ PP.modules.travel = (function () {
     }
 
     card.appendChild(packingBlock(trip));
+    card.appendChild(aiBlock(trip, days));
     card.appendChild(itineraryBlock(trip, days));
     return card;
   }
@@ -297,13 +298,153 @@ PP.modules.travel = (function () {
       U.el('button', { class: 'btn btn-sm btn-primary', text: '加入行程', onclick: add })
     ]));
 
-    // W3 的 AI 入口先占位，避免答辩时"这里怎么是空的"
-    box.appendChild(U.el('div', { class: 'ai-slot' }, [
-      U.el('span', { text: '🤖' }),
-      U.el('span', { text: 'AI 生成行程：说一句「杭州三天，想逛博物馆和吃小吃」，它会排好草案让你勾选（W3 接入）' })
+    // AI 规划：生成草案 → 勾选 → 写进行程和打包清单
+    return box;
+  }
+
+  /* ---------------------------- AI 行程草案 ---------------------------- */
+
+  // 草案按 trip.id 暂存，重绘后还在
+  var drafts = {};
+
+  function aiBlock(trip, days) {
+    var wrap = U.el('div', { class: 'sub-block' });
+
+    wrap.appendChild(U.el('div', { class: 'sub-head' }, [
+      U.el('h3', { text: 'AI 规划' }),
+      U.el('span', { class: 'hint', text: '根据目的地、天数、预算和偏好排' })
     ]));
 
-    return box;
+    var body = U.el('div');
+    wrap.appendChild(body);
+
+    var btn = U.el('button', {
+      class: 'btn btn-sm', text: '让 AI 排一份草案',
+      onclick: function () { run(); }
+    });
+
+    function run() {
+      if (!PP.ai.hasKey()) {
+        UI.toast('先去「设置 → AI」填一个 Key', 'gold');
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = '正在排…';
+      PP.agent.trip({
+        destination: trip.destination, start: trip.startDate, end: trip.endDate,
+        people: trip.people, budget: trip.budget, prefs: trip.prefs || []
+      }).then(function (draft) {
+        drafts[trip.id] = draft;
+        btn.disabled = false;
+        btn.textContent = '重新排一份';
+        paint();
+      }).catch(function (err) {
+        btn.disabled = false;
+        btn.textContent = '让 AI 排一份草案';
+        UI.toast(err.message, 'gold');
+      });
+    }
+
+    function paint() {
+      U.clear(body);
+      var draft = drafts[trip.id];
+
+      if (!draft) {
+        body.appendChild(U.el('div', { class: 'hint', text: '会给出每天上午/下午/晚上的安排、打包清单和预算粗估，你可以逐条勾选。' }));
+        body.appendChild(btn);
+        return;
+      }
+
+      var picked = [];
+      draft.days.forEach(function (d) {
+        body.appendChild(U.el('div', { class: 'group-title' }, [
+          U.el('span', { text: 'Day ' + d.day }),
+          U.el('span', { class: 'hint', text: U.fmtDate(d.date) })
+        ]));
+        d.items.forEach(function (it) {
+          var idx = picked.length;
+          picked.push({ on: true, day: d.day, slot: it.slot, text: it.text });
+          body.appendChild(U.el('label', { class: 'proposal-item' }, [
+            U.el('input', {
+              type: 'checkbox', class: 'proposal-check', checked: 'checked',
+              onchange: function (e) { picked[idx].on = e.target.checked; refresh(); }
+            }),
+            U.el('span', { class: 'chip', text: it.slot }),
+            U.el('span', { class: 'proposal-txt', text: it.text })
+          ]));
+        });
+      });
+
+      if (draft.budget && (draft.budget.total || Object.keys(draft.budget.breakdown).length)) {
+        var parts = Object.keys(draft.budget.breakdown).map(function (k) {
+          return k + ' ¥' + draft.budget.breakdown[k];
+        });
+        body.appendChild(U.el('div', { class: 'hint', style: 'margin-top:10px' },
+          '预算粗估：¥' + draft.budget.total + (parts.length ? '（' + parts.join(' / ') + '）' : '')));
+      }
+
+      var packPicked = draft.packing.map(function (p) { return { on: true, text: p }; });
+      if (packPicked.length) {
+        body.appendChild(U.el('div', { class: 'sub-head', style: 'margin-top:12px' }, [
+          U.el('h3', { text: '建议带' })
+        ]));
+        var chips = U.el('div', { class: 'chip-row' });
+        packPicked.forEach(function (p, i) {
+          var b = U.el('button', {
+            class: 'chip-btn on', text: p.text, type: 'button',
+            onclick: function () {
+              p.on = !p.on;
+              b.classList.toggle('on', p.on);
+              refresh();
+            }
+          });
+          chips.appendChild(b);
+        });
+        body.appendChild(chips);
+      }
+
+      (draft.notes || []).forEach(function (n) {
+        body.appendChild(U.el('div', { class: 'hint', style: 'margin-top:6px', text: '⚠ ' + n }));
+      });
+
+      var ok = U.el('button', { class: 'btn btn-primary btn-sm', text: '加入行程' });
+      function refresh() {
+        var n = picked.filter(function (p) { return p.on; }).length;
+        ok.textContent = '加入行程（' + n + ' 条）';
+      }
+      refresh();
+
+      ok.addEventListener('click', function () {
+        var items = picked.filter(function (p) { return p.on; });
+        var packs = packPicked.filter(function (p) { return p.on; });
+        S.update(function (st) {
+          var t = findTrip(st, trip.id);
+          if (!t) return;
+          items.forEach(function (p) {
+            t.itinerary.push({ id: U.uid('i'), day: p.day, slot: p.slot, text: p.text, done: false, fromAI: true });
+          });
+          packs.forEach(function (p) {
+            t.packing.push({ id: U.uid('p'), text: p.text, done: false, fromAI: true });
+          });
+        });
+        delete drafts[trip.id];
+        UI.toast('行程已加入，' + items.length + ' 条安排 / ' + packs.length + ' 项行李', 'accent');
+      });
+
+      body.appendChild(U.el('div', { class: 'row-actions', style: 'margin-top:12px' }, [
+        btn,
+        ok,
+        U.el('button', { class: 'btn btn-sm btn-ghost', text: '不要了', onclick: function () { delete drafts[trip.id]; paint(); } })
+      ]));
+
+      body.appendChild(U.el('div', {
+        class: 'hint', style: 'margin-top:8px',
+        text: 'AI 生成，开放时间与票价请以官方为准'
+      }));
+    }
+
+    paint();
+    return wrap;
   }
 
   function findTrip(st, id) {

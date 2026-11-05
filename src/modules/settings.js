@@ -23,9 +23,157 @@ PP.modules.settings = (function () {
 
   function render() {
     U.clear(root);
+    root.appendChild(aiCard());
     root.appendChild(dataCard());
     root.appendChild(storageCard());
     root.appendChild(aboutCard());
+  }
+
+  /* ---------------------------- AI 设置 ---------------------------- */
+
+  function aiCard() {
+    var AI = PP.ai;
+    var cfg = AI.config();
+    var card = U.el('div', { class: 'card' });
+    card.appendChild(U.el('div', { class: 'card-head' }, [
+      U.el('h2', { text: 'AI 助手' }),
+      U.el('span', { class: 'hint', text: AI.hasKey() ? '已配置' : '还没填 Key' })
+    ]));
+
+    // 服务商
+    var provSel = U.el('select', { class: 'select', style: 'width:180px' }, Object.keys(AI.PRESETS).map(function (k) {
+      return U.el('option', { value: k, text: AI.PRESETS[k].name, selected: cfg.provider === k ? 'selected' : null });
+    }));
+    provSel.addEventListener('change', function () {
+      var p = AI.PRESETS[provSel.value];
+      AI.saveConfig({
+        provider: provSel.value,
+        baseURL: p.baseURL,
+        model: p.model,
+        useProxy: !p.direct   // 不能直连的默认开代理
+      });
+      render();
+      UI.toast('已切换到 ' + p.name, 'accent');
+    });
+
+    var keyInput = U.el('input', {
+      class: 'input grow', type: 'password', placeholder: 'sk-...',
+      value: AI.getKey(), autocomplete: 'off', spellcheck: 'false'
+    });
+    var remember = U.el('input', {
+      type: 'checkbox', class: 'proposal-check', checked: cfg.rememberKey ? 'checked' : null
+    });
+
+    keyInput.addEventListener('input', function () {
+      AI.setKey(keyInput.value, remember.checked);
+    });
+    remember.addEventListener('change', function () {
+      AI.saveConfig({ rememberKey: remember.checked });
+      AI.setKey(keyInput.value, remember.checked);
+      UI.toast(remember.checked ? 'Key 会存在本机，下次打开不用重填' : 'Key 只保留在内存，关掉页面就没了', 'accent');
+    });
+
+    card.appendChild(U.el('div', { class: 'row' }, [
+      U.el('div', { class: 'row-main' }, [
+        U.el('div', { text: '服务商 / 模型', style: 'font-size:13px' }),
+        U.el('div', { class: 'row-sub', text: AI.preset().hint })
+      ]),
+      provSel
+    ]));
+
+    card.appendChild(U.el('div', { class: 'row' }, [
+      U.el('div', { class: 'row-main' }, [
+        U.el('div', { text: 'API Key', style: 'font-size:13px' }),
+        U.el('div', { class: 'row-sub', text: 'Key 只在你自己的浏览器里，不会上传到别的服务器' })
+      ]),
+      U.el('div', { style: 'display:flex;align-items:center;gap:8px;flex:1;max-width:420px' }, [keyInput])
+    ]));
+
+    card.appendChild(U.el('div', { class: 'row' }, [
+      U.el('div', { class: 'row-main' }, [
+        U.el('div', { text: '记住 Key', style: 'font-size:13px' }),
+        U.el('div', { class: 'row-sub', text: '不勾选时 Key 只放内存；勾了会存在本机 localStorage（同一台电脑的其他人可能看到）' })
+      ]),
+      U.el('label', { style: 'display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)' }, [
+        remember, U.el('span', { text: '记住' })
+      ])
+    ]));
+
+    // 模型名（豆包必须手填接入点 ID）
+    var modelInput = U.el('input', { class: 'input', value: cfg.model || '', placeholder: '模型名，如 deepseek-chat' });
+    modelInput.addEventListener('change', function () {
+      AI.saveConfig({ model: modelInput.value.trim() });
+    });
+
+    // 代理开关
+    var proxy = U.el('input', {
+      type: 'checkbox', class: 'proposal-check', checked: AI.useProxy() ? 'checked' : null
+    });
+    proxy.addEventListener('change', function () {
+      AI.saveConfig({ useProxy: proxy.checked });
+      UI.toast(proxy.checked ? '改走本地代理（需要 run.bat 开着）' : '改回浏览器直连', 'accent');
+    });
+
+    card.appendChild(U.el('div', { class: 'row' }, [
+      U.el('div', { class: 'row-main' }, [
+        U.el('div', { text: '模型名', style: 'font-size:13px' }),
+        U.el('div', { class: 'row-sub', text: '一般不用改；豆包要填控制台里的接入点 ID（ep-xxxx）' })
+      ]),
+      U.el('div', { style: 'flex:1;max-width:420px' }, [modelInput])
+    ]));
+
+    card.appendChild(U.el('div', { class: 'row' }, [
+      U.el('div', { class: 'row-main' }, [
+        U.el('div', { text: '走本地代理', style: 'font-size:13px' }),
+        U.el('div', { class: 'row-sub', text: AI.preset().direct
+          ? '可选。浏览器直连被拦时打开它，需要先跑 run.bat'
+          : '这个服务商不支持浏览器直连，必须打开' })
+      ]),
+      U.el('label', { style: 'display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)' }, [
+        proxy, U.el('span', { text: '开启' })
+      ])
+    ]));
+
+    // 测试 + 清除
+    var result = U.el('span', { class: 'hint' });
+    var testBtn = U.el('button', {
+      class: 'btn', text: '测试连接',
+      onclick: function () {
+        AI.setKey(keyInput.value, remember.checked);
+        testBtn.disabled = true;
+        testBtn.textContent = '测试中…';
+        result.textContent = '';
+        AI.test().then(function (r) {
+          testBtn.disabled = false;
+          testBtn.textContent = '测试连接';
+          if (r.ok) {
+            result.style.color = 'var(--accent)';
+            result.textContent = '通了（' + r.ms + 'ms，回复：' + r.text + '）';
+            UI.toast('连接正常', 'accent');
+          } else {
+            result.style.color = 'var(--danger)';
+            result.textContent = r.error;
+          }
+        });
+      }
+    });
+
+    card.appendChild(U.el('div', { class: 'row' }, [
+      U.el('div', { class: 'row-main' }, [
+        U.el('div', { text: '连接测试', style: 'font-size:13px' }),
+        U.el('div', { class: 'row-sub', text: '发一句最短的话，确认 Key 和网络都通' })
+      ]),
+      U.el('div', { style: 'display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end' }, [
+        result, testBtn
+      ])
+    ]));
+
+    card.appendChild(U.el('p', {
+      class: 'hint', style: 'margin-top:12px',
+      text: 'Key 只保存在当前浏览器；换电脑或清缓存后需要重新填。导出备份的 JSON 里不包含 Key。'
+    }));
+
+    return card;
   }
 
   /* ---------------------------- 数据管理 ---------------------------- */
