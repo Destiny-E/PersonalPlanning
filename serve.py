@@ -40,8 +40,25 @@ def _prefer_ipv4(host, port, family=0, type=0, proto=0, flags=0):
 socket.getaddrinfo = _prefer_ipv4
 
 # ---------- 基本配置 ----------
-PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8080
-HOST = "127.0.0.1"          # 只监听本机，局域网/外网都连不上
+ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
+LAN = "--lan" in sys.argv          # python serve.py --lan：允许手机通过局域网访问
+
+PORT = int(ARGS[0]) if ARGS else 8080
+
+# 默认只监听本机（最安全）；加 --lan 才监听所有网卡，手机才能连进来。
+HOST = "0.0.0.0" if LAN else "127.0.0.1"
+
+
+def lan_ip():
+    """猜一个本机在局域网里的地址：连一下 8.8.8.8（不会真的发包），看系统选了哪张网卡。"""
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(("8.8.8.8", 80))
+        return s.getsockname()[0]
+    except OSError:
+        return "127.0.0.1"
+    finally:
+        s.close()
 
 # 允许代理转发的大模型域名白名单。
 # 为什么要有白名单：代理对任何"本机网页"开放，如果没有白名单，
@@ -191,9 +208,10 @@ class Handler(SimpleHTTPRequestHandler):
 
 def main():
     # Windows 控制台默认是 GBK，中文启动信息会变乱码，这里切到 UTF-8
+    # line_buffering：输出被重定向到文件/管道时也能立刻看到启动地址
     try:
-        sys.stdout.reconfigure(encoding="utf-8")
-        sys.stderr.reconfigure(encoding="utf-8")
+        sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
+        sys.stderr.reconfigure(encoding="utf-8", line_buffering=True)
     except Exception:
         pass
 
@@ -201,15 +219,21 @@ def main():
         server = ThreadingHTTPServer((HOST, PORT), Handler)
     except OSError as exc:
         # 常见场景：上次的窗口没关，或者另一个程序占了 8080
-        print("启动失败：%s:%d 端口被占用（%s）" % (HOST, PORT, exc))
+        print("启动失败：%s:%d 端口被占用（%s）" % ("127.0.0.1", PORT, exc))
         print("可能已经开着一个服务窗口了，直接浏览器打开 http://%s:%d/ 看看；" % (HOST, PORT))
         print("如果不是，就先把占着这个端口的程序关掉再运行。")
         sys.exit(1)
     print("=" * 56)
     print(" 个人规划 Agent · 本地服务器")
     print(" 静态目录: %s" % DOC_ROOT)
-    print(" 打开:     http://%s:%d/" % (HOST, PORT))
-    print(" 代理:     POST http://%s:%d/api/chat" % (HOST, PORT))
+    if LAN:
+        ip = lan_ip()
+        print(" 本机打开: http://127.0.0.1:%d/" % PORT)
+        print(" 手机打开: http://%s:%d/   （同一个 WiFi 才有效）" % (ip, PORT))
+        print(" 提示:     第一次运行 Windows 会弹防火墙窗口，要点「允许访问」。")
+    else:
+        print(" 打开:     http://%s:%d/" % (HOST, PORT))
+    print(" 代理:     POST http://%s:%d/api/chat" % ("127.0.0.1", PORT))
     print(" 停止:     Ctrl + C")
     print("=" * 56)
     try:
