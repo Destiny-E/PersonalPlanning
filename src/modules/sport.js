@@ -12,11 +12,14 @@ PP.modules.sport = (function () {
   var S = PP.store;
   var UI = PP.ui;
 
-  // 设计文档 §5.3 的 6 种运动
+  // 常见运动；选"自定义"可以自己填名字
   var SPORTS = [
-    ['跑步', '🏃'], ['帕梅拉', '🤸'], ['体态', '🧘'],
-    ['篮球', '🏀'], ['羽毛球', '🏸'], ['散步', '🚶']
+    ['跑步', '🏃'], ['快走', '🚶'], ['骑行', '🚴'], ['游泳', '🏊'],
+    ['跳绳', '🤸'], ['篮球', '🏀'], ['足球', '⚽'], ['羽毛球', '🏸'],
+    ['乒乓球', '🏓'], ['力量训练', '💪'], ['帕梅拉', '🤸'], ['瑜伽', '🧘'],
+    ['爬山', '⛰️'], ['其他', '🏅']
   ];
+  var CUSTOM = '__custom__';
 
   function emojiOf(name) {
     var hit = SPORTS.filter(function (x) { return x[0] === name; })[0];
@@ -99,10 +102,22 @@ PP.modules.sport = (function () {
     card.appendChild(grid);
 
     // 记录表单
-    var sportSel = U.el('select', { class: 'select', style: 'width:120px' });
+    var sportSel = U.el('select', { class: 'select', style: 'width:130px' });
     SPORTS.forEach(function (sp) {
       sportSel.appendChild(U.el('option', { value: sp[0], text: sp[1] + ' ' + sp[0] }));
     });
+    sportSel.appendChild(U.el('option', { value: CUSTOM, text: '＋ 自定义' }));
+
+    // 选"自定义"时才出现的输入框
+    var customInput = U.el('input', {
+      class: 'input', placeholder: '运动名称，如 划船机', maxlength: '12',
+      style: 'display:none;width:140px'
+    });
+    sportSel.addEventListener('change', function () {
+      customInput.style.display = sportSel.value === CUSTOM ? '' : 'none';
+      if (sportSel.value === CUSTOM) customInput.focus();
+    });
+
     var dateInput = U.el('input', { class: 'input', type: 'date', value: U.todayISO(), style: 'width:150px' });
     var minInput = U.el('input', {
       class: 'input', type: 'number', min: '1', step: '5', value: '30',
@@ -112,18 +127,28 @@ PP.modules.sport = (function () {
     function submit() {
       var minutes = Number(minInput.value);
       if (!minutes || minutes <= 0) { minInput.focus(); return; }
+
+      var name = sportSel.value;
+      if (name === CUSTOM) {
+        name = U.limit(customInput.value, 12).trim();
+        if (!name) { customInput.focus(); return; }
+      }
+
       S.update(function (st) {
         st.sports.unshift({
-          id: U.uid('s'), sport: sportSel.value, minutes: minutes,
+          id: U.uid('s'), sport: name, minutes: minutes,
           date: dateInput.value || U.todayISO(), createdAt: U.nowISO(), isDemo: false
         });
       });
-      UI.toast('已记录 ' + sportSel.value + ' ' + minutes + ' 分钟', 'accent');
+      UI.toast('已记录 ' + name + ' ' + minutes + ' 分钟', 'accent');
       minInput.value = '30';
+      customInput.value = '';
+      customInput.style.display = 'none';
+      sportSel.value = SPORTS[0][0];
     }
 
     card.appendChild(U.el('div', { class: 'form-row form-row-free', style: 'margin-top:16px' }, [
-      sportSel, dateInput, minInput,
+      sportSel, customInput, dateInput, minInput,
       U.el('button', { class: 'btn btn-primary', text: '打卡', onclick: submit })
     ]));
 

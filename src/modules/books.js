@@ -12,7 +12,7 @@ PP.modules.books = (function () {
   var S = PP.store;
   var UI = PP.ui;
 
-  var YEAR_GOAL = 24; // 一年读 24 本，平均每月两本
+  var YEAR_GOAL = 24; // 默认一年 24 本；用户可以在页面上改，改完存进 settings.bookGoal
 
   var STATUS = [
     ['reading', '在读'],
@@ -51,14 +51,16 @@ PP.modules.books = (function () {
       ? (rated.reduce(function (sum, b) { return sum + Number(b.rating || 0); }, 0) / rated.length).toFixed(1)
       : '—';
 
+    var goal = goalOf(s);
+
     root.appendChild(U.el('div', { class: 'stats' }, [
-      UI.stat(year + ' 年目标', doneThisYear.length + ' / ' + YEAR_GOAL + ' 本', 'accent'),
+      UI.stat(year + ' 年目标', doneThisYear.length + ' / ' + goal + ' 本', 'accent'),
       UI.stat('在读', String(reading.length), 'gold'),
       UI.stat('平均评分', String(avgRating)),
       UI.stat('书架总数', String(s.books.length))
     ]));
 
-    root.appendChild(goalCard(doneThisYear.length));
+    root.appendChild(goalCard(doneThisYear.length, goal));
     root.appendChild(addCard());
     root.appendChild(monthlyCard(s));
     root.appendChild(listCard(s));
@@ -66,13 +68,40 @@ PP.modules.books = (function () {
 
   /* ---------------------------- 年度进度 ---------------------------- */
 
-  function goalCard(done) {
+  // 年度目标存在 settings.bookGoal，老数据没有就用默认值
+  function goalOf(s) {
+    var g = Number(s.settings && s.settings.bookGoal);
+    return g > 0 && g <= 999 ? g : YEAR_GOAL;
+  }
+
+  function goalCard(done, goal) {
     var card = U.el('div', { class: 'card', style: 'margin-top:16px' });
-    var pct = Math.min(100, Math.round((done / YEAR_GOAL) * 100));
+    var pct = Math.min(100, Math.round((done / goal) * 100));
+
+    // 目标可以直接改：输入框失焦或回车就保存
+    var goalInput = U.el('input', {
+      class: 'input', type: 'number', min: '1', max: '999', value: String(goal),
+      style: 'width:76px',
+      onchange: saveGoal
+    });
+    goalInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') goalInput.blur();
+    });
+
+    function saveGoal() {
+      var n = Number(goalInput.value);
+      if (!n || n < 1 || n > 999) { goalInput.value = String(goal); return; }
+      if (n === goal) return;
+      S.update(function (st) { st.settings.bookGoal = n; });
+      UI.toast('年度目标改成 ' + n + ' 本', 'accent');
+    }
+
     card.appendChild(U.el('div', { class: 'card-head' }, [
       U.el('h2', { text: '今年读完了 ' + done + ' 本' }),
       U.el('div', { class: 'spacer' }),
-      U.el('span', { class: 'hint', text: '目标 ' + YEAR_GOAL + ' 本' })
+      U.el('span', { class: 'hint', text: '目标' }),
+      goalInput,
+      U.el('span', { class: 'hint', text: '本 / 年' })
     ]));
     card.appendChild(U.el('div', { class: 'progress-line' }, [
       U.el('div', { class: 'progress', style: 'flex:1' }, [U.el('i', { style: 'width:' + pct + '%' })]),

@@ -54,52 +54,9 @@ PP.modules.mood = (function () {
     U.clear(root);
     var s = S.get();
 
-    root.appendChild(weekCard(s));
     root.appendChild(calendarCard(s));
     root.appendChild(editorCard(s));
     root.appendChild(recentCard(s));
-  }
-
-  /* ---------------------------- 本周折线 ---------------------------- */
-
-  function weekCard(s) {
-    var card = U.el('div', { class: 'card' });
-    var today = U.todayISO();
-    var monday = U.startOfWeek(today);
-    var items = [];
-    for (var i = 0; i < 7; i++) {
-      var day = U.addDays(monday, i);
-      var rec = s.moods.filter(function (m) { return m.date === day; })[0];
-      items.push({
-        label: U.weekdayCN(day).replace('周', ''),
-        value: rec ? moodOf(rec.mood)[3] : null
-      });
-    }
-
-    var hasData = items.some(function (x) { return x.value !== null; });
-    var avg = 0;
-    var n = 0;
-    items.forEach(function (x) { if (x.value !== null) { avg += x.value; n++; } });
-
-    card.appendChild(U.el('div', { class: 'card-head' }, [
-      U.el('h2', { text: '本周心情' }),
-      U.el('div', { class: 'spacer' }),
-      U.el('span', { class: 'hint', text: n ? '平均 ' + (avg / n).toFixed(1) + ' / 6' : '本周还没记录' })
-    ]));
-
-    if (!hasData) {
-      card.appendChild(UI.empty('这一周还是空的', '在下面写一篇，折线就会出来'));
-    } else {
-      card.appendChild(PP.charts.line(items, { min: 1, max: 6, height: 180 }));
-      // 图例：从好到坏一行
-      card.appendChild(U.el('div', { class: 'legend', style: 'margin-top:10px' }, MOODS.map(function (m) {
-        return U.el('span', {}, [
-          U.el('i', { style: 'background:' + m[4] }),
-          document.createTextNode(m[1] + ' ' + m[2])
-        ]);
-      })));
-    }
-    return card;
   }
 
   /* ---------------------------- 月历 ---------------------------- */
@@ -135,8 +92,8 @@ PP.modules.mood = (function () {
       var iso = month + '-' + String(d).padStart(2, '0');
       var rec = s.moods.filter(function (m) { return m.date === iso; })[0];
       var cell = U.el('div', {
-        class: 'cal-cell' + (iso === today ? ' today' : '') + (rec ? ' has' : ''),
-        title: rec ? (moodOf(rec.mood)[2] + ' · 精力 ' + rec.energy) : '没有记录',
+        class: 'cal-cell cal-mood' + (iso === today ? ' today' : '') + (rec ? ' has' : ''),
+        title: rec ? (moodOf(rec.mood)[2] + ' · 睡眠 ' + rec.sleep + ' 小时 · 精力 ' + rec.energy) : '没有记录',
         onclick: (function (day) {
           return function () {
             draft.date = day;
@@ -150,19 +107,17 @@ PP.modules.mood = (function () {
       ]);
 
       if (rec) {
-        // 外圈用心情颜色，中间的实心点大小/亮度表示精力
-        var info = moodOf(rec.mood);
-        cell.style.background = hexA(info[4], 0.14);
-        cell.style.borderColor = hexA(info[4], 0.55);
-        cell.appendChild(U.el('i', {
-          class: 'cal-dot',
-          style: 'background:' + info[4] + ';opacity:' + (0.35 + (Number(rec.energy) || 5) / 15).toFixed(2)
-        }));
+        // 日历上直接显示当天的表情，比颜色更好认
+        cell.appendChild(U.el('div', { class: 'cal-emoji', text: moodOf(rec.mood)[1] }));
       }
       grid.appendChild(cell);
     }
 
     card.appendChild(grid);
+    // 图例：日历上的表情各代表什么
+    card.appendChild(U.el('div', { class: 'legend', style: 'margin-top:12px' }, MOODS.map(function (m) {
+      return U.el('span', {}, [document.createTextNode(m[1] + ' ' + m[2])]);
+    })));
     return card;
   }
 
@@ -170,15 +125,6 @@ PP.modules.mood = (function () {
     var p = key.split('-');
     var d = new Date(Number(p[0]), Number(p[1]) - 1 + delta, 1);
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
-  }
-
-  // #4CAF7D + 0.2 → rgba(76,175,125,.2)
-  function hexA(hex, a) {
-    var h = hex.replace('#', '');
-    var r = parseInt(h.slice(0, 2), 16);
-    var g = parseInt(h.slice(2, 4), 16);
-    var b = parseInt(h.slice(4, 6), 16);
-    return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')';
   }
 
   /* ---------------------------- 写一篇 ---------------------------- */
@@ -303,7 +249,7 @@ PP.modules.mood = (function () {
     card.appendChild(U.el('div', { class: 'card-head' }, [
       U.el('h2', { text: '最近的日记' }),
       U.el('div', { class: 'spacer' }),
-      U.el('span', { class: 'hint', text: '共 ' + s.moods.length + ' 篇' })
+      U.el('span', { class: 'hint', text: '最近 8 篇 · 共 ' + s.moods.length + ' 篇' })
     ]));
 
     var list = s.moods.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 8);

@@ -248,7 +248,7 @@
 
 /* ------------------------------ 图表 ------------------------------ */
 /* 图表按自身尺寸显示，容器太窄时等比缩小 */
-.chart { display: block; max-width: 100%; height: auto; }
+.chart { display: block; width: 100%; max-width: 720px; height: auto; margin: 0 auto; }
 .legend {
   display: flex;
   flex-wrap: wrap;
@@ -415,14 +415,19 @@
 .week-cell {
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 10px 6px;
+  padding: 10px 4px;
   text-align: center;
   background: rgba(76, 175, 125, 0.06);
 }
 .week-cell.today { border-color: var(--accent); }
-.week-cell .wd { font-size: 11px; color: var(--muted); }
-.week-cell .mins { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.week-cell .unit { font-size: 10px; color: var(--muted); }
+.week-cell-day { font-size: 11px; color: var(--muted); }
+.week-cell-val { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.week-cell-date { font-size: 10px; color: var(--muted); white-space: nowrap; }
+@media (max-width: 720px) {
+  .week-grid { gap: 4px; }
+  .week-cell { padding: 8px 2px; }
+  .week-cell-date { font-size: 9px; letter-spacing: -0.2px; }
+}
 
 /* ------------------------------ 日历（心情 / 灵感 / 习惯共用） ------------------------------ */
 .cal {
@@ -465,6 +470,16 @@
 }
 
 /* ------------------------------ 心情 ------------------------------ */
+/* 心情日历：格子里直接显示当天的表情 */
+.cal-mood { min-height: 52px; padding-top: 3px; }
+.cal-mood .cal-emoji {
+  font-size: 17px;
+  line-height: 1;
+  text-align: center;
+  margin-top: 3px;
+}
+.cal-mood.has { background: rgba(216, 224, 220, 0.045); }
+
 .mood-picker { display: flex; flex-wrap: wrap; gap: 8px; }
 .mood-btn {
   display: flex;

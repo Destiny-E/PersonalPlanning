@@ -22,7 +22,8 @@ PP.modules.ideas = (function () {
   var unsub = null;
   var tab = 'flash';
   var filterTag = '';
-  var boardDate = null;   // 看板里选中的日期
+  var boardDate = U.todayISO();   // 看板里选中的日期
+  var boardMonth = U.monthKey(U.todayISO());  // 看板显示哪个月
 
   function mount(container) {
     root = U.el('div', { class: 'page-inner' });
@@ -261,20 +262,33 @@ PP.modules.ideas = (function () {
   function boardCard(ideas) {
     var card = U.el('div', { class: 'card', style: 'margin-top:16px' });
     var today = U.todayISO();
-    var base = boardDate || today;
-    var first = U.parseDate(base);
-    var mKey = base.slice(0, 7);   // 2026-11
+    var mKey = boardMonth;              // 看板当前显示的月份
+    var base = boardDate;               // 选中的那天，没选就是 null
 
     // 统计这个月每天的灵感条数
     var counts = {};
+    var monthTotal = 0;
     ideas.forEach(function (i) {
-      if (!i.date) return;
+      if (!i.date || i.date.slice(0, 7) !== mKey) return;
       counts[i.date] = (counts[i.date] || 0) + 1;
+      monthTotal++;
     });
+
+    var monthLabel = U.el('span', { class: 'hint', style: 'width:96px;text-align:center', text: U.fmtMonth(mKey) });
 
     card.appendChild(U.el('div', { class: 'card-head' }, [
       U.el('h2', { text: '灵感看板' }),
-      U.el('span', { class: 'hint', text: U.fmtMonth(mKey) + ' · 点某天看那天的记录' })
+      U.el('div', { class: 'spacer' }),
+      U.el('span', { class: 'hint', text: '本月 ' + monthTotal + ' 条' }),
+      U.el('button', {
+        class: 'btn btn-icon', 'aria-label': '上个月', text: '‹',
+        onclick: function () { boardMonth = shiftMonth(boardMonth, -1); boardDate = null; render(); }
+      }),
+      monthLabel,
+      U.el('button', {
+        class: 'btn btn-icon', 'aria-label': '下个月', text: '›',
+        onclick: function () { boardMonth = shiftMonth(boardMonth, 1); boardDate = null; render(); }
+      })
     ]));
 
     // 月历（周一开头）
@@ -283,6 +297,7 @@ PP.modules.ideas = (function () {
       cal.appendChild(U.el('div', { class: 'cal-head', text: w }));
     });
 
+    var first = U.parseDate(mKey + '-01');
     var lead = (first.getDay() + 6) % 7;
     for (var b = 0; b < lead; b++) cal.appendChild(U.el('div', { class: 'cal-blank' }));
 
@@ -292,18 +307,30 @@ PP.modules.ideas = (function () {
         var iso = mKey + '-' + String(d).padStart(2, '0');
         var c = counts[iso] || 0;
         var cell = U.el('div', {
-          class: 'cal-cell' + (iso === today ? ' today' : '') + (iso === base ? ' picked' : ''),
+          class: 'cal-cell' + (iso === today ? ' today' : '') + (iso === base ? ' picked' : '') + (c ? ' has' : ''),
+          title: c ? c + ' 条记录' : '没有记录',
           onclick: function () { boardDate = iso; render(); }
         }, [
-          U.el('span', { class: 'cal-num', text: String(d) }),
-          c ? U.el('span', { class: 'cal-dot', style: 'opacity:' + Math.min(1, 0.35 + c * 0.22) }) : null
-        ].filter(Boolean));
+          U.el('span', { class: 'cal-num', text: String(d) })
+        ]);
+        if (c) {
+          // 有记录的格子：右上角一个小圆点，条数越多越实
+          cell.appendChild(U.el('i', {
+            class: 'cal-dot',
+            style: 'opacity:' + Math.min(1, 0.35 + c * 0.22)
+          }));
+        }
         cal.appendChild(cell);
       })(d);
     }
     card.appendChild(cal);
 
     // 选中那天的清单
+    if (!base) {
+      card.appendChild(UI.empty('点一个日子看看', '日历上有绿点的是记过东西的那天'));
+      return card;
+    }
+
     var dayItems = ideas.filter(function (i) { return i.date === base; });
     card.appendChild(U.el('div', { class: 'group-title', style: 'margin-top:18px' }, [
       U.el('span', { text: U.fmtDate(base) }),
@@ -322,6 +349,13 @@ PP.modules.ideas = (function () {
     }
 
     return card;
+  }
+
+  // 2026-11 + (-1) → 2026-10
+  function shiftMonth(key, delta) {
+    var p = key.split('-');
+    var d = new Date(Number(p[0]), Number(p[1]) - 1 + delta, 1);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
   }
 
   return { mount: mount, unmount: unmount };

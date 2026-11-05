@@ -32,6 +32,7 @@ PP.state = (function () {
         theme: 'ink-forest',
         simpleMode: true,
         fontSize: 'compact',
+        bookGoal: 24,   // 年度读书目标，读书页可以改
         ai: {
           provider: 'deepseek',
           baseURL: 'https://api.deepseek.com/v1',

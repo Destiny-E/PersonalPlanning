@@ -13,7 +13,7 @@ PP.app = (function () {
   var NAV = [
     { id: 'plan',    name: '每日计划', icon: 'plan',    sub: '今天、本周与长期目标', module: 'plan' },
     { id: 'ledger',  name: '我的记账', icon: 'ledger',  sub: '记录每一笔，看清钱去哪了', module: 'ledger' },
-    { id: 'sport',   name: '运动打卡', icon: 'sport',   sub: '六种运动 · 连续天数', module: 'sport' },
+    { id: 'sport',   name: '运动打卡', icon: 'sport',   sub: '运动记录 · 连续天数', module: 'sport' },
     { id: 'mood',    name: '心情日记', icon: 'mood',    sub: '心情、睡眠与精力', module: 'mood' },
     { id: 'books',   name: '读书收获', icon: 'books',   sub: '年度目标与读书笔记', module: 'books' },
     { id: 'travel',  name: '旅行计划', icon: 'travel',  sub: '目的地、清单与行程', module: 'travel' },
