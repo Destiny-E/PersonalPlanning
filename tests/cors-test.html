@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>W0-3 DeepSeek 浏览器直连（CORS）测试</title>
+<style>
+  body { background:#101815; color:#D8E0DC; font:14px/1.7 system-ui,"Microsoft YaHei",sans-serif; padding:24px 32px; }
+  h1 { font-size:18px; color:#4CAF7D; margin:0 0 4px; }
+  p.hint { color:#7A8A83; margin:0 0 18px; }
+  pre { background:#1A2420; border:1px solid rgba(216,224,220,.2); border-radius:8px; padding:14px; white-space:pre-wrap; word-break:break-all; }
+  .ok { color:#4CAF7D; } .bad { color:#E0A458; }
+</style>
+</head>
+<body>
+  <h1>测试 3：浏览器能不能直接调 DeepSeek</h1>
+  <p class="hint">
+    用的是假 Key（sk-invalid），所以预期拿到 401 —— <b>能拿到 401 就说明跨域是通的</b>，因为浏览器允许我们读到响应状态；
+    如果报 "Failed to fetch"，说明跨域被拒（CORS），形态①③ 就必须走本地代理。
+  </p>
+  <pre id="out">测试中…</pre>
+<script>
+(function () {
+  // 用一个明显无效的 Key：我们只关心"请求能不能到达服务器并读回响应"
+  const FAKE_KEY = 'sk-invalid-key-for-cors-test';
+
+  // 计时 + 完整捕获错误，区分"CORS 拒绝"与"网络不通"
+  async function probe(label, url, init) {
+    const t0 = performance.now();
+    try {
+      const res = await fetch(url, init);
+      const text = await res.text();
+      return {
+        label,
+        reachable: true,
+        status: res.status,
+        ms: Math.round(performance.now() - t0),
+        bodyHead: text.slice(0, 180)
+      };
+    } catch (e) {
+      return {
+        label,
+        reachable: false,
+        errorName: e.name,
+        errorMessage: e.message,
+        ms: Math.round(performance.now() - t0),
+        note: '浏览器连响应都拿不到：跨域预检被拒、DNS/网络不通，或请求被扩展拦截'
+      };
+    }
+  }
+
+  async function run() {
+    const results = [];
+
+    // 对照组：httpbin 明确允许跨域；它通，说明"网络 + fetch 本身"没问题
+    results.push(await probe('对照 httpbin.org/post', 'https://httpbin.org/post', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ hello: 'w0' })
+    }));
+
+    // 实验组 1：DeepSeek 聊天接口，完全模拟我们真实请求的样子（含 Authorization + JSON）
+    results.push(await probe('DeepSeek POST /chat/completions', 'https://api.deepseek.com/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + FAKE_KEY
+      },
+      body: JSON.stringify({
+        model: 'deepseek-chat',
+        messages: [{ role: 'user', content: 'ping' }],
+        max_tokens: 1,
+        stream: false
+      })
+    }));
+
+    // 实验组 2：更简单的 GET，排除"是不是只有 POST 有问题"
+    results.push(await probe('DeepSeek GET /models', 'https://api.deepseek.com/models', {
+      method: 'GET',
+      headers: { 'Authorization': 'Bearer ' + FAKE_KEY }
+    }));
+
+    const verdict = {
+      origin: location.origin,
+      protocol: location.protocol,
+      deepseekDirect: results[1].reachable ? 'CORS 通过（可直连）' : 'CORS 被拒（需本地代理）',
+      results
+    };
+    document.getElementById('out').innerHTML = '';
+    document.getElementById('out').textContent = JSON.stringify(verdict, null, 2);
+    return verdict;
+  }
+
+  // 自动化入口
+  window.runTest = run;
+  run();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>W0-4 本地代理转发测试</title>
+<style>
+  body { background:#101815; color:#D8E0DC; font:14px/1.7 system-ui,"Microsoft YaHei",sans-serif; padding:24px 32px; }
+  h1 { font-size:18px; color:#4CAF7D; margin:0 0 4px; }
+  p.hint { color:#7A8A83; margin:0 0 18px; }
+  pre { background:#1A2420; border:1px solid rgba(216,224,220,.2); border-radius:8px; padding:14px; white-space:pre-wrap; word-break:break-all; }
+</style>
+</head>
+<body>
+  <h1>测试 4：本地代理 /api/chat 能否转发到 DeepSeek</h1>
+  <p class="hint">
+    仍然用假 Key。能收到 <b>401</b>（且响应体是 DeepSeek 的错误 JSON），说明"页面 → 本地服务器 → DeepSeek → 页面"整条链路是通的；
+    收到 504 说明网络或超时有问题；收到 404 说明服务器没启动或版本不对。
+  </p>
+  <pre id="out">测试中…</pre>
+<script>
+(function () {
+  async function run() {
+    const t0 = performance.now();
+    let result;
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          baseUrl: 'https://api.deepseek.com',
+          apiKey: 'sk-invalid-key-for-cors-test',
+          payload: {
+            model: 'deepseek-chat',
+            messages: [{ role: 'user', content: 'ping' }],
+            max_tokens: 1,
+            stream: false
+          }
+        })
+      });
+      const text = await res.text();
+      result = {
+        origin: location.origin,
+        httpStatus: res.status,
+        ms: Math.round(performance.now() - t0),
+        forwardedOk: res.status === 401 || res.status === 200,
+        upstreamBodyHead: text.slice(0, 240)
+      };
+    } catch (e) {
+      result = {
+        origin: location.origin,
+        forwardedOk: false,
+        errorName: e.name,
+        errorMessage: e.message,
+        note: '连本地服务器都没连上：确认 serve.py 在跑、端口是 8080'
+      };
+    }
+    document.getElementById('out').textContent = JSON.stringify(result, null, 2);
+    return result;
+  }
+  window.runTest = run;
+  run();
+})();
+</script>
+</body>
+</html>

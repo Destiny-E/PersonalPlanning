@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>W0-1 本地文件存储测试 A</title>
+<style>
+  body { background:#101815; color:#D8E0DC; font:14px/1.7 system-ui,"Microsoft YaHei",sans-serif; padding:24px 32px; }
+  h1 { font-size:18px; color:#4CAF7D; margin:0 0 4px; }
+  p.hint { color:#7A8A83; margin:0 0 18px; }
+  pre { background:#1A2420; border:1px solid rgba(216,224,220,.2); border-radius:8px; padding:14px; white-space:pre-wrap; word-break:break-all; }
+  button { background:#4CAF7D; color:#101815; border:0; border-radius:8px; padding:8px 16px; font-weight:600; cursor:pointer; }
+</style>
+</head>
+<body>
+  <h1>测试 A：file:// 下能写 localStorage 吗、刷新后还在吗</h1>
+  <p class="hint">这个页面只做一件事：往 localStorage 写一条带时间戳的记录，然后读回来显示。刷新页面看时间戳有没有变，就能判断是否持久。</p>
+  <button id="btn">再写一次</button>
+  <pre id="out">读取中…</pre>
+<script>
+// 每次打开都自增访问计数，并写入一条"由 A 页写入"的载荷
+(function () {
+  var KEY_COUNT = 'pp.v1.probe.visitsA';
+  var KEY_PAYLOAD = 'pp.v1.probe.payload';
+
+  function bump() {
+    var n = Number(localStorage.getItem(KEY_COUNT) || '0') + 1;
+    localStorage.setItem(KEY_COUNT, String(n));
+    localStorage.setItem(KEY_PAYLOAD, JSON.stringify({
+      writtenBy: 'A',
+      at: new Date().toISOString(),
+      ua: navigator.userAgent
+    }));
+    return n;
+  }
+
+  // 页面加载即写一次
+  var visits = bump();
+
+  // 把所有 pp.v1.probe.* 键值读出来展示
+  function snapshot() {
+    var all = {};
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && k.indexOf('pp.v1.probe') === 0) all[k] = localStorage.getItem(k);
+    }
+    return all;
+  }
+
+  document.getElementById('btn').onclick = function () {
+    visits = bump();
+    render();
+  };
+
+  function render() {
+    document.getElementById('out').textContent = JSON.stringify({
+      origin: location.origin,
+      protocol: location.protocol,
+      visitsThisPage: visits,
+      probeKeys: snapshot()
+    }, null, 2);
+  }
+  render();
+
+  // 供自动化调用：返回当前探针状态
+  window.runTest = function () {
+    return { origin: location.origin, visits: visits, probe: snapshot() };
+  };
+})();
+</script>
+</body>
+</html>

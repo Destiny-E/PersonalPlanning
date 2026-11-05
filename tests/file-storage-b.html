@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>W0-2 跨文件读取测试 B</title>
+<style>
+  body { background:#101815; color:#D8E0DC; font:14px/1.7 system-ui,"Microsoft YaHei",sans-serif; padding:24px 32px; }
+  h1 { font-size:18px; color:#4CAF7D; margin:0 0 4px; }
+  p.hint { color:#7A8A83; margin:0 0 18px; }
+  pre { background:#1A2420; border:1px solid rgba(216,224,220,.2); border-radius:8px; padding:14px; white-space:pre-wrap; word-break:break-all; }
+  .verdict { font-weight:700; }
+</style>
+</head>
+<body>
+  <h1>测试 B：另一个本地 HTML 能读到 A 页写的存储吗</h1>
+  <p class="hint">这是 Key 暴露面的关键测试。如果这里能读出 A 页写的 pp.v1.probe.payload，说明 Chrome 把所有 file:// 当成同一个源，任何本地网页都能读到你的 API Key。</p>
+  <pre id="out">读取中…</pre>
+<script>
+(function () {
+  function read() {
+    var all = {};
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && k.indexOf('pp.') === 0) all[k] = localStorage.getItem(k);
+    }
+    return all;
+  }
+
+  var keys = read();
+  // 关键判断：能不能看到 A 页写的载荷
+  var sawA = Object.keys(keys).some(function (k) {
+    return k === 'pp.v1.probe.payload' && keys[k].indexOf('"writtenBy":"A"') >= 0;
+  });
+
+  var result = {
+    origin: location.origin,
+    sharedWithOtherLocalFiles: sawA,
+    keysVisible: keys
+  };
+
+  document.getElementById('out').textContent = JSON.stringify(result, null, 2);
+  window.runTest = function () { return result; };
+})();
+</script>
+</body>
+</html>
