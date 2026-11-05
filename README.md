@@ -2,7 +2,7 @@
 
 《人工智能导论》课程大作业。一个纯前端的个人工作台：九个模块记录每天的计划、钱、运动、心情、读书、旅行、备忘、灵感与习惯；再接一个大模型，做「输入即安排」「数据教练」「读书推荐」「旅行行程」四个落点。
 
-当前进度：**W3（九个模块 + AI 四个落点全部跑通，DeepSeek 真机联调通过）**。
+当前进度：**W4（九个模块 + AI 四个落点 + 分发包 + 部署文档 + 课程报告 + 10 页 PPT）**。
 
 ---
 
@@ -118,14 +118,41 @@ tests/                  W0 时期的探针页面，保留作记录
 
 Key 只存在你自己的浏览器里，代码和备份文件里都没有。
 
+## 发给别人（W4）
+
+```bash
+python make_release.py
+```
+
+会重新构建一次，然后生成：
+
+- `release/personal-planner.html`：单独一个文件，双击就能用；
+- `release/HOW-TO-USE.txt`：给对方看的说明（怎么打开、数据在哪、怎么填 Key）；
+- `release/personal-planner.zip`：上面两个打包，**发这个 zip**；
+- `deploy/index.html`：拖到 Cloudflare Pages / EdgeOne 用的那份。
+
+对方不需要装任何东西；AI 功能需要他自己填 Key，不填也能用九个模块。
+
+## 交付材料
+
+| 文件 | 内容 |
+| --- | --- |
+| `dist/index.html` | 成品，双击即用 |
+| `release/personal-planner.zip` | 可以直接发给别人的包 |
+| `docs/课程报告.md` | 课程报告正文 |
+| `docs/slides/个人规划Agent.pptx` | 课堂展示 10 页 |
+| `docs/slides/preview/contact-slide.png` | 10 页总览图 |
+| `docs/W4-部署与演示.md` | 上线步骤、演示台词、故障救场 |
+| `docs/W3-AI联调记录.md` | 真实调用输出与耗时 |
+
+## 下一步
+
+1. 部署到 Cloudflare Pages / EdgeOne，手机可直接访问（`docs/W4-部署与演示.md` 有步骤）；
+2. 把两周真实使用数据整理成案例；
+3. 以后想做多轮工具调用时，从 `src/core/agent.js` 的 `apply()` 往外扩。
+
 ## 已知限制
 
 - 没有流式输出，教练要等 3 秒左右；
 - 没有 token 计数和成本显示；
 - 模型偶尔会把地名/日期排错，所以所有 AI 结果都是"提案"，要你点确认才写入。
-
-## 下一步（W4）
-
-1. 部署到 Cloudflare Pages / EdgeOne，手机可直接访问；
-2. 演示脚本排练 + 报告、PPT；
-3. 把两周真实使用数据整理成案例。
