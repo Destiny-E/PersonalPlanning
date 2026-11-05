@@ -57,6 +57,7 @@ PP.store = (function () {
 
     try {
       var raw = JSON.parse(text);
+      var before = (raw.meta && raw.meta.version) || 0;
       state = migrate(raw);
       // 补齐后续版本新增的字段，避免旧数据缺 key 导致页面报错
       var base = PP.state.emptyState();
@@ -66,6 +67,8 @@ PP.store = (function () {
       Object.keys(base.settings).forEach(function (k) {
         if (state.settings[k] === undefined) state.settings[k] = base.settings[k];
       });
+      // 迁移过就把新版本号落盘，不然每次打开都要重跑一遍迁移
+      if (state.meta.version !== before) persistNow();
     } catch (e) {
       console.error('[store] 数据损坏，已重置为示例数据', e);
       state = PP.state.createWithDemo();

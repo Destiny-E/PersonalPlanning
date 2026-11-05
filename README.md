@@ -35,7 +35,15 @@ python serve.py 9000     # 换端口
 
 `serve.py` 同时是一个本地 API 代理（`POST /api/chat`），W3 接智谱、豆包这类不允许浏览器直连的模型时会用到它。
 
-### 3. 手机看（同一个 WiFi，不注册不部署）
+### 3. 手机看
+
+**线上地址（推荐，已经部署好）**
+
+<https://personal-planning-agent.netlify.app/>
+
+手机或别人的电脑直接打开这个网址就能用，不用装任何东西。数据集在各自浏览器里，互不相通。
+
+**同一个 WiFi 直接看电脑上的这一份**
 
 ```bat
 run_lan.bat
@@ -47,7 +55,7 @@ run_lan.bat
 - 第一次运行 Windows 会弹防火墙，两个网络类型都勾上「允许」；
 - 手机上的数据在手机浏览器里，和电脑那份不是一套，要同一批数据就用设置页导出/导入 JSON。
 
-想给别人一个随时能打开的网址，用静态托管（`docs/W4-部署与演示.md` 里的 EdgeOne / Netlify 两种，国内访问比 Cloudflare 稳）。
+想换一个自己的托管地址：`docs/W4-部署与演示.md` 里有 Netlify Drop 的完整步骤（Cloudflare 在这条网络下基本打不开，EdgeOne 免费版默认域名只有 3 小时预览）。
 
 ---
 
@@ -157,9 +165,8 @@ python make_release.py
 
 ## 下一步
 
-1. 部署到 Cloudflare Pages / EdgeOne，手机可直接访问（`docs/W4-部署与演示.md` 有步骤）；
-2. 把两周真实使用数据整理成案例；
-3. 以后想做多轮工具调用时，从 `src/core/agent.js` 的 `apply()` 往外扩。
+1. 把两周真实使用数据整理成案例；
+2. 以后想做多轮工具调用时，从 `src/core/agent.js` 的 `apply()` 往外扩。
 
 ## 已知限制
 
