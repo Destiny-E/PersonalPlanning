@@ -25,6 +25,9 @@ PP.charts = (function () {
 
     var svg = document.createElementNS(SVG_NS, 'svg');
     svg.setAttribute('viewBox', '0 0 ' + size + ' ' + size);
+    // 显式给宽高，否则 SVG 会被父容器拉伸（viewBox 只负责缩放）
+    svg.setAttribute('width', size);
+    svg.setAttribute('height', size);
     svg.setAttribute('class', 'chart');
     svg.setAttribute('role', 'img');
 

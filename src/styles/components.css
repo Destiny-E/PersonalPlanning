@@ -247,7 +247,8 @@
 }
 
 /* ------------------------------ 图表 ------------------------------ */
-.chart { display: block; width: 100%; height: auto; }
+/* 图表按自身尺寸显示，容器太窄时等比缩小 */
+.chart { display: block; max-width: 100%; height: auto; }
 .legend {
   display: flex;
   flex-wrap: wrap;
