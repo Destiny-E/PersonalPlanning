@@ -24,7 +24,9 @@ PP.state = (function () {
   function emptyState() {
     return {
       meta: {
-        version: 1,
+        // 与 store.js 的 migrate 对齐：migrate 把数据升到 2，
+        // 全新用户直接拿到 2，避免"首开是 1、刷新后才变 2"的怪状态
+        version: 2,
         createdAt: U.nowISO(),
         updatedAt: U.nowISO()
       },

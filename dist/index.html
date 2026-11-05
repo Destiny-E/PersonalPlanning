@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<!-- 由 build.py 于 2026-11-05 16:39:32 生成：单文件版本，源码见 src/ -->
+<!-- 由 build.py 于 2026-11-05 17:32:25 生成：单文件版本，源码见 src/ -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
@@ -205,6 +205,11 @@ button, input, select, textarea {
 }
 ::-webkit-scrollbar-thumb:hover { background: rgba(216, 224, 220, 0.24); background-clip: padding-box; }
 ::-webkit-scrollbar-track { background: transparent; }
+
+/* 托管平台注入的东西不要挡住界面：
+   Netlify Drop 会在页面里塞一个 "Powered by Netlify" 徽章，
+   手机端正好压住底部导航，桌面端压住 AI 悬浮球。 */
+#nl-badge-frame { display: none !important; }
 
 /* 尊重系统的"减少动效"设置 */
 @media (prefers-reduced-motion: reduce) {
@@ -1498,7 +1503,9 @@ PP.state = (function () {
   function emptyState() {
     return {
       meta: {
-        version: 1,
+        // 与 store.js 的 migrate 对齐：migrate 把数据升到 2，
+        // 全新用户直接拿到 2，避免"首开是 1、刷新后才变 2"的怪状态
+        version: 2,
         createdAt: U.nowISO(),
         updatedAt: U.nowISO()
       },

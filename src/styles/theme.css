@@ -194,6 +194,11 @@ button, input, select, textarea {
 ::-webkit-scrollbar-thumb:hover { background: rgba(216, 224, 220, 0.24); background-clip: padding-box; }
 ::-webkit-scrollbar-track { background: transparent; }
 
+/* 托管平台注入的东西不要挡住界面：
+   Netlify Drop 会在页面里塞一个 "Powered by Netlify" 徽章，
+   手机端正好压住底部导航，桌面端压住 AI 悬浮球。 */
+#nl-badge-frame { display: none !important; }
+
 /* 尊重系统的"减少动效"设置 */
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
