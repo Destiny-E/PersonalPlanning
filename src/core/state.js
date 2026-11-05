@@ -1,4 +1,4 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    state.js —— 初始数据与示例数据
    说明：首次打开时会生成一份"示例数据"，用来让界面不空；所有示例都带 isDemo:true，
         用户可以在设置里一键清掉示例，不影响自己的真实记录。
@@ -72,7 +72,6 @@ PP.state = (function () {
       return {
         id: U.uid('t'),
         title: title,
-        scope: 'today',
         category: cat,
         priority: prio,
         due: d(offset),
@@ -92,13 +91,13 @@ PP.state = (function () {
         mk(0, '跑步 30 分钟', '健康', 2, false, 30),
         mk(0, '整理这周的课堂笔记', '学习', 3, false, 20),
         {
-          id: U.uid('t'), title: '读完《深度学习入门》第 2 章', scope: 'week',
+          id: U.uid('t'), title: '读完《深度学习入门》第 2 章',
           category: '学习', priority: 2, due: d(2), estimate: 45,
           done: false, createdAt: U.nowISO(), doneAt: null, source: 'manual', isDemo: true
         },
         {
-          id: U.uid('t'), title: '给家里打个电话', scope: 'week',
-          category: '社交', priority: 3, due: d(4), estimate: 15,
+          id: U.uid('t'), title: '给家里打个电话',
+          category: '社交', priority: 3, due: d(3), estimate: 15,
           done: false, createdAt: U.nowISO(), doneAt: null, source: 'manual', isDemo: true
         }
       ],

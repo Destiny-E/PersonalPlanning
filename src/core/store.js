@@ -32,6 +32,15 @@ PP.store = (function () {
       };
       raw.meta.version = 1;
     }
+    if (raw.meta.version < 2) {
+      // 1 → 2：任务不再分 scope（today/week），统一用 due 日期归类。
+      // 今日清单、本周计划、AI 排期操作的是同一份 tasks。
+      (raw.tasks || []).forEach(function (t) {
+        if (t.scope !== undefined) delete t.scope;
+        if (!t.due) t.due = U.todayISO();
+      });
+      raw.meta.version = 2;
+    }
     return raw;
   }
 

@@ -1,6 +1,7 @@
 /* ==========================================================================
    plan.js —— 模块一：每日计划（今日清单 / 本周计划 / 长期目标）
-   三个分页共用一份 tasks / goals 数据，靠 scope 与 due 字段区分。
+   今日清单与本周计划共用同一份 tasks（靠 due 日期归类），长期目标用 goals。
+   在今日加的默认今天，在本周加的可以选本周任意一天，两边看到的是同一份数据。
    ========================================================================== */
 
 window.PP = window.PP || {};
@@ -64,10 +65,10 @@ PP.modules.plan = (function () {
   function renderToday() {
     var s = S.get();
     var today = U.todayISO();
-    var list = s.tasks.filter(function (t) { return t.scope === 'today' && t.due === today; });
-    // 兼容：昨天没做完的任务也显示在今日（标记为"遗留"）
+    var list = s.tasks.filter(function (t) { return t.due === today; });
+    // 之前几天没做完的任务也显示在今日（标记"已过期"），做完就自动消失
     var overdue = s.tasks.filter(function (t) {
-      return t.scope === 'today' && t.due && t.due < today && !t.done;
+      return t.due && t.due < today && !t.done;
     });
     var all = list.concat(overdue);
     var doneCount = all.filter(function (t) { return t.done; }).length;
@@ -130,35 +131,53 @@ PP.modules.plan = (function () {
     card.appendChild(addTaskForm('week'));
     card.appendChild(U.el('div', { style: 'height:16px' }));
 
+    // 本周 = 同一份 tasks 里 due 落在本周七天的那些，和今日清单共用一个数据源
     var weekTasks = s.tasks.filter(function (t) {
-      return t.scope === 'week' && t.due && t.due >= days[0] && t.due <= days[6];
+      return t.due && t.due >= days[0] && t.due <= days[6];
     });
+    var weekDone = weekTasks.filter(function (t) { return t.done; }).length;
+    var weekPct = weekTasks.length ? Math.round((weekDone / weekTasks.length) * 100) : 0;
+
+    card.appendChild(U.el('div', { class: 'progress-line', style: 'margin-bottom:14px' }, [
+      U.el('div', { class: 'progress', style: 'flex:1' }, [
+        U.el('i', { style: 'width:' + weekPct + '%' })
+      ]),
+      U.el('span', { class: 'pct', text: '本周 ' + weekDone + ' / ' + weekTasks.length + ' · ' + weekPct + '%' })
+    ]));
 
     days.forEach(function (day) {
       var ofDay = weekTasks.filter(function (t) { return t.due === day; });
       var isToday = day === U.todayISO();
+      var isPast = day < U.todayISO();
 
-      var group = U.el('div', { style: 'margin-bottom:14px' });
+      var group = U.el('div', { style: 'margin-bottom:' + (ofDay.length ? '14px' : '8px') });
+      // 空的日子只留一行标题，点一下就能把任务加到这天
       group.appendChild(U.el('div', {
-        style: 'display:flex;align-items:center;gap:8px;margin-bottom:8px'
+        style: 'display:flex;align-items:center;gap:8px;margin-bottom:' + (ofDay.length ? '8px' : '0')
       }, [
         U.el('span', {
           text: U.weekdayCN(day),
-          style: 'font-weight:600;color:' + (isToday ? 'var(--accent)' : 'var(--text)')
+          style: 'font-weight:600;color:' + (isToday ? 'var(--accent)' : (isPast ? 'var(--muted)' : 'var(--text)'))
         }),
         U.el('span', { class: 'hint', style: 'font-size:12px;color:var(--muted)', text: U.fmtShort(day) }),
         isToday ? U.el('span', { class: 'chip accent', text: '今天' }) : null,
-        U.el('div', { style: 'flex:1;height:1px;background:var(--line)' })
+        U.el('div', { style: 'flex:1;height:1px;background:var(--line)' }),
+        ofDay.length ? null : U.el('button', {
+          class: 'btn btn-sm btn-ghost', text: '+ 安排',
+          onclick: function () {
+            var input = root.querySelector('.form-row input[type=date]');
+            if (input) { input.value = day; input.focus(); }
+            var title = root.querySelector('.form-row input.grow');
+            if (title) title.focus();
+          }
+        })
       ]));
 
-      if (!ofDay.length) {
-        group.appendChild(U.el('div', {
-          text: '暂无安排',
-          style: 'font-size:12px;color:var(--muted);padding:2px 0 0 2px'
-        }));
-      } else {
+      if (ofDay.length) {
         var box = U.el('div', { class: 'task-list' });
-        U.sortTasks(ofDay).forEach(function (t) { box.appendChild(taskRow(t, false)); });
+        U.sortTasks(ofDay).forEach(function (t) {
+          box.appendChild(taskRow(t, !t.done && isPast));
+        });
         group.appendChild(box);
       }
       card.appendChild(group);
@@ -327,8 +346,9 @@ PP.modules.plan = (function () {
 
   /* ---------------------------- 任务：表单与行 ---------------------------- */
 
-  // scope: 'today' | 'week'，默认截止日期不同
-  function addTaskForm(scope) {
+  // mode: 'today' | 'week'
+  // 今日清单里加的一定是今天，所以不显示日期框；本周计划里加的要选周几，默认今天
+  function addTaskForm(mode) {
     var titleInput = U.el('input', {
       class: 'input grow', placeholder: '要做什么？回车即可添加', maxlength: '200',
       onkeydown: function (e) { if (e.key === 'Enter') submit(); }
@@ -345,10 +365,9 @@ PP.modules.plan = (function () {
       U.el('option', { value: '3', text: '低优先级' })
     ]);
 
-    var dueInput = U.el('input', {
-      class: 'input', type: 'date', style: 'width:150px',
-      value: scope === 'today' ? U.todayISO() : U.addDays(U.todayISO(), 1)
-    });
+    var dueInput = mode === 'week' ? U.el('input', {
+      class: 'input', type: 'date', style: 'width:150px', value: U.todayISO()
+    }) : null;
 
     var estInput = U.el('input', {
       class: 'input', type: 'number', min: '0', step: '5', placeholder: '分钟',
@@ -358,14 +377,14 @@ PP.modules.plan = (function () {
     function submit() {
       var title = U.limit(titleInput.value, 200);
       if (!title) { titleInput.focus(); return; }
+      var due = dueInput && dueInput.value ? dueInput.value : U.todayISO();
       S.update(function (st) {
         st.tasks.unshift({
           id: U.uid('t'),
           title: title,
-          scope: scope,
           category: catSelect.value,
           priority: Number(prioSelect.value),
-          due: dueInput.value || U.todayISO(),
+          due: due,
           estimate: Number(estInput.value) || 0,
           done: false,
           createdAt: U.nowISO(),
@@ -378,10 +397,11 @@ PP.modules.plan = (function () {
       titleInput.focus();
     }
 
-    return U.el('div', { class: 'form-row' }, [
-      titleInput, catSelect, prioSelect, dueInput, estInput,
-      U.el('button', { class: 'btn btn-primary', text: '添加', onclick: submit })
-    ]);
+    var children = [titleInput, catSelect, prioSelect];
+    if (dueInput) children.push(dueInput);
+    children.push(estInput);
+    children.push(U.el('button', { class: 'btn btn-primary', text: '添加', onclick: submit }));
+    return U.el('div', { class: 'form-row' }, children);
   }
 
   // legacy：是否"遗留任务"（截止日早于今天还没做完）在元信息里提示
@@ -442,7 +462,7 @@ PP.modules.plan = (function () {
 
   function isTodayAllDone(s) {
     var today = U.todayISO();
-    var list = s.tasks.filter(function (t) { return t.scope === 'today' && t.due === today; });
+    var list = s.tasks.filter(function (t) { return t.due === today; });
     return list.length > 0 && list.every(function (t) { return t.done; });
   }
 
