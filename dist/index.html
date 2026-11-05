@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<!-- 由 build.py 于 2026-11-05 15:36:52 生成：单文件版本，源码见 src/ -->
+<!-- 由 build.py 于 2026-11-05 15:45:41 生成：单文件版本，源码见 src/ -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
@@ -711,6 +711,9 @@ button, input, select, textarea {
   .form-row-free > .field,
   .form-row-free > .select,
   .form-row-free > .btn { flex: 1 1 100%; }
+  /* 习惯的图标输入框保持小方块，和名字输入框同一行 */
+  .form-row-free > .emoji-input { flex: 0 0 56px; }
+  .form-row-free > .input.grow { flex: 1 1 auto; }
 }
 
 /* 表单里的控件铺满自己那一格；.grow 在纵向 flex 里不能当高度用 */
@@ -838,6 +841,24 @@ button, input, select, textarea {
 .habit-nav,
 .month-nav { display: flex; align-items: center; gap: 2px; }
 .habit-nav h2 { margin: 0 4px; white-space: nowrap; }
+
+/* 习惯的 emoji 输入框与快捷表情 */
+.emoji-input {
+  width: 64px;
+  flex: 0 0 64px;
+  text-align: center;
+  font-size: 20px;
+  padding: 0 4px;
+}
+.form-row-free > .emoji-input { flex: 0 0 64px; width: 64px; }
+.emoji-quick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.emoji-quick .chip-btn { font-size: 15px; padding: 2px 8px; }
 .habit-nav .btn-icon,
 .month-nav .btn-icon { width: 26px; height: 26px; }
 @media (max-width: 720px) {
@@ -846,6 +867,55 @@ button, input, select, textarea {
   .card-head > .hint { order: 3; }
   .card-head > .month-nav { order: 2; margin-left: auto; }
 }
+/* 移动端「更多」弹出面板 */
+.sheet-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+}
+.sheet-mask.show { opacity: 1; }
+.sheet {
+  width: 100%;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  border-radius: 16px 16px 0 0;
+  padding: 8px 16px calc(20px + env(safe-area-inset-bottom));
+  transform: translateY(100%);
+  transition: transform 0.22s ease;
+}
+.sheet-mask.show .sheet { transform: translateY(0); }
+.sheet-handle {
+  width: 36px; height: 4px; border-radius: 2px;
+  background: rgba(216, 224, 220, 0.2);
+  margin: 6px auto 12px;
+}
+.sheet-title { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+.sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.sheet-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: rgba(216, 224, 220, 0.03);
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+}
+.sheet-item:hover { border-color: rgba(76, 175, 125, 0.45); }
+.sheet-ico { color: var(--accent); display: flex; }
+
 /* 运动月历：格子右下角的当天分钟数 */
 .cal-min {
   position: absolute;
@@ -1153,7 +1223,8 @@ PP.utils = (function () {
     plus:    '<path d="M12 5v14M5 12h14"/>',
     trash:   '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
     check:   '<path d="M5 12.5l4.5 4.5L19 7"/>',
-    settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'
+    settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+    grid:    '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>'
   };
 
   function icon(name, size) {
@@ -4762,9 +4833,17 @@ PP.modules.habits = (function () {
 
   function addCard() {
     var card = U.el('div', { class: 'card' });
-    var emoji = U.el('select', { class: 'select', style: 'width:88px' }, EMOJIS.map(function (e) {
-      return U.el('option', { value: e, text: e });
-    }));
+
+    // emoji 不写死：输入框可以直接敲任意表情，旁边给几个常用的做快捷入口
+    var emojiInput = U.el('input', {
+      class: 'input emoji-input', value: '💧', maxlength: '4',
+      'aria-label': '习惯图标（可以输入任意表情）',
+      oninput: function () {
+        var chars = Array.from(emojiInput.value);
+        if (chars.length > 1) emojiInput.value = chars[chars.length - 1]; // 只留最后一个字符
+      }
+    });
+
     var name = U.el('input', {
       class: 'input grow', placeholder: '习惯名称，例如：每天喝 8 杯水', maxlength: '30',
       onkeydown: function (e) { if (e.key === 'Enter') submit(); }
@@ -4775,18 +4854,36 @@ PP.modules.habits = (function () {
       if (!n) { name.focus(); return; }
       S.update(function (st) {
         st.habits.push({
-          id: U.uid('h'), name: n, emoji: emoji.value, freq: 'daily',
+          id: U.uid('h'), name: n, emoji: emojiInput.value.trim() || '✅', freq: 'daily',
           records: {}, createdAt: U.nowISO(), isDemo: false
         });
       });
       name.value = '';
+      emojiInput.value = '💧';
       UI.toast('习惯已添加', 'accent');
     }
 
     card.appendChild(U.el('div', { class: 'form-row form-row-free' }, [
-      emoji, name,
+      emojiInput, name,
       U.el('button', { class: 'btn btn-primary', text: '添加', onclick: submit })
     ]));
+
+    // 快捷表情：点一下就填进输入框，也可以自己敲
+    var quick = U.el('div', { class: 'emoji-quick' }, [
+      U.el('span', { class: 'hint', text: '常用：' })
+    ]);
+    EMOJIS.forEach(function (e) {
+      quick.appendChild(U.el('button', {
+        class: 'chip-btn', type: 'button', text: e, title: '用 ' + e,
+        onclick: function () { emojiInput.value = e; name.focus(); }
+      }));
+    });
+    quick.appendChild(U.el('span', {
+      class: 'hint', style: 'margin-left:auto',
+      text: '想用别的？点输入框，用系统表情键盘选'
+    }));
+    card.appendChild(quick);
+
     return card;
   }
 
@@ -5239,22 +5336,69 @@ PP.app = (function () {
     return btn;
   }
 
-  // 移动端只放最常用的五个
+  // 移动端底栏固定五格：四个常用 + 「更多」
+  var MOBILE_MAIN = ['plan', 'ledger', 'sport', 'mood'];
+
   function buildMobileNav() {
     var nav = document.getElementById('mobile-nav');
     U.clear(nav);
-    ['plan', 'ledger', 'sport', 'mood'].forEach(function (id) {
+    MOBILE_MAIN.forEach(function (id) {
       var item = NAV.filter(function (n) { return n.id === id; })[0];
       nav.appendChild(navButton(item, true));
     });
-    // 第五格：设置
-    var setBtn = U.el('button', {
-      class: 'nav-item', dataset: { nav: 'settings' },
-      onclick: function () { PP.router.go('settings'); }
+
+    // 第五格：更多（弹出其余模块）
+    var moreBtn = U.el('button', {
+      class: 'nav-item', dataset: { nav: '__more' }, 'aria-label': '更多功能',
+      onclick: openMoreSheet
     });
-    setBtn.innerHTML = U.icon('settings', 20);
-    setBtn.appendChild(U.el('span', { text: '设置' }));
-    nav.appendChild(setBtn);
+    moreBtn.innerHTML = U.icon('grid', 20);
+    moreBtn.appendChild(U.el('span', { text: '更多' }));
+    nav.appendChild(moreBtn);
+  }
+
+  // 底部弹出面板：放底栏放不下的那几个模块
+  function openMoreSheet() {
+    var mask = U.el('div', {
+      class: 'sheet-mask',
+      onclick: function (e) { if (e.target === mask) close(); }
+    });
+    var sheet = U.el('div', { class: 'sheet' }, [
+      U.el('div', { class: 'sheet-handle' }),
+      U.el('div', { class: 'sheet-title', text: '全部功能' })
+    ]);
+
+    var grid = U.el('div', { class: 'sheet-grid' });
+    NAV.forEach(function (item) {
+      if (MOBILE_MAIN.indexOf(item.id) >= 0) return;
+      grid.appendChild(sheetItem(item.name, item.icon, item.id));
+    });
+    // 设置不在 NAV 里，单独补一格
+    grid.appendChild(sheetItem('设置', 'settings', 'settings'));
+    sheet.appendChild(grid);
+
+    function sheetItem(name, icon, id) {
+      return U.el('button', {
+        class: 'sheet-item',
+        onclick: function () {
+          close();
+          PP.router.go(id);
+        }
+      }, [
+        U.el('span', { class: 'sheet-ico', html: U.icon(icon, 20) }),
+        U.el('span', { text: name })
+      ]);
+    }
+
+    function close() {
+      mask.classList.remove('show');
+      setTimeout(function () { if (mask.parentNode) mask.parentNode.removeChild(mask); }, 180);
+    }
+
+    mask.appendChild(sheet);
+    document.body.appendChild(mask);
+    // 下一帧加 show，才有上滑动画
+    requestAnimationFrame(function () { mask.classList.add('show'); });
   }
 
   /* ---------------------------- 顶栏 ---------------------------- */
@@ -5285,9 +5429,11 @@ PP.app = (function () {
   /* ---------------------------- 切换页面时的联动 ---------------------------- */
 
   function onChange(id, route) {
-    // 高亮当前导航
+    // 高亮当前导航；底栏上不在"四个常用"里的页面，高亮「更多」
+    var onMain = MOBILE_MAIN.indexOf(id) >= 0;
     Array.prototype.forEach.call(document.querySelectorAll('[data-nav]'), function (el) {
-      var on = el.getAttribute('data-nav') === id;
+      var key = el.getAttribute('data-nav');
+      var on = key === id || (key === '__more' && !onMain);
       el.classList.toggle('active', on);
       if (on) el.setAttribute('aria-current', 'page');
       else el.removeAttribute('aria-current');

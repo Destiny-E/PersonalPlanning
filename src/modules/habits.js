@@ -73,9 +73,17 @@ PP.modules.habits = (function () {
 
   function addCard() {
     var card = U.el('div', { class: 'card' });
-    var emoji = U.el('select', { class: 'select', style: 'width:88px' }, EMOJIS.map(function (e) {
-      return U.el('option', { value: e, text: e });
-    }));
+
+    // emoji 不写死：输入框可以直接敲任意表情，旁边给几个常用的做快捷入口
+    var emojiInput = U.el('input', {
+      class: 'input emoji-input', value: '💧', maxlength: '4',
+      'aria-label': '习惯图标（可以输入任意表情）',
+      oninput: function () {
+        var chars = Array.from(emojiInput.value);
+        if (chars.length > 1) emojiInput.value = chars[chars.length - 1]; // 只留最后一个字符
+      }
+    });
+
     var name = U.el('input', {
       class: 'input grow', placeholder: '习惯名称，例如：每天喝 8 杯水', maxlength: '30',
       onkeydown: function (e) { if (e.key === 'Enter') submit(); }
@@ -86,18 +94,36 @@ PP.modules.habits = (function () {
       if (!n) { name.focus(); return; }
       S.update(function (st) {
         st.habits.push({
-          id: U.uid('h'), name: n, emoji: emoji.value, freq: 'daily',
+          id: U.uid('h'), name: n, emoji: emojiInput.value.trim() || '✅', freq: 'daily',
           records: {}, createdAt: U.nowISO(), isDemo: false
         });
       });
       name.value = '';
+      emojiInput.value = '💧';
       UI.toast('习惯已添加', 'accent');
     }
 
     card.appendChild(U.el('div', { class: 'form-row form-row-free' }, [
-      emoji, name,
+      emojiInput, name,
       U.el('button', { class: 'btn btn-primary', text: '添加', onclick: submit })
     ]));
+
+    // 快捷表情：点一下就填进输入框，也可以自己敲
+    var quick = U.el('div', { class: 'emoji-quick' }, [
+      U.el('span', { class: 'hint', text: '常用：' })
+    ]);
+    EMOJIS.forEach(function (e) {
+      quick.appendChild(U.el('button', {
+        class: 'chip-btn', type: 'button', text: e, title: '用 ' + e,
+        onclick: function () { emojiInput.value = e; name.focus(); }
+      }));
+    });
+    quick.appendChild(U.el('span', {
+      class: 'hint', style: 'margin-left:auto',
+      text: '想用别的？点输入框，用系统表情键盘选'
+    }));
+    card.appendChild(quick);
+
     return card;
   }
 

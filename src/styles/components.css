@@ -336,6 +336,9 @@
   .form-row-free > .field,
   .form-row-free > .select,
   .form-row-free > .btn { flex: 1 1 100%; }
+  /* 习惯的图标输入框保持小方块，和名字输入框同一行 */
+  .form-row-free > .emoji-input { flex: 0 0 56px; }
+  .form-row-free > .input.grow { flex: 1 1 auto; }
 }
 
 /* 表单里的控件铺满自己那一格；.grow 在纵向 flex 里不能当高度用 */
@@ -463,6 +466,24 @@
 .habit-nav,
 .month-nav { display: flex; align-items: center; gap: 2px; }
 .habit-nav h2 { margin: 0 4px; white-space: nowrap; }
+
+/* 习惯的 emoji 输入框与快捷表情 */
+.emoji-input {
+  width: 64px;
+  flex: 0 0 64px;
+  text-align: center;
+  font-size: 20px;
+  padding: 0 4px;
+}
+.form-row-free > .emoji-input { flex: 0 0 64px; width: 64px; }
+.emoji-quick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.emoji-quick .chip-btn { font-size: 15px; padding: 2px 8px; }
 .habit-nav .btn-icon,
 .month-nav .btn-icon { width: 26px; height: 26px; }
 @media (max-width: 720px) {
@@ -471,6 +492,55 @@
   .card-head > .hint { order: 3; }
   .card-head > .month-nav { order: 2; margin-left: auto; }
 }
+/* 移动端「更多」弹出面板 */
+.sheet-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+}
+.sheet-mask.show { opacity: 1; }
+.sheet {
+  width: 100%;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  border-radius: 16px 16px 0 0;
+  padding: 8px 16px calc(20px + env(safe-area-inset-bottom));
+  transform: translateY(100%);
+  transition: transform 0.22s ease;
+}
+.sheet-mask.show .sheet { transform: translateY(0); }
+.sheet-handle {
+  width: 36px; height: 4px; border-radius: 2px;
+  background: rgba(216, 224, 220, 0.2);
+  margin: 6px auto 12px;
+}
+.sheet-title { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+.sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.sheet-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: rgba(216, 224, 220, 0.03);
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+}
+.sheet-item:hover { border-color: rgba(76, 175, 125, 0.45); }
+.sheet-ico { color: var(--accent); display: flex; }
+
 /* 运动月历：格子右下角的当天分钟数 */
 .cal-min {
   position: absolute;

@@ -81,22 +81,69 @@ PP.app = (function () {
     return btn;
   }
 
-  // 移动端只放最常用的五个
+  // 移动端底栏固定五格：四个常用 + 「更多」
+  var MOBILE_MAIN = ['plan', 'ledger', 'sport', 'mood'];
+
   function buildMobileNav() {
     var nav = document.getElementById('mobile-nav');
     U.clear(nav);
-    ['plan', 'ledger', 'sport', 'mood'].forEach(function (id) {
+    MOBILE_MAIN.forEach(function (id) {
       var item = NAV.filter(function (n) { return n.id === id; })[0];
       nav.appendChild(navButton(item, true));
     });
-    // 第五格：设置
-    var setBtn = U.el('button', {
-      class: 'nav-item', dataset: { nav: 'settings' },
-      onclick: function () { PP.router.go('settings'); }
+
+    // 第五格：更多（弹出其余模块）
+    var moreBtn = U.el('button', {
+      class: 'nav-item', dataset: { nav: '__more' }, 'aria-label': '更多功能',
+      onclick: openMoreSheet
     });
-    setBtn.innerHTML = U.icon('settings', 20);
-    setBtn.appendChild(U.el('span', { text: '设置' }));
-    nav.appendChild(setBtn);
+    moreBtn.innerHTML = U.icon('grid', 20);
+    moreBtn.appendChild(U.el('span', { text: '更多' }));
+    nav.appendChild(moreBtn);
+  }
+
+  // 底部弹出面板：放底栏放不下的那几个模块
+  function openMoreSheet() {
+    var mask = U.el('div', {
+      class: 'sheet-mask',
+      onclick: function (e) { if (e.target === mask) close(); }
+    });
+    var sheet = U.el('div', { class: 'sheet' }, [
+      U.el('div', { class: 'sheet-handle' }),
+      U.el('div', { class: 'sheet-title', text: '全部功能' })
+    ]);
+
+    var grid = U.el('div', { class: 'sheet-grid' });
+    NAV.forEach(function (item) {
+      if (MOBILE_MAIN.indexOf(item.id) >= 0) return;
+      grid.appendChild(sheetItem(item.name, item.icon, item.id));
+    });
+    // 设置不在 NAV 里，单独补一格
+    grid.appendChild(sheetItem('设置', 'settings', 'settings'));
+    sheet.appendChild(grid);
+
+    function sheetItem(name, icon, id) {
+      return U.el('button', {
+        class: 'sheet-item',
+        onclick: function () {
+          close();
+          PP.router.go(id);
+        }
+      }, [
+        U.el('span', { class: 'sheet-ico', html: U.icon(icon, 20) }),
+        U.el('span', { text: name })
+      ]);
+    }
+
+    function close() {
+      mask.classList.remove('show');
+      setTimeout(function () { if (mask.parentNode) mask.parentNode.removeChild(mask); }, 180);
+    }
+
+    mask.appendChild(sheet);
+    document.body.appendChild(mask);
+    // 下一帧加 show，才有上滑动画
+    requestAnimationFrame(function () { mask.classList.add('show'); });
   }
 
   /* ---------------------------- 顶栏 ---------------------------- */
@@ -127,9 +174,11 @@ PP.app = (function () {
   /* ---------------------------- 切换页面时的联动 ---------------------------- */
 
   function onChange(id, route) {
-    // 高亮当前导航
+    // 高亮当前导航；底栏上不在"四个常用"里的页面，高亮「更多」
+    var onMain = MOBILE_MAIN.indexOf(id) >= 0;
     Array.prototype.forEach.call(document.querySelectorAll('[data-nav]'), function (el) {
-      var on = el.getAttribute('data-nav') === id;
+      var key = el.getAttribute('data-nav');
+      var on = key === id || (key === '__more' && !onMain);
       el.classList.toggle('active', on);
       if (on) el.setAttribute('aria-current', 'page');
       else el.removeAttribute('aria-current');

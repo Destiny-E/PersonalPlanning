@@ -188,7 +188,8 @@ PP.utils = (function () {
     plus:    '<path d="M12 5v14M5 12h14"/>',
     trash:   '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
     check:   '<path d="M5 12.5l4.5 4.5L19 7"/>',
-    settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'
+    settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+    grid:    '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>'
   };
 
   function icon(name, size) {
