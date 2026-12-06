@@ -81,6 +81,7 @@ PP.ai = (function () {
   }
 
   function useProxy() {
+    if (window.AndroidBridge) return false;   // 安卓壳里没有 serve.py，只能直连
     var c = config();
     // 用户手动开了代理，或者这个服务商本来就不能直连
     return !!c.useProxy || !preset().direct;
@@ -112,9 +113,13 @@ PP.ai = (function () {
     if (e && (e.code === 'no_key' || String(e.code || '').indexOf('http_') === 0)) return e;
     var msg = (e && e.message) || String(e);
     if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) {
-      msg = viaProxy
-        ? '连不上本地代理。确认 python serve.py 正在运行，且地址是 127.0.0.1:8080'
-        : '浏览器直连被拦住了（服务商不允许跨域）。到「设置 → AI」打开代理，再用 run.bat 启动本地服务后重试';
+      if (window.AndroidBridge) {
+        msg = '网络请求没发出去。检查一下手机有没有联网，换个 Wi-Fi 或流量再试';
+      } else {
+        msg = viaProxy
+          ? '连不上本地代理。确认 python serve.py 正在运行，且地址是 127.0.0.1:8080'
+          : '浏览器直连被拦住了（服务商不允许跨域）。到「设置 → AI」打开代理，再用 run.bat 启动本地服务后重试';
+      }
     } else if (/aborted|timeout/i.test(msg)) {
       msg = '请求超时了（45 秒）。可能是网络慢，也可能是模型在生成很长的内容';
     }

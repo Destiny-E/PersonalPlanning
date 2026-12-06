@@ -24,6 +24,13 @@ PP.modules.settings = (function () {
   // 同样是存 Key，双击打开、本地服务器、线上域名三种方式的风险并不一样，
   // 这里按 location 判断当前是哪种，给用户一句具体的话，而不是泛泛的"注意安全"。
   function envInfo() {
+    if (window.AndroidBridge) {
+      return {
+        tag: '本机',
+        color: 'var(--accent)',
+        text: 'Key 只存在这个 App 自己的存储里，不经过任何服务器；手机被 root 或装了恶意软件时仍可能被读到。'
+      };
+    }
     var p = location.protocol;
     var h = location.hostname;
     var isLocalHost = (h === '127.0.0.1' || h === 'localhost' || h === '::1' || h === '[::1]');
@@ -75,9 +82,14 @@ PP.modules.settings = (function () {
       U.el('span', { class: 'hint', text: AI.hasKey() ? '已配置' : '还没填 Key' })
     ]));
 
-    // 服务商
-    var provSel = U.el('select', { class: 'select', style: 'width:180px' }, Object.keys(AI.PRESETS).map(function (k) {
-      return U.el('option', { value: k, text: AI.PRESETS[k].name, selected: cfg.provider === k ? 'selected' : null });
+    // 服务商。安卓壳里没有本地代理，只能直连，智谱/豆包不列出来。
+    var android = !!window.AndroidBridge;
+    var provKeys = Object.keys(AI.PRESETS).filter(function (k) {
+      return !android || AI.PRESETS[k].direct;
+    });
+    var curProv = provKeys.indexOf(cfg.provider) >= 0 ? cfg.provider : provKeys[0];
+    var provSel = U.el('select', { class: 'select', style: 'width:180px' }, provKeys.map(function (k) {
+      return U.el('option', { value: k, text: AI.PRESETS[k].name, selected: curProv === k ? 'selected' : null });
     }));
     provSel.addEventListener('change', function () {
       var p = AI.PRESETS[provSel.value];
@@ -111,15 +123,24 @@ PP.modules.settings = (function () {
     card.appendChild(U.el('div', { class: 'row' }, [
       U.el('div', { class: 'row-main' }, [
         U.el('div', { text: '服务商 / 模型', style: 'font-size:13px' }),
-        U.el('div', { class: 'row-sub', text: AI.preset().hint })
+        U.el('div', { class: 'row-sub', text: AI.PRESETS[curProv].hint })
       ]),
       provSel
     ]));
 
+    if (android) {
+      card.appendChild(U.el('p', {
+        class: 'hint', style: 'margin:8px 0 0',
+        text: '安卓版只支持能直连的服务商；智谱、豆包要经过电脑上的本地代理，App 里暂不提供。'
+      }));
+    }
+
     card.appendChild(U.el('div', { class: 'row' }, [
       U.el('div', { class: 'row-main' }, [
         U.el('div', { text: 'API Key', style: 'font-size:13px' }),
-        U.el('div', { class: 'row-sub', text: 'Key 只在你自己的浏览器里，不会上传到别的服务器' })
+        U.el('div', { class: 'row-sub', text: android
+          ? 'Key 只存在这台手机上，不会上传到别的服务器'
+          : 'Key 只在你自己的浏览器里，不会上传到别的服务器' })
       ]),
       U.el('div', { style: 'display:flex;align-items:center;gap:8px;flex:1;max-width:420px' }, [keyInput])
     ]));
@@ -127,7 +148,9 @@ PP.modules.settings = (function () {
     card.appendChild(U.el('div', { class: 'row' }, [
       U.el('div', { class: 'row-main' }, [
         U.el('div', { text: '记住 Key', style: 'font-size:13px' }),
-        U.el('div', { class: 'row-sub', text: '不勾选时 Key 只放内存；勾了会存在本机 localStorage（同一台电脑的其他人可能看到）' })
+        U.el('div', { class: 'row-sub', text: android
+          ? '不勾选时 Key 只放内存；勾了会存在 App 的本地存储（别人拿到你手机时可能看到）'
+          : '不勾选时 Key 只放内存；勾了会存在本机 localStorage（同一台电脑的其他人可能看到）' })
       ]),
       U.el('label', { style: 'display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)' }, [
         remember, U.el('span', { text: '记住' })
@@ -152,34 +175,38 @@ PP.modules.settings = (function () {
       AI.saveConfig({ model: modelInput.value.trim() });
     });
 
-    // 代理开关
-    var proxy = U.el('input', {
-      type: 'checkbox', class: 'proposal-check', checked: AI.useProxy() ? 'checked' : null
-    });
-    proxy.addEventListener('change', function () {
-      AI.saveConfig({ useProxy: proxy.checked });
-      UI.toast(proxy.checked ? '改走本地代理（需要 run.bat 开着）' : '改回浏览器直连', 'accent');
-    });
-
     card.appendChild(U.el('div', { class: 'row' }, [
       U.el('div', { class: 'row-main' }, [
         U.el('div', { text: '模型名', style: 'font-size:13px' }),
-        U.el('div', { class: 'row-sub', text: '一般不用改；豆包要填控制台里的接入点 ID（ep-xxxx）' })
+        U.el('div', { class: 'row-sub', text: android
+          ? '一般不用改；想省钱保持 deepseek-chat 就行'
+          : '一般不用改；豆包要填控制台里的接入点 ID（ep-xxxx）' })
       ]),
       U.el('div', { style: 'flex:1;max-width:420px' }, [modelInput])
     ]));
 
-    card.appendChild(U.el('div', { class: 'row' }, [
-      U.el('div', { class: 'row-main' }, [
-        U.el('div', { text: '走本地代理', style: 'font-size:13px' }),
-        U.el('div', { class: 'row-sub', text: AI.preset().direct
-          ? '可选。浏览器直连被拦时打开它，需要先跑 run.bat'
-          : '这个服务商不支持浏览器直连，必须打开' })
-      ]),
-      U.el('label', { style: 'display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)' }, [
-        proxy, U.el('span', { text: '开启' })
-      ])
-    ]));
+    // 代理开关（安卓壳没有 serve.py，整行不显示）
+    if (!android) {
+      var proxy = U.el('input', {
+        type: 'checkbox', class: 'proposal-check', checked: AI.useProxy() ? 'checked' : null
+      });
+      proxy.addEventListener('change', function () {
+        AI.saveConfig({ useProxy: proxy.checked });
+        UI.toast(proxy.checked ? '改走本地代理（需要 run.bat 开着）' : '改回浏览器直连', 'accent');
+      });
+
+      card.appendChild(U.el('div', { class: 'row' }, [
+        U.el('div', { class: 'row-main' }, [
+          U.el('div', { text: '走本地代理', style: 'font-size:13px' }),
+          U.el('div', { class: 'row-sub', text: AI.PRESETS[curProv].direct
+            ? '可选。浏览器直连被拦时打开它，需要先跑 run.bat'
+            : '这个服务商不支持浏览器直连，必须打开' })
+        ]),
+        U.el('label', { style: 'display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)' }, [
+          proxy, U.el('span', { text: '开启' })
+        ])
+      ]));
+    }
 
     // 测试 + 清除
     var result = U.el('span', { class: 'hint' });
@@ -217,7 +244,9 @@ PP.modules.settings = (function () {
 
     card.appendChild(U.el('p', {
       class: 'hint', style: 'margin-top:12px',
-      text: 'Key 只保存在当前浏览器；换电脑或清缓存后需要重新填。导出备份的 JSON 里不包含 Key。'
+      text: android
+        ? 'Key 只保存在这个 App 里；卸载 App 或清理数据后需要重新填。导出备份的 JSON 里不包含 Key。'
+        : 'Key 只保存在当前浏览器；换电脑或清缓存后需要重新填。导出备份的 JSON 里不包含 Key。'
     }));
 
     return card;
@@ -229,7 +258,7 @@ PP.modules.settings = (function () {
     var card = U.el('div', { class: 'card' });
     card.appendChild(U.el('div', { class: 'card-head' }, [
       U.el('h2', { text: '数据管理' }),
-      U.el('span', { class: 'hint', text: '换电脑、换浏览器时用它搬家' })
+      U.el('span', { class: 'hint', text: window.AndroidBridge ? '换手机时用它搬家' : '换电脑、换浏览器时用它搬家' })
     ]));
 
     // 导出
@@ -238,11 +267,18 @@ PP.modules.settings = (function () {
     }, [
       U.el('div', { style: 'flex:1' }, [
         U.el('div', { text: '导出全部数据' }),
-        U.el('div', { class: 'row-sub', text: '下载一个 JSON 文件，包含所有模块的记录与设置' })
+        U.el('div', { class: 'row-sub', text: window.AndroidBridge
+          ? '保存一个 JSON 文件到系统的「下载」目录，包含所有模块的记录与设置'
+          : '下载一个 JSON 文件，包含所有模块的记录与设置' })
       ]),
       U.el('button', {
         class: 'btn', text: '导出',
-        onclick: function () { S.download(); UI.toast('已开始下载备份文件', 'accent'); }
+        onclick: function () {
+          var r = S.download();
+          if (r === 'browser') UI.toast('已开始下载备份文件', 'accent');
+          else if (r === 'ok') UI.toast('已保存到系统「下载」目录', 'accent');
+          else UI.toast('保存失败：' + r, 'gold');
+        }
       })
     ]));
 
@@ -351,13 +387,24 @@ PP.modules.settings = (function () {
       U.el('span', { class: 'hint', text: '阅读一遍能省很多麻烦' })
     ]));
 
+    var android = !!window.AndroidBridge;
     var rows = [
-      ['存储位置', '浏览器自己的 localStorage（不在项目文件夹里），本机共 ' + kb + ' KB'],
-      ['存储键名', S.KEY],
-      ['双击打开（file://）', '数据和"网页文件"不在一起：拷走 index.html 不会带走记录'],
-      ['本地服务器（127.0.0.1:8080）', '和双击打开是两套独立数据，需要靠上面的导出/导入搬家'],
-      ['清理浏览器数据', '会连同记录一起清空，重要数据请定期导出']
+      ['存储位置', android
+        ? 'App 自己的 WebView 存储（不在「下载」目录里），本机共 ' + kb + ' KB'
+        : '浏览器自己的 localStorage（不在项目文件夹里），本机共 ' + kb + ' KB'],
+      ['存储键名', S.KEY]
     ];
+    if (!android) {
+      rows.push(
+        ['双击打开（file://）', '数据和"网页文件"不在一起：拷走 index.html 不会带走记录'],
+        ['本地服务器（127.0.0.1:8080）', '和双击打开是两套独立数据，需要靠上面的导出/导入搬家']
+      );
+    }
+    rows.push([
+      android ? '卸载 App' : '清理浏览器数据',
+      android ? '会连同记录一起删除，重要数据请先导出到「下载」目录'
+        : '会连同记录一起清空，重要数据请定期导出'
+    ]);
 
     rows.forEach(function (r) {
       card.appendChild(U.el('div', { class: 'row' }, [
@@ -384,6 +431,14 @@ PP.modules.settings = (function () {
       style: 'font-size:12px;color:var(--muted);margin-top:10px',
       text: '数据版本 v' + S.get().meta.version + ' · 最近保存 ' + new Date(S.get().meta.updatedAt).toLocaleString('zh-CN')
     }));
+    if (window.AndroidBridge) {
+      var ver = '';
+      try { ver = window.AndroidBridge.getVersion ? window.AndroidBridge.getVersion() : ''; } catch (e) {}
+      card.appendChild(U.el('p', {
+        style: 'font-size:12px;color:var(--muted);margin-top:6px',
+        text: 'Android 版' + (ver ? ' ' + ver : '') + ' · 数据只保存在这台手机上，换机前请先在「数据管理」里导出。'
+      }));
+    }
     return card;
   }
 

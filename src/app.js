@@ -161,8 +161,10 @@ PP.app = (function () {
       U.el('button', {
         class: 'btn btn-sm', title: '导出一份 JSON 备份',
         onclick: function () {
-          S.download();
-          PP.ui.toast('已导出备份', 'accent');
+          var r = S.download();
+          if (r === 'browser') PP.ui.toast('已导出备份', 'accent');
+          else if (r === 'ok') PP.ui.toast('已保存到系统「下载」目录', 'accent');
+          else PP.ui.toast('保存失败：' + r, 'gold');
         }
       }, [
         U.el('span', { html: U.icon('memo', 14) }),
@@ -209,8 +211,24 @@ PP.app = (function () {
 
   /* ---------------------------- 启动 ---------------------------- */
 
+  // 安卓壳里没有本地代理，网页端保存的智谱/豆包配置进来会走不通，开机时改回直连服务商
+  function normalizeForAndroid() {
+    if (!window.AndroidBridge || !PP.ai) return;
+    var ai = S.get().settings.ai;
+    var p = PP.ai.PRESETS[ai.provider];
+    if (p && p.direct) return;
+    var d = PP.ai.PRESETS.deepseek;
+    S.update(function (st) {
+      st.settings.ai.provider = 'deepseek';
+      st.settings.ai.baseURL = d.baseURL;
+      st.settings.ai.model = d.model;
+      st.settings.ai.useProxy = false;
+    });
+  }
+
   function init() {
     S.load();                 // 先载数据，模块渲染时就能读到
+    normalizeForAndroid();
     buildRoutes();
     buildSidebar();
     buildMobileNav();

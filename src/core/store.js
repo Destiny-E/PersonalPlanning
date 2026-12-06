@@ -135,16 +135,30 @@ PP.store = (function () {
     return JSON.stringify(state, null, 2);
   }
 
+  // 返回 'browser'（浏览器开始下载）| 'ok'（原生已保存）| 其它字符串（原生保存失败的原因）。
+  // 安卓壳里没有 <a download>，由 MainActivity 注入的 AndroidBridge 写进系统「下载」目录。
   function download() {
-    var blob = new Blob([exportJSON()], { type: 'application/json' });
+    var text = exportJSON();
+    var name = 'personal-planning-' + U.todayISO() + '.json';
+
+    if (window.AndroidBridge && typeof window.AndroidBridge.saveJSON === 'function') {
+      try {
+        return String(window.AndroidBridge.saveJSON(name, text) || 'ok');
+      } catch (e) {
+        return '原生保存调用失败：' + (e && e.message ? e.message : e);
+      }
+    }
+
+    var blob = new Blob([text], { type: 'application/json' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
-    a.download = 'personal-planning-' + U.todayISO() + '.json';
+    a.download = name;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    return 'browser';
   }
 
   // 返回 { ok, error }，不抛异常，方便界面提示
