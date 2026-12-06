@@ -226,6 +226,31 @@ PP.app = (function () {
     });
   }
 
+  /* ---------------------------- 安卓返回键 ---------------------------- */
+
+  // 安卓端按返回键时由原生 MainActivity 调用，按「最小心智负担」的顺序处理：
+  //   弹窗 > 底部「更多」面板 > AI 抽屉 > 回首页 > 退出
+  // 返回动作名，原生只在拿到 'exit' 时才真的退出 App。
+  PP.androidBack = function () {
+    var mask = document.querySelector('.modal-mask');
+    if (mask) {
+      // 弹窗自己监听 Esc 关闭，这里模拟一下，等价于「取消」
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      return 'modal';
+    }
+    var sheet = document.querySelector('.sheet-mask');
+    if (sheet) { sheet.click(); return 'sheet'; }
+    if (PP.panel && typeof PP.panel.isOpen === 'function' && PP.panel.isOpen()) {
+      PP.panel.close();
+      return 'panel';
+    }
+    if (PP.router.currentId() !== 'plan') {
+      PP.router.go('plan', { replace: true });
+      return 'home';
+    }
+    return 'exit';
+  };
+
   function init() {
     S.load();                 // 先载数据，模块渲染时就能读到
     normalizeForAndroid();

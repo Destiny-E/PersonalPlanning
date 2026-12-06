@@ -254,5 +254,9 @@ PP.panel = (function () {
     else close();
   }
 
-  return { open: open, close: close, toggle: toggle };
+  function isOpen() {
+    return !!(root && root.classList.contains('show'));
+  }
+
+  return { open: open, close: close, toggle: toggle, isOpen: isOpen };
 })();
