@@ -2,10 +2,10 @@
 
 《人工智能导论》课程大作业。一个纯前端的个人工作台：九个模块记录每天的计划、钱、运动、心情、读书、旅行、备忘、灵感与习惯；再接一个大模型，做「输入即安排」「数据教练」「读书推荐」「旅行行程」四个落点。
 
-- 仓库：`D:\Projects\study_c++\AI_daolun\PersoalPlanning`（分支 `main`，25 个提交）
+- 仓库：`D:\Projects\study_c++\AI_daolun\PersoalPlanning`（分支 `main`）
 - 线上：<https://personal-planning-agent.netlify.app/>
-- 交付物：`dist/index.html`（250.8 KB，双击即用）、`release/personal-planner.zip`、`docs/课程报告.md`、`docs/slides/个人规划Agent.pptx`
-- 当前阶段：W0–W4 全部完成；正在做**安卓套壳移植**（新工程另开，见 `docs/Android-移植步骤.md`）
+- 交付物：`dist/index.html`（250.8 KB，双击即用）、`release/personal-planner.zip`
+- 当前阶段：W0–W4 全部完成；正在做**安卓套壳移植**（新工程另开）
 
 ---
 
@@ -16,7 +16,7 @@
 1. **产物是"一个 HTML 文件"**。`src/` 是源文件，`python build.py` 把 CSS/JS 全部内联成 `dist/index.html`。改代码只改 `src/`，不要手改 `dist/`。
 2. **没有后端、没有框架、没有依赖**。全部是普通 `<script>` + 全局命名空间 `PP`；不用 ES module（`file://` 下 `type="module"` 会被 CORS 拦）。数据在 `localStorage` 的 `pp.v1.state` 里，AI 的 Key 单独放 `pp.v1.ai.key`。
 3. **唯一的构建依赖是 Python 3**（`build.py` / `make_release.py` / `serve.py` 都是标准库）。Windows 上双击 `run.bat` 起本地服务器，`run_lan.bat` 让同一 WiFi 的手机访问。
-4. **安卓端不是重写**，是用 WebView 加载同一份 `dist/index.html`；`docs/Android-移植步骤.md` 里已经写好 AssetLoader、JS 桥、返回键、文件导入导出、打包发布的全过程和验收清单。
+4. **安卓端不是重写**，是用 WebView 加载同一份 `dist/index.html`；重点是 `WebViewAssetLoader`、导出用的 JS 桥、返回键、文件导入导出和打包发布。
 
 可以把这段话直接粘给新对话：
 
@@ -103,7 +103,6 @@ make_release.py                 构建 + 生成 release/ 分发包与 deploy/
 serve.py                        静态服务器 + /api/chat 代理（--lan 开放局域网）
 run.bat / run_lan.bat           本机 / 局域网一键启动
 dist/index.html                 构建产物（交付用）
-docs/                           设计文档、验证记录、报告、PPT、移植步骤
 tests/                          W0 时期的探针页面，留作记录
 ```
 
@@ -222,14 +221,8 @@ python make_release.py   # 再生成 release/ 三件套 + deploy/index.html
 | --- | --- |
 | `dist/index.html` | 成品，双击即用 |
 | `release/personal-planner.zip` | 可以直接发给别人的包 |
-| `docs/课程报告.md` | 课程报告正文 |
-| `docs/slides/个人规划Agent.pptx` | 课堂展示 10 页 |
-| `docs/slides/preview/contact-slide.png` | 10 页总览图 |
-| `docs/设计文档.md` | 需求、决策、九模块规格、AI 设计、里程碑 |
-| `docs/W0-验证报告.md` | 四项技术验证的原始数据 |
-| `docs/W3-AI联调记录.md` | 真实调用输出与耗时 |
-| `docs/W4-部署与演示.md` | 上线步骤、演示台词、故障救场 |
-| `docs/Android-移植步骤.md` | WebView 套壳移植的完整步骤 |
+
+课程报告、设计文档、PPT、截图与安卓移植步骤等材料仅在本地保留，不随仓库发布。
 
 ## 已验证的环境
 
@@ -247,6 +240,6 @@ python make_release.py   # 再生成 release/ 三件套 + deploy/index.html
 
 ## 下一步
 
-1. 安卓套壳：按 `docs/Android-移植步骤.md` 走，重点是 `WebViewAssetLoader` + 导出用的 JS 桥。
+1. 安卓套壳：重点是 `WebViewAssetLoader` + 导出用的 JS 桥。
 2. 多轮工具调用：从 `src/core/agent.js` 的 `apply()` 往外扩，把「取数 → 调一次 → 校验写入」升级成 ReAct。
 3. 把两周真实使用数据整理成案例，补进报告。

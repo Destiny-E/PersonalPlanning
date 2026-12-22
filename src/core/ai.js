@@ -13,7 +13,7 @@ window.PP = window.PP || {};
 PP.ai = (function () {
   var S = PP.store;
 
-  // 服务商预设。direct = 浏览器能否直连（W0 实测结论见 docs/W0-验证报告.md）
+  // 服务商预设。direct = 浏览器能否直连（W0 实测结论）
   var PRESETS = {
     deepseek: {
       name: 'DeepSeek', baseURL: 'https://api.deepseek.com/v1', model: 'deepseek-chat', direct: true,
