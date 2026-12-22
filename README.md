@@ -2,10 +2,10 @@
 
 《人工智能导论》课程大作业。一个纯前端的个人工作台：九个模块记录每天的计划、钱、运动、心情、读书、旅行、备忘、灵感与习惯；再接一个大模型，做「输入即安排」「数据教练」「读书推荐」「旅行行程」四个落点。
 
-- 仓库：`D:\Projects\study_c++\AI_daolun\PersoalPlanning`（分支 `main`）
+- 仓库：<https://github.com/Destiny-E/PersonalPlanning>（分支 `main`）
 - 线上：<https://personal-planning-agent.netlify.app/>
-- 交付物：`dist/index.html`（250.8 KB，双击即用）、`release/personal-planner.zip`
-- 当前阶段：W0–W4 全部完成；正在做**安卓套壳移植**（新工程另开）
+- 交付物：`dist/index.html`（约 256 KB，双击即用）、`release/personal-planner.zip`
+- 当前阶段：W0–W4 全部完成；安卓套壳移植已完成（独立仓库 `PersonalPlanningAndroid`）
 
 ---
 
