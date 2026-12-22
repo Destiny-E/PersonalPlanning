@@ -22,3 +22,6 @@ desktop.ini
 # 分发包（python make_release.py 生成，可随时重建）
 release/
 deploy/
+
+# 文档与截图：保留在本地，不上传到 GitHub
+docs/
